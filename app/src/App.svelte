@@ -3,20 +3,21 @@
   import Grammar from './Grammar.svelte';
   import Memory from './Memory.svelte';
   import Read from './Read.svelte';
-  import Review from './Review.svelte';
+  import Cards from './Cards.svelte';
   import Words from './Words.svelte';
+  import Languages from './Languages.svelte';
   import Icon, { type IconName } from './Icon.svelte';
   import PlacePicker from './PlacePicker.svelte';
   import { study } from './study.svelte';
 
-  type Screen = 'read' | 'review' | 'words' | 'grammar' | 'memory';
+  type Screen = 'read' | 'cards' | 'words' | 'grammar' | 'memory';
   let screen = $state<Screen>('read');
   let topic = $state('');
 
   const due = $derived(study.progress?.stats.due ?? 0);
   const tabs = $derived<[Screen, string, IconName][]>([
     ['read', 'Read', 'book'],
-    ['review', 'Review', 'cards'],
+    ['cards', 'Cards', 'cards'],
     ['words', 'Words', 'list'],
     ['grammar', 'Grammar', 'grammar'],
     ['memory', 'Memory', 'memory'],
@@ -39,10 +40,11 @@
 <header>
   <h1 class="hidden">Zikra Bible</h1>
   {#if study.progress && study.content}<PlacePicker chosen={() => (screen = 'read')} />{/if}
+  {#if study.content}<Languages />{/if}
   <nav aria-label="Screens">
     {#each tabs as [id, label, icon] (id)}
       <button aria-current={screen === id ? 'page' : undefined} onclick={() => (screen = id)}>
-        <Icon name={icon} size={19} /><span>{label}</span>{#if id === 'review' && due}<span class="due">{due}</span>{/if}
+        <Icon name={icon} size={19} /><span>{label}</span>{#if id === 'cards' && due}<span class="due">{due}</span>{/if}
       </button>
     {/each}
   </nav>
@@ -55,8 +57,8 @@
   {#if study.content && study.progress && study.chapter}
     {#if screen === 'read'}
       <Read {openTopic} />
-    {:else if screen === 'review'}
-      <Review />
+    {:else if screen === 'cards'}
+      <Cards />
     {:else if screen === 'words'}
       <Words />
     {:else if screen === 'memory'}
@@ -66,7 +68,7 @@
     {/if}
     <Credits />
   {:else if !study.error}
-    <p class="muted">Loading the Old Testament…</p>
+    <p class="muted">Loading the Bible…</p>
   {/if}
 </main>
 

@@ -4,6 +4,7 @@ use std::{
     time::Duration,
 };
 
+use fsrs::MemoryState;
 use rusqlite::{Connection, OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
 
@@ -12,15 +13,15 @@ use crate::{
     schedule::{Card, Grade},
 };
 
-/// Reviews spaced this far apart count as knowing the word.
-const KNOWN_AFTER_DAYS: i64 = 21;
-
 const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS words (
-    lemma_id      TEXT PRIMARY KEY,
-    ease          REAL NOT NULL,
-    interval_days INTEGER NOT NULL,
-    due_at        INTEGER NOT NULL
+    lemma_id       TEXT PRIMARY KEY,
+    due_at         INTEGER NOT NULL,
+    stability      REAL,
+    stability_fast REAL,
+    difficulty     REAL,
+    recalls_left   INTEGER NOT NULL,
+    reviewed_at    INTEGER
 );
 CREATE TABLE IF NOT EXISTS reviews (
     id          INTEGER PRIMARY KEY,
@@ -56,6 +57,22 @@ UPDATE OR REPLACE words SET lemma_id = 'H6213A' WHERE lemma_id = 'H6213';
 UPDATE OR REPLACE words SET lemma_id = 'H8577B' WHERE lemma_id = 'H8577';
 UPDATE reviews SET lemma_id = 'H6213A' WHERE lemma_id = 'H6213';
 UPDATE reviews SET lemma_id = 'H8577B' WHERE lemma_id = 'H8577';";
+
+/// Version 2: FSRS schedules the words instead of SM-2. A word keeps the wait it had.
+const TO_VERSION_2: &str = "
+ALTER TABLE words ADD COLUMN stability REAL;
+ALTER TABLE words ADD COLUMN stability_fast REAL;
+ALTER TABLE words ADD COLUMN difficulty REAL;
+ALTER TABLE words ADD COLUMN recalls_left INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE words ADD COLUMN reviewed_at INTEGER;
+UPDATE words SET stability = interval_days, stability_fast = interval_days, difficulty = 5,
+    reviewed_at = due_at - interval_days * 86400 WHERE interval_days > 0;
+UPDATE words SET recalls_left = iif(lemma_id IN (SELECT lemma_id FROM reviews), 1, 3) WHERE interval_days = 0;
+ALTER TABLE words DROP COLUMN ease;
+ALTER TABLE words DROP COLUMN interval_days;";
+
+/// A card's columns, as `card` reads them.
+const CARD: &str = "due_at, stability, stability_fast, difficulty, recalls_left, reviewed_at";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -97,7 +114,7 @@ pub struct Stats {
 
 /// The learner's progress, in one SQLite file used by both the app and Claude.
 pub struct Store {
-    db: Connection,
+    pub(crate) db: Connection,
     pub memory: Memory,
 }
 
@@ -118,6 +135,7 @@ impl Store {
         db.busy_timeout(Duration::from_secs(5))?;
         db.pragma_update(None, "journal_mode", "WAL")?;
         db.pragma_update(None, "foreign_keys", true)?;
+        keep_copy(&db, dir)?;
         prepare_tables(&mut db)?;
         Ok(Self { db, memory })
     }
@@ -126,17 +144,25 @@ impl Store {
         Ok(self
             .db
             .query_row(
-                "SELECT ease, interval_days, due_at FROM words WHERE lemma_id = ?1",
+                &format!("SELECT {CARD} FROM words WHERE lemma_id = ?1"),
                 [lemma_id],
-                |r| card(r, 0),
+                card,
             )
             .optional()?)
     }
 
-    fn save_card(&self, lemma_id: &str, card: Card) -> Result<()> {
+    pub(crate) fn save_card(&self, lemma_id: &str, card: Card) -> Result<()> {
         self.db.execute(
-            "INSERT OR REPLACE INTO words (lemma_id, ease, interval_days, due_at) VALUES (?1, ?2, ?3, ?4)",
-            params![lemma_id, card.ease, card.interval_days, card.due_at],
+            &format!("INSERT OR REPLACE INTO words ({CARD}, lemma_id) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)"),
+            params![
+                card.due_at,
+                card.memory.map(|m| m.stability),
+                card.memory.map(|m| m.stability_fast),
+                card.memory.map(|m| m.difficulty),
+                card.recalls_left,
+                card.reviewed_at,
+                lemma_id
+            ],
         )?;
         Ok(())
     }
@@ -145,8 +171,8 @@ impl Store {
     pub fn statuses(&self) -> Result<BTreeMap<String, Status>> {
         let mut query = self
             .db
-            .prepare("SELECT ease, interval_days, due_at, lemma_id FROM words")?;
-        let rows = query.query_map([], |r| Ok((r.get(3)?, status(card(r, 0)?))))?;
+            .prepare(&format!("SELECT {CARD}, lemma_id FROM words"))?;
+        let rows = query.query_map([], |r| Ok((r.get("lemma_id")?, status(card(r)?))))?;
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
@@ -177,10 +203,10 @@ impl Store {
     }
 
     pub fn due(&self, now: i64) -> Result<Vec<DueWord>> {
-        let mut query = self.db.prepare(
-            "SELECT ease, interval_days, due_at, lemma_id FROM words WHERE due_at <= ?1 ORDER BY due_at, lemma_id",
-        )?;
-        let rows = query.query_map([now], |r| Ok((card(r, 0)?, r.get::<_, String>(3)?)))?;
+        let mut query = self.db.prepare(&format!(
+            "SELECT {CARD}, lemma_id FROM words WHERE due_at <= ?1 ORDER BY due_at, lemma_id"
+        ))?;
+        let rows = query.query_map([now], |r| Ok((card(r)?, r.get::<_, String>("lemma_id")?)))?;
         rows.map(|row| {
             let (card, id) = row?;
             Ok(DueWord {
@@ -191,22 +217,33 @@ impl Store {
         .collect()
     }
 
-    pub fn grade(&mut self, lemma_id: &str, grade: Grade, now: i64) -> Result<Card> {
-        let card = self
-            .card(lemma_id)?
-            .ok_or_else(|| format!("{lemma_id} isn't being studied yet"))?;
-        let next = card.review(grade, now);
-        let tx = self.db.transaction()?;
-        tx.execute(
-            "UPDATE words SET ease = ?2, interval_days = ?3, due_at = ?4 WHERE lemma_id = ?1",
-            params![lemma_id, next.ease, next.interval_days, next.due_at],
-        )?;
-        tx.execute(
-            "INSERT INTO reviews (lemma_id, grade, reviewed_at) VALUES (?1, ?2, ?3)",
-            params![lemma_id, format!("{grade:?}").to_lowercase(), now],
-        )?;
+    /// The word's card. A new word gets one.
+    fn card_or_new(&self, lemma_id: &str, now: i64) -> Result<Card> {
+        content().lemma(lemma_id)?;
+        Ok(self.card(lemma_id)?.unwrap_or_else(|| Card::learning(now)))
+    }
+
+    /// The seconds until the word returns, for each grade from forgotten to easy.
+    pub fn waits(&self, lemma_id: &str, now: i64) -> Result<Vec<i64>> {
+        self.card_or_new(lemma_id, now)?.waits(now)
+    }
+
+    /// Records an answer. A new word starts being learned with it.
+    pub fn grade(&self, lemma_id: &str, grade: Grade, now: i64) -> Result<Card> {
+        let next = self.card_or_new(lemma_id, now)?.review(grade, now)?;
+        let tx = self.db.unchecked_transaction()?;
+        self.save_card(lemma_id, next)?;
+        self.add_review(lemma_id, grade, now)?;
         tx.commit()?;
         Ok(next)
+    }
+
+    pub(crate) fn add_review(&self, lemma_id: &str, grade: Grade, at: i64) -> Result<()> {
+        self.db.execute(
+            "INSERT INTO reviews (lemma_id, grade, reviewed_at) VALUES (?1, ?2, ?3)",
+            params![lemma_id, format!("{grade:?}").to_lowercase(), at],
+        )?;
+        Ok(())
     }
 
     /// The words forgotten most often in review, with how many times.
@@ -362,6 +399,16 @@ impl Store {
     }
 }
 
+/// Before the first change to how words are scheduled, the progress is kept as it was.
+fn keep_copy(db: &Connection, dir: &Path) -> Result<()> {
+    let version: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0))?;
+    let copy = dir.join("study-before-fsrs.db");
+    if version == 1 && !copy.exists() {
+        db.execute("VACUUM INTO ?1", [copy.to_string_lossy()])?;
+    }
+    Ok(())
+}
+
 fn prepare_tables(db: &mut Connection) -> Result<()> {
     let tx = db.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     let version: i64 = tx.pragma_query_value(None, "user_version", |r| r.get(0))?;
@@ -371,24 +418,38 @@ fn prepare_tables(db: &mut Connection) -> Result<()> {
         |r| r.get(0),
     )?;
     match version {
-        0 if has_progress => tx.execute_batch(TO_VERSION_1)?,
-        0 | 1 => tx.execute_batch(SCHEMA)?,
+        0 if has_progress => {
+            tx.execute_batch(TO_VERSION_1)?;
+            tx.execute_batch(TO_VERSION_2)?;
+        }
+        1 => tx.execute_batch(TO_VERSION_2)?,
+        0 | 2 => {}
         _ => return Err("this progress file was made by a newer version of the app".into()),
     }
-    tx.pragma_update(None, "user_version", 1)?;
+    tx.execute_batch(SCHEMA)?;
+    tx.pragma_update(None, "user_version", 2)?;
     Ok(tx.commit()?)
 }
 
-fn card(row: &Row, first: usize) -> rusqlite::Result<Card> {
+pub(crate) fn card(row: &Row) -> rusqlite::Result<Card> {
+    let stability: Option<f32> = row.get("stability")?;
     Ok(Card {
-        ease: row.get(first)?,
-        interval_days: row.get(first + 1)?,
-        due_at: row.get(first + 2)?,
+        memory: match stability {
+            Some(stability) => Some(MemoryState {
+                stability,
+                stability_fast: row.get("stability_fast")?,
+                difficulty: row.get("difficulty")?,
+            }),
+            None => None,
+        },
+        recalls_left: row.get("recalls_left")?,
+        due_at: row.get("due_at")?,
+        reviewed_at: row.get("reviewed_at")?,
     })
 }
 
-fn status(card: Card) -> Status {
-    if card.interval_days >= KNOWN_AFTER_DAYS {
+pub(crate) fn status(card: Card) -> Status {
+    if card.is_known() {
         Status::Known
     } else {
         Status::Learning

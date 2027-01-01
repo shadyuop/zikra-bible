@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { translations } from './view.svelte';
   import { study } from './study.svelte';
-  import type { Lemma } from './api';
+  import { language, type Lemma } from './api';
 
   /** `here` is the meaning in the verse being read. */
   let { lemma, here }: { lemma: Lemma; here: number | null } = $props();
@@ -21,8 +22,8 @@
           <p><strong>{sense.meaning}</strong> <span class="muted small">{sense.count.toLocaleString('en')}×</span>{#if i === here}<span class="tag">in this verse</span>{/if}</p>
           {#if i !== here}
             <p class="example">
-              <span lang="he">{sense.example.text}</span>
-              {#if sense.example.arabic}<span lang="ar">{sense.example.arabic}</span>{/if}
+              <span lang={language(lemma.id)}>{sense.example.text}</span>
+              {#if translations.arabic && sense.example.arabic}<span lang="ar">{sense.example.arabic}</span>{/if}
               <button class="link small" onclick={() => study.visit(sense.example.verse)}>{study.title(sense.example.verse)}</button>
             </p>
           {/if}

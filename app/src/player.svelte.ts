@@ -1,4 +1,5 @@
 import { align, RATE } from './align';
+import { cut } from './mp3';
 import { mediaUrl, type Recording, type Verse, type Word } from './api';
 import { study } from './study.svelte';
 
@@ -72,6 +73,26 @@ async function samples(data: ArrayBuffer, rate: number): Promise<Float32Array> {
   return buffer.getChannelData(0);
 }
 
+/** The last file read. The Greek readings hold a whole chapter each, so the next verse needs the same one. */
+let last: { file: string; data: Promise<ArrayBuffer> } | undefined;
+
+function readingFile(file: string): Promise<ArrayBuffer> {
+  if (last?.file !== file) {
+    const data = load(file);
+    last = { file, data };
+    data.catch(() => (last = undefined)); // So that the next try downloads it again.
+  }
+  return last!.data;
+}
+
+/** A verse's part of its file, at a chosen rate. */
+async function part(data: ArrayBuffer, { start = 0, end }: Recording, rate: number): Promise<Float32Array> {
+  if (end === undefined) return samples(data, rate);
+  const piece = cut(data, start, end);
+  const sound = await samples(piece.data, rate);
+  return sound.subarray(Math.round(piece.skip * rate), Math.round((piece.skip + end - start) * rate));
+}
+
 /** Each word's own recording. Words share files, so each file is read once. */
 async function wordSamples(words: Word[], rate: number): Promise<(Float32Array | null)[]> {
   const files = new Map<string, Promise<Float32Array>>();
@@ -122,7 +143,7 @@ async function assemble(words: Word[]): Promise<{ blob: Blob; starts: number[] }
     if (!sound) return Infinity;
     const start = at;
     const { text, translit } = words[i]!;
-    const pause = text.includes('\u0591') ? 0.45 : translit.endsWith('-') ? 0.02 : 0.12;
+    const pause = text.includes('\u0591') || /[.·;,]$/.test(text) ? 0.45 : translit.endsWith('-') ? 0.02 : 0.12;
     const silence = new Float32Array(Math.round(pause * rate));
     parts.push(sound, silence);
     at += (sound.length + silence.length) / rate;
@@ -137,6 +158,8 @@ class Reading {
   /** The verse that is loaded, or being loaded. */
   verse = $state('');
   playing = $state(false);
+  /** Its recording is being read, or downloaded if this is the first time. */
+  loading = $state(false);
   time = $state(0);
   duration = $state(0);
   speed = $state(speeds.find(([s]) => String(s) === localStorage.getItem(KEY))?.[0] ?? 1);
@@ -181,12 +204,18 @@ class Reading {
     URL.revokeObjectURL(this.audio.src);
     this.audio.removeAttribute('src');
     this.verse = '';
-    this.playing = false;
+    this.playing = this.loading = false;
     this.time = this.duration = 0;
     this.starts = [];
   }
 
-  async toggle(verse: Verse) {
+  /** Reads the verse from its words, for example while its recording is still being downloaded. */
+  async byWords(verse: Verse) {
+    this.stop();
+    await this.toggle(verse, true);
+  }
+
+  async toggle(verse: Verse, byWords = false) {
     stopWord();
     if (this.playing) {
       this.playing = false;
@@ -194,7 +223,12 @@ class Reading {
     }
     this.playing = true;
     const worked = await study.run(async () => {
-      if (this.verse !== verse.id) await this.load(verse);
+      if (this.verse !== verse.id) {
+        this.loading = true;
+        await this.load(verse, byWords).finally(() => {
+          if (this.verse === verse.id) this.loading = false;
+        });
+      }
       // Stopped, or another verse was opened, while this one was loading.
       if (!this.playing || this.verse !== verse.id) return;
       this.audio.playbackRate = this.speed;
@@ -204,20 +238,21 @@ class Reading {
     if (!worked) this.stop();
   }
 
-  private async load(verse: Verse) {
+  private async load(verse: Verse, byWords: boolean) {
     this.verse = verse.id;
-    if (howRead(verse) === 'words') {
+    if (byWords || howRead(verse) === 'words') {
       const { blob, starts } = await assemble(verse.words);
       if (this.verse !== verse.id) return;
       this.audio.src = URL.createObjectURL(blob);
       this.starts = starts;
       return;
     }
-    const files = await Promise.all(verse.readings.map((r) => load(r.file)));
-    const one = files.length === 1;
+    const files = await Promise.all(verse.readings.map((r) => readingFile(r.file)));
+    if (this.verse !== verse.id || !this.playing || this.audio.src) return;
+    const one = files.length === 1 && verse.readings[0]!.end === undefined;
     const blob = one
       ? new Blob([files[0]!], { type: 'audio/mpeg' })
-      : wav(join(await Promise.all(files.map((f) => samples(f, 44_100)))), 44_100);
+      : wav(join(await Promise.all(files.map((f, i) => part(f, verse.readings[i]!, 44_100)))), 44_100);
     if (this.verse !== verse.id) return;
     this.audio.src = URL.createObjectURL(blob);
     // The reading can start before its words are found. Without them it only lacks the pointer.
@@ -226,7 +261,7 @@ class Reading {
 
   private async find(verse: Verse, files: ArrayBuffer[]) {
     const [parts, words] = await Promise.all([
-      Promise.all(files.map((f) => samples(f, RATE))),
+      Promise.all(files.map((f, i) => part(f, verse.readings[i]!, RATE))),
       wordSamples(verse.words, RATE),
     ]);
     const starts = align(join(parts), words);

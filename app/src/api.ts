@@ -4,6 +4,11 @@ export type Status = 'new' | 'learning' | 'known';
 export type Grade = 'again' | 'hard' | 'good' | 'easy';
 export type Assistant = 'claude' | 'chatgpt' | 'gemini';
 
+export type Testament = 'old' | 'new';
+
+/** The language of a dictionary word, from its id such as "G3056". */
+export const language = (lemma_id: string) => (lemma_id.startsWith('G') ? 'grc' : 'he');
+
 export type Kind =
   | 'noun' | 'name' | 'verb' | 'adjective' | 'number' | 'preposition' | 'pronoun' | 'and' | 'article' | 'particle';
 
@@ -16,6 +21,12 @@ export interface Recording {
   file: string;
   start?: number;
   end?: number;
+}
+
+/** Another reading in modern editions of the Greek. Both are empty if they leave the word out. */
+export interface Modern {
+  text: string | null;
+  gloss: string | null;
 }
 
 export interface Word {
@@ -33,6 +44,7 @@ export interface Word {
   arabic: string | null;
   audio: Recording | null;
   icon: Picture | null;
+  modern: Modern | null;
 }
 
 export interface Verse {
@@ -40,10 +52,16 @@ export interface Verse {
   id: string;
   number: number;
   arabic: string;
+  /** The World English Bible. Empty if it leaves the verse out. */
+  english: string;
+  /** The Bohairic New Testament. Empty in the Old Testament. */
+  coptic: string;
   words: Word[];
   scene: Picture | null;
   /** The verse read by a person. Empty if there is no such recording. */
   readings: Recording[];
+  /** Greek words that modern editions have here and this text doesn’t. */
+  left_out: string[];
 }
 
 export interface Chapter {
@@ -76,12 +94,15 @@ export interface Lemma {
   related: { kind: 'same' | 'shifted' | 'lookalike'; arabic: string; meaning: string; note: string } | null;
   family: string[];
   root: string | null;
+  /** For Greek: Hebrew words that it translates in the Greek Old Testament. */
+  hebrew: string[];
 }
 
 export interface Book {
   id: string;
   name: string;
   arabic: string;
+  testament: Testament;
   chapters: { verses: number }[];
 }
 
@@ -121,6 +142,16 @@ export interface Answer {
   problem: string | null;
 }
 
+/** What a progress file holds. */
+export interface Saved {
+  saved_at: number;
+  learning: number;
+  known: number;
+  reviews: number;
+  translations: number;
+  notes: number;
+}
+
 type Requests = {
   content: [object, Content];
   chapter: [{ book: string; number: number }, Chapter];
@@ -128,12 +159,18 @@ type Requests = {
   set_verse: [{ verse: string }, Progress];
   set_status: [{ lemma_id: string; status: Status }, Progress];
   due: [object, { lemma: Lemma }[]];
+  /** Seconds until the word returns, for each grade from forgotten to easy. */
+  waits: [{ lemma_id: string }, number[]];
   grade: [{ lemma_id: string; grade: Grade }, Progress];
   save_attempt: [{ verse: string; text: string }, Attempt];
   latest_attempt: [{ verse: string }, Attempt | null];
   question: [{ verse: string; text: string }, string];
   memory: [object, Note[]];
   save_memory: [{ topic: Topic; original: string; text: string }, Note[]];
+  export: [object, string];
+  check_import: [{ file: string }, Saved];
+  /** Returns the progress it replaced, as a file. */
+  import: [{ file: string }, string];
 };
 
 export const isDesktopApp = isTauri();
@@ -150,6 +187,20 @@ export async function call<C extends keyof Requests>(cmd: C, args: Requests[C][0
 export function askClaude(verse: string, text: string): Promise<Answer> {
   if (!isDesktopApp) return Promise.reject(new Error('Asking Claude directly only works in the desktop app.'));
   return invoke('ask_claude', { verse, text });
+}
+
+/** Saves the learner's progress as a file. False if they cancel. */
+export async function saveProgress(): Promise<boolean> {
+  const day = new Date();
+  const two = (n: number) => String(n).padStart(2, '0');
+  const name = `zikra-bible-${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}.json`;
+  if (isDesktopApp) return invoke('save_progress', { name });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([await call('export', {})], { type: 'application/json' }));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10_000);
+  return true;
 }
 
 export const openMemoryFolder = () => invoke<void>('open_memory_folder');

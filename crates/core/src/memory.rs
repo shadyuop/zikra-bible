@@ -29,7 +29,7 @@ impl Topic {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Note {
     pub topic: Topic,
     pub text: String,

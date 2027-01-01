@@ -3,15 +3,17 @@
 mod claude;
 
 use std::{
+    fs,
     sync::{Arc, Mutex, PoisonError},
     thread,
 };
 
 use serde_json::Value;
 use study_core::{
-    Answer, Media, Store, content, default_db_path, dispatch, media_type, question_with_memory,
+    Answer, Media, Store, content, default_db_path, dispatch, media_type, now, question_with_memory,
 };
 use tauri::{AppHandle, Manager, State, http::Response};
+use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
 const ASSISTANTS: [&str; 3] = [
@@ -55,6 +57,27 @@ fn open_memory_folder(app: AppHandle, store: State<Shared>) -> Result<(), String
         .map_err(|e| e.to_string())
 }
 
+/// Asks where to save the progress file. False if the learner cancels.
+#[tauri::command]
+async fn save_progress(
+    name: &str,
+    app: AppHandle,
+    store: State<'_, Shared>,
+) -> Result<bool, String> {
+    let file = with_store(&store, |s| s.export(now()))?;
+    let dialog = app
+        .dialog()
+        .file()
+        .set_file_name(name)
+        .add_filter("Zikra Bible", &["json"]);
+    let Some(path) = dialog.blocking_save_file() else {
+        return Ok(false);
+    };
+    let path = path.into_path().map_err(|e| e.to_string())?;
+    fs::write(path, file).map_err(|e| format!("The file couldn’t be saved: {e}"))?;
+    Ok(true)
+}
+
 /// Downloads a chapter's pictures and recordings in the background.
 #[tauri::command]
 fn prepare_chapter(book: &str, number: u32, media: State<Arc<Media>>) -> Result<(), String> {
@@ -79,6 +102,7 @@ fn main() -> study_core::Result<()> {
     let store = Store::open(&path)?;
     let media = Arc::new(Media::beside(&path)?);
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(Mutex::new(store))
         .manage(media)
@@ -101,7 +125,8 @@ fn main() -> study_core::Result<()> {
             ask_claude,
             open_assistant,
             open_memory_folder,
-            prepare_chapter
+            prepare_chapter,
+            save_progress
         ])
         .run(tauri::generate_context!())?;
     Ok(())

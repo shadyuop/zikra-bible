@@ -21,7 +21,7 @@ struct Tutor {
 #[derive(serde::Deserialize, schemars::JsonSchema)]
 struct VerseRequest {
     #[schemars(
-        description = "Old Testament book in English, such as Genesis, 1 Samuel, Psalms or Song of Songs"
+        description = "Bible book in English, such as Genesis, 1 Samuel, Psalms or Song of Songs"
     )]
     book: String,
     #[schemars(description = "Chapter number")]
@@ -63,7 +63,7 @@ impl Tutor {
     }
 
     #[tool(
-        description = "Any verse of the Old Testament word by word, with parsing, Arabic and the learner's word status.",
+        description = "Any verse of the Bible word by word, with parsing, Arabic and the learner's word status.",
         annotations(read_only_hint = true)
     )]
     fn read_verse(&self, Parameters(r): Parameters<VerseRequest>) -> Result<String, String> {

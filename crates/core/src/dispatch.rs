@@ -3,7 +3,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::{Grade, Result, Status, Store, Topic, content};
+use crate::{Grade, Progress, Result, Status, Store, Topic, content};
 
 /// Everything the screens can ask for. `content` and `chapter` are the fixed text; the rest is progress.
 #[derive(Deserialize)]
@@ -23,6 +23,9 @@ enum Request {
         status: Status,
     },
     Due,
+    Waits {
+        lemma_id: String,
+    },
     Grade {
         lemma_id: String,
         grade: Grade,
@@ -44,6 +47,14 @@ enum Request {
         original: String,
         text: String,
     },
+    Export,
+    /// What a progress file holds, without changing anything.
+    CheckImport {
+        file: String,
+    },
+    Import {
+        file: String,
+    },
 }
 
 pub fn dispatch(store: &mut Store, request: Value) -> Result<Value> {
@@ -64,6 +75,7 @@ pub fn dispatch(store: &mut Store, request: Value) -> Result<Value> {
             progress(store, now)?
         }
         Request::Due => json!(store.due(now)?),
+        Request::Waits { lemma_id } => json!(store.waits(&lemma_id, now)?),
         Request::Grade { lemma_id, grade } => {
             store.grade(&lemma_id, grade, now)?;
             progress(store, now)?
@@ -80,6 +92,9 @@ pub fn dispatch(store: &mut Store, request: Value) -> Result<Value> {
             store.memory.save(topic, &original, &text)?;
             json!(store.memory.notes()?)
         }
+        Request::Export => json!(store.export(now)?),
+        Request::CheckImport { file } => json!(Progress::parse(&file)?.summary()),
+        Request::Import { file } => json!(store.import(&Progress::parse(&file)?, now)?),
     })
 }
 

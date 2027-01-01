@@ -4,14 +4,17 @@
   import Picture from './Picture.svelte';
   import RelatedArabic from './RelatedArabic.svelte';
   import { parse, topics } from './grammar';
+  import { parseGreek } from './greek';
+  import { showEnglish, translations } from './view.svelte';
   import { study } from './study.svelte';
-  import type { Status, Word } from './api';
+  import { language, type Status, type Word } from './api';
 
   let { word, openTopic }: { word: Word; openTopic: (id: string) => void } = $props();
 
   const lemma = $derived(study.lemma(word.lemma_id));
   const status = $derived(study.status(word.lemma_id));
-  const parsed = $derived(parse(word.morph));
+  const greek = $derived(language(word.lemma_id) === 'grc');
+  const parsed = $derived(greek ? parseGreek(word.morph) : parse(word.morph));
   const related = $derived(topics.filter((t) => parsed.some((p) => p.topics.includes(t.id))));
   const choices: [Status, string][] = [
     ['new', 'New'],
@@ -23,21 +26,21 @@
 <section class="panel stack" aria-label="Word details">
   <div class="top">
     <div>
-      <p class="hebrew" lang="he">{word.text}</p>
+      <p class="hebrew" lang={language(word.lemma_id)}>{word.text}</p>
       <p class="muted">{word.translit}</p>
     </div>
     {#if word.icon}<Picture picture={word.icon} size={84} />{/if}
   </div>
   <div>
-    {#if word.morph.startsWith('A')}<p class="aramaic"><button class="link" onclick={() => openTopic('aramaic')}>Aramaic word</button></p>{/if}
-    <p class="meaning">{word.gloss}</p>
-    {#if word.arabic}<p lang="ar" class="arabic">{word.arabic}</p>{/if}
+    {#if !greek && word.morph.startsWith('A')}<p class="aramaic"><button class="link" onclick={() => openTopic('aramaic')}>Aramaic word</button></p>{/if}
+    {#if showEnglish(word.arabic)}<p class="meaning">{word.gloss}</p>{/if}
+    {#if translations.arabic && word.arabic}<p lang="ar" class="arabic">{word.arabic}</p>{/if}
   </div>
   <div class="row"><Listen recording={word.audio} label="Hear the word" /></div>
 
   <ul class="parts">
     {#each word.parts as part, i}
-      <li><span lang="he" class={['coloured', part.kind]}>{part.text}</span><span>{parsed[i]?.text}</span></li>
+      <li><span lang={language(word.lemma_id)} class={['coloured', part.kind]}>{part.text}</span><span>{greek ? parsed.map((p) => p.text).join(' + ') : parsed[i]?.text}</span></li>
     {/each}
   </ul>
   {#if related.length}
@@ -46,9 +49,25 @@
     </div>
   {/if}
 
-  <p>Dictionary form: <span lang="he" class="form">{lemma.lemma}</span> {lemma.glosses.join('; ')}</p>
-  {#key word}<Meanings {lemma} here={word.sense} />{/key}
-  <RelatedArabic {lemma} />
+  <p>Dictionary form: <span lang={language(lemma.id)} class="form">{lemma.lemma}</span> {#if showEnglish(word.arabic)}{lemma.glosses.join('; ')}{/if}</p>
+  {#if showEnglish(word.arabic)}{#key word}<Meanings {lemma} here={word.sense} />{/key}{/if}
+  {#if translations.arabic}<RelatedArabic {lemma} />{/if}
+  {#if lemma.hebrew.length}
+    <div>
+      <h3>The Hebrew behind it <button class="link small" onclick={() => openTopic('g-hebrew')}>Why?</button></h3>
+      <ul class="family">
+        {#each lemma.hebrew as id (id)}
+          <li><span lang="he" class="form">{study.lemma(id).lemma}</span> {study.lemma(id).glosses.join('; ')}{#if study.status(id) !== 'new'}<span class="tag">you met it</span>{/if}</li>
+        {/each}
+      </ul>
+    </div>
+  {/if}
+  {#if word.modern}
+    <p class="muted small">
+      {#if word.modern.text}Modern editions have <span lang="grc">{word.modern.text}</span> “{word.modern.gloss}” here.{:else}Modern editions leave this word out.{/if}
+      <button class="link small" onclick={() => openTopic('g-text')}>Why?</button>
+    </p>
+  {/if}
 
   {#if lemma.family.length}
     <div>
@@ -78,7 +97,7 @@
   .form { font-size: 1.35rem; }
   .parts { display: grid; gap: 0.3rem; margin: 0; padding: 0.7rem 0.9rem; border-radius: 10px; background: var(--sunken); list-style: none; }
   .parts li { display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; gap: 0.75rem; }
-  .parts [lang='he'] { font-size: 1.6rem; line-height: 1.4; }
+  .parts [lang] { font-size: 1.6rem; line-height: 1.4; }
   .family { margin: 0.25rem 0 0; padding-inline-start: 1.2rem; }
   .topics { gap: 0.25rem 1rem; }
   .topics button { text-align: start; }

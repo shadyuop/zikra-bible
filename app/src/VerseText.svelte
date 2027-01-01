@@ -1,21 +1,25 @@
 <script lang="ts">
-  import HebrewWord from './HebrewWord.svelte';
+  import WordText from './WordText.svelte';
   import Icon, { type IconName } from './Icon.svelte';
   import Picture from './Picture.svelte';
   import { phone } from './phone';
   import { isPlaying, reading, toggle as playOrStop } from './player.svelte';
   import { study } from './study.svelte';
-  import { toggle, view, type View } from './view.svelte';
-  import type { Kind, Verse } from './api';
+  import { showEnglish, toggle, translations, view, type View } from './view.svelte';
+  import { caseOf, jobs } from './greek';
+  import { language, type Kind, type Verse, type Word } from './api';
 
   let { verse, selected, select }: { verse: Verse; selected: number | undefined; select: (n: number) => void } = $props();
 
-  const options: [keyof View, string, IconName][] = [
+  const greek = $derived(language(verse.words[0]!.lemma_id) === 'grc');
+  const options = $derived<[keyof View, string, IconName][]>([
     ['pictures', 'Pictures', 'picture'],
     ['colours', 'Colours', 'colours'],
-    ['arabic', 'Arabic', 'arabic'],
+    ['arabic', 'Meaning', 'languages'],
     ['sounds', 'Pronounce', 'letters'],
-  ];
+    ...(greek ? [['cases', 'Cases', 'grammar'] as [keyof View, string, IconName]] : []),
+  ]);
+  const byCase = $derived(greek && view.cases);
   const classes: [Kind[], string, string][] = [
     [['verb'], 'Verb', 'فعل'],
     [['noun'], 'Noun', 'اسم'],
@@ -25,9 +29,14 @@
     [['pronoun'], 'Pronoun', 'ضمير'],
     [['and', 'article', 'particle'], 'Small word', 'أداة'],
   ];
-  const used = $derived(new Set(verse.words.flatMap((w) => w.parts.map((p) => p.kind))));
-  const legend = $derived(classes.filter(([kinds]) => kinds.some((k) => used.has(k))));
-  let pointed = $state.raw<Kind[]>();
+  /** What a word is coloured by: the classes of its parts, or its case. */
+  const marks = (w: Word): string[] => (byCase ? [caseOf(w.morph) ?? ''] : w.parts.map((p) => p.kind));
+  const used = $derived(new Set(verse.words.flatMap(marks)));
+  const legend = $derived(
+    (byCase ? jobs.map(([id, label, arabic]): [string[], string, string] => [[id], label, arabic]) : classes)
+      .filter(([kinds]) => kinds.some((k) => used.has(k))),
+  );
+  let pointed = $state.raw<string[]>();
   /** The word the reader has reached. */
   const spoken = $derived(reading.verse === verse.id ? reading.word : undefined);
 </script>
@@ -39,20 +48,23 @@
 </div>
 
 <div class="text">
-  <div class="words" dir="rtl">
+  <div class="words" dir={greek ? 'ltr' : 'rtl'}>
     {#each verse.words as word, i (word.n)}
       {const status = $derived(study.status(word.lemma_id))}
       <div
         class={['word', {
           playing: isPlaying(word.audio) || spoken === i,
-          faded: pointed && !word.parts.some((p) => pointed!.includes(p.kind)),
+          faded: pointed && !marks(word).some((m) => pointed!.includes(m)),
         }]}
       >
         <button class="open plain" aria-pressed={selected === word.n} onclick={() => select(word.n)}>
-          <span class="hebrew"><HebrewWord {word} /></span>
+          <span class="hebrew"><WordText {word} /></span>
           {#if view.sounds}<span class="under" dir="ltr">{word.translit}</span>{/if}
           {#if view.pictures}<Picture picture={word.icon} size={phone.current ? 46 : 52} />{/if}
-          {#if view.arabic}<span class="under arabic" lang="ar">{word.arabic ?? '–'}</span>{/if}
+          {#if view.arabic}
+            {#if translations.arabic && word.arabic}<span class="under arabic" lang="ar">{word.arabic}</span>{/if}
+            {#if showEnglish(word.arabic)}<span class="under" lang="en" dir="ltr">{word.gloss}</span>{/if}
+          {/if}
           {#if study.isNew(word.lemma_id)}<span class="dot new" title="New word"></span>
           {:else if status === 'learning'}<span class="dot" title="Learning"></span>{/if}
         </button>
@@ -74,7 +86,7 @@
 
 {#snippet legendItems()}
   <div class="legend">
-    {#if view.colours}
+    {#if view.colours || byCase}
       {#each legend as [kinds, label, arabic] (label)}
         <!-- Pointing at a class picks out its words; the same facts are in each word's details. -->
         <span role="note" class={kinds[0]} onpointerenter={() => (pointed = kinds)} onpointerleave={() => (pointed = undefined)}>
@@ -150,7 +162,7 @@
   .legend i { width: 0.75rem; height: 0.75rem; border-radius: 4px; background: var(--class); }
 
   @media (max-width: 44rem) {
-    .options { grid-template-columns: repeat(4, 1fr); gap: 0.25rem; }
+    .options { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.25rem; }
     .options button { width: auto; min-height: 3.1rem; padding: 0.3rem 0; font-size: 0.74rem; }
     .words { justify-content: center; gap: 0.35rem 0.15rem; }
     .open { min-width: 3rem; padding: 0.3rem 0.45rem 0.85rem; }

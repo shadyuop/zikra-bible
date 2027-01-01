@@ -1,6 +1,7 @@
 <script lang="ts">
   import { call, isDesktopApp, openMemoryFolder, type Note, type Topic } from './api';
   import { study } from './study.svelte';
+  import Transfer from './Transfer.svelte';
 
   const titles: Record<Topic, string> = {
     strengths: 'What you do well',
@@ -13,7 +14,8 @@
 
   const draft = (note: Note) => drafts[note.topic] ?? note.text;
 
-  study.run(async () => void (saved = await call('memory', {})));
+  const load = () => study.run(async () => void (saved = await call('memory', {})));
+  load();
 
   let clash = $state<Topic>();
   async function save({ topic, text }: Note) {
@@ -31,7 +33,7 @@
 </script>
 
 <div class="stack">
-  <p>Claude reads these notes before it answers you, and updates them when it learns something new about your Hebrew. You can change them too.</p>
+  <p>Claude reads these notes before it answers you, and updates them when it learns something new about your Hebrew or Greek. You can change them too.</p>
   {#each saved as note (note.topic)}
     <section class="panel stack">
       <label class="stack">
@@ -53,5 +55,6 @@
       {/if}
     </section>
   {/each}
+  <Transfer unsaved={saved.some((n) => draft(n).trim() !== n.text)} onimport={() => { drafts = {}; clash = undefined; load(); }} />
   {#if isDesktopApp}<div><button onclick={() => study.run(openMemoryFolder)}>Open the notes folder</button></div>{/if}
 </div>

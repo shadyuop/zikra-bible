@@ -32,6 +32,9 @@ jobs:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
       - run: rustup update stable && rustup default stable && rustup target add ${{ matrix.targets }}
+      - name: The tag and the app have one version number
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
       - run: bun install --frozen-lockfile
         working-directory: app
       - run: bun run build
@@ -78,7 +81,11 @@ jobs:
           path: installers
           pattern: "*-latest"
           merge-multiple: true
-      - run: gh release create "$GITHUB_REF_NAME" installers/* --draft --prerelease --title "$GITHUB_REF_NAME" --generate-notes
+      # "v0.1.0-alpha.2" is titled "Zikra Bible 0.1.0 alpha 2". Alphas and betas are marked as not finished.
+      - run: |
+          title=$(sed -E 's/^v//; s/-([a-z]+)\./ \1 /' <<< "$GITHUB_REF_NAME")
+          case "$GITHUB_REF_NAME" in *-*) early=--prerelease ;; *) early= ;; esac
+          gh release create "$GITHUB_REF_NAME" installers/* --draft $early --title "Zikra Bible $title" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

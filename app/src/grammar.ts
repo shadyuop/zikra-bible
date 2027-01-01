@@ -1,11 +1,14 @@
+import { greekTopics } from './greek';
+
 export interface Topic {
   id: string;
   title: string;
   body: string[];
+  /** `hebrew` is the Hebrew or Greek form. */
   examples: { hebrew: string; arabic?: string; meaning: string }[];
 }
 
-export const topics: Topic[] = [
+const hebrewTopics: Topic[] = [
   {
     id: 'sounds',
     title: 'Sounds that match between Hebrew and Arabic',
@@ -168,6 +171,8 @@ export const topics: Topic[] = [
     ],
   },
 ];
+
+export const topics: Topic[] = [...hebrewTopics, ...greekTopics];
 
 const stems: Record<string, string> = {
   q: 'Qal', N: 'Niphal', p: 'Piel', P: 'Pual', h: 'Hiphil', H: 'Hophal', t: 'Hithpael', Q: 'Qal passive',

@@ -1,9 +1,29 @@
 use serde_json::json;
 use study_core::{
-    Grade, Kind, Media, Status, Store, Topic, content, dispatch, question_with_memory,
+    Grade, Kind, Media, Progress, Status, Store, Testament, Topic, content, dispatch,
+    question_with_memory,
 };
 
 const DAY: i64 = 86_400;
+/// Verses that modern editions leave out, so nobody has drawn them.
+const UNPICTURED: [&str; 16] = [
+    "Mat.17.21",
+    "Mat.18.11",
+    "Mat.23.14",
+    "Mrk.7.16",
+    "Mrk.9.44",
+    "Mrk.9.46",
+    "Mrk.11.26",
+    "Mrk.15.28",
+    "Luk.17.36",
+    "Luk.23.17",
+    "Act.8.37",
+    "Act.15.34",
+    "Act.19.41",
+    "Act.24.7",
+    "Act.28.29",
+    "Rom.16.24",
+];
 
 fn store() -> (tempfile::TempDir, Store) {
     let dir = tempfile::tempdir().unwrap();
@@ -12,10 +32,10 @@ fn store() -> (tempfile::TempDir, Store) {
 }
 
 #[test]
-fn the_old_testament_is_complete_and_consistent() {
+fn the_bible_is_complete_and_consistent() {
     let c = content();
-    assert_eq!(c.books.len(), 39);
-    let (mut verses, mut words) = (0, 0);
+    assert_eq!(c.books.len(), 66);
+    let (mut old, mut new) = ((0, 0), (0, 0));
     for (book, number) in c
         .books
         .iter()
@@ -28,7 +48,8 @@ fn the_old_testament_is_complete_and_consistent() {
         for (i, verse) in chapter.verses.iter().enumerate() {
             assert_eq!(verse.id, format!("{}.{number}.{}", book.id, i + 1));
             assert!(
-                !verse.arabic.is_empty() && verse.scene.is_some(),
+                !verse.arabic.is_empty()
+                    && (verse.scene.is_some() || UNPICTURED.contains(&verse.id.as_str())),
                 "{}",
                 verse.id
             );
@@ -43,7 +64,12 @@ fn the_old_testament_is_complete_and_consistent() {
                 assert_eq!(parts, word.text, "{}", verse.id);
                 let senses = &c.lemmas[&word.lemma_id].senses;
                 assert!(word.sense.is_none_or(|s| s < senses.len()));
-                assert_eq!(word.parts.len(), word.morph.split('/').count());
+                if book.testament == Testament::Old {
+                    assert_eq!(word.parts.len(), word.morph.split('/').count());
+                    assert!(word.lemma_id.starts_with('H'));
+                } else {
+                    assert!(word.lemma_id.starts_with('G') && !word.translit.is_empty());
+                }
             }
             used += verse.words.len();
         }
@@ -51,14 +77,25 @@ fn the_old_testament_is_complete_and_consistent() {
             outline.uses.iter().map(|u| u.1 as usize).sum::<usize>(),
             used
         );
-        verses += chapter.verses.len();
-        words += used;
+        let sum = match book.testament {
+            Testament::Old => &mut old,
+            Testament::New => &mut new,
+        };
+        sum.0 += chapter.verses.len();
+        sum.1 += used;
     }
-    assert_eq!((verses, words), (23_145, 305_482));
+    assert_eq!(old, (23_145, 305_482));
+    assert_eq!(new, (7_959, 140_567));
     for lemma in c.lemmas.values() {
         assert!(!lemma.glosses.is_empty(), "{}", lemma.id);
         assert!(c.title(&lemma.example.verse).is_ok(), "{}", lemma.id);
         assert!(lemma.family.iter().all(|id| c.lemmas.contains_key(id)));
+        assert!(
+            lemma
+                .hebrew
+                .iter()
+                .all(|id| id.starts_with('H') && c.lemmas.contains_key(id))
+        );
     }
 }
 
@@ -69,14 +106,47 @@ fn verses_are_found_by_reference() {
     assert_eq!(c.verse("Gen.1.1").unwrap().words.len(), 7);
     // The title of a psalm belongs to verse 1, as in the Van Dyck.
     let psalm = c.verse("Psa.3.1").unwrap();
-    assert!(psalm.hebrew().starts_with("מִזְמ֥וֹר") && psalm.arabic.starts_with("مَزْمُورٌ"));
+    assert!(psalm.text().starts_with("מִזְמ֥וֹר") && psalm.arabic.starts_with("مَزْمُورٌ"));
     assert_eq!(c.book(" psalms ").unwrap().id, "Psa");
     assert_eq!(c.book("المزامير").unwrap().id, "Psa");
     for wrong in [
-        "Gen.1.32", "Gen.51.1", "Gen.0.1", "Gen.1.0", "Mat.1.1", "gen.1.1", "Gen.1", "", "Gen.1.x",
+        "Gen.1.32", "Gen.51.1", "Gen.0.1", "Gen.1.0", "Mat.1.26", "gen.1.1", "Gen.1", "", "Gen.1.x",
     ] {
         assert!(c.verse(wrong).is_err(), "{wrong}");
     }
+}
+
+#[test]
+fn greek_verses_have_what_their_screens_need() {
+    let c = content();
+    let verse = c.verse("Jhn.1.1").unwrap();
+    assert!(verse.text().starts_with("Ἐν ἀρχῇ ἦν ὁ λόγος,"));
+    assert!(verse.arabic.starts_with("فِي الْبَدْءِ كَانَ الْكَلِمَةُ"));
+    let word = &verse.words[4];
+    assert_eq!(
+        (word.translit.as_str(), word.morph.as_str()),
+        ("lóghos", "N-NSM")
+    );
+    assert_eq!(word.arabic.as_deref(), Some("الْكَلِمَةُ،"));
+    // The word it most often translates in the Greek Old Testament: דָּבָר.
+    assert_eq!(c.lemma(&word.lemma_id).unwrap().hebrew[0], "H1697");
+    let reading = &verse.readings[0];
+    assert!(reading.start < reading.end);
+    // The Received Text has "Son" where modern editions have "God".
+    let differing = c.verse("Jhn.1.18").unwrap();
+    assert!(differing.words.iter().any(|w| {
+        w.text == "υἱός"
+            && w.modern
+                .as_ref()
+                .is_some_and(|m| m.gloss.as_deref() == Some("God"))
+    }));
+    // A verse that modern editions leave out, and the end of a letter without its later note.
+    assert!(c.verse("Act.8.37").unwrap().words.len() > 15);
+    // Words stand in the verse where the Van Dyck has them, not where Greek editions number them.
+    let moved = c.verse("2Co.13.13").unwrap();
+    assert!(moved.text().starts_with("Ἀσπάζονται") && moved.english.starts_with("All the saints"));
+    assert!(moved.coptic.starts_with("ⲥⲉϣⲓⲛⲓ") && moved.arabic.starts_with("يُسَ"));
+    assert!(c.verse("1Co.16.24").unwrap().text().ends_with("ἀμήν"));
 }
 
 #[test]
@@ -103,17 +173,30 @@ fn new_words_shrink_as_words_are_met() {
 
 #[test]
 fn a_word_becomes_known_through_reviews() {
-    let (_dir, mut s) = store();
+    let (_dir, s) = store();
     s.set_status("H0216", Status::Learning, 0).unwrap();
     assert!(s.due(599).unwrap().is_empty());
     let mut now = 600;
-    for _ in 0..5 {
+    for _ in 0..7 {
         assert_eq!(s.due(now).unwrap().len(), 1);
         now = s.grade("H0216", Grade::Good, now).unwrap().due_at;
     }
     assert_eq!(s.statuses().unwrap()["H0216"], Status::Known);
     s.grade("H0216", Grade::Again, now).unwrap();
     assert_eq!(s.statuses().unwrap()["H0216"], Status::Learning);
+}
+
+#[test]
+fn a_new_word_can_be_answered_on_its_card() {
+    let (_dir, s) = store();
+    let waits = s.waits("G3056", 0).unwrap();
+    assert_eq!(waits[..3], [600; 3]);
+    assert!(waits[3] > DAY);
+    assert!(!s.statuses().unwrap().contains_key("G3056"));
+    let card = s.grade("G3056", Grade::Good, 0).unwrap();
+    assert_eq!(card.due_at, 600);
+    assert_eq!(s.statuses().unwrap()["G3056"], Status::Learning);
+    assert_eq!(s.due(600).unwrap()[0].card, card);
 }
 
 #[test]
@@ -160,7 +243,8 @@ fn feedback_stays_with_the_attempt_it_was_given_for() {
 fn bad_input_is_refused() {
     let (_dir, mut s) = store();
     assert!(s.set_status("H9999", Status::Known, 0).is_err());
-    assert!(s.grade("H0216", Grade::Good, 0).is_err());
+    assert!(s.grade("H9999", Grade::Good, 0).is_err());
+    assert!(s.waits("H9999", 0).is_err());
     assert!(s.set_current_verse("Gen.1.32").is_err());
     assert!(s.save_attempt("Gen.1.1", "  ", 0).is_err());
     assert!(s.add_feedback(7, "x", 0).is_err());
@@ -212,7 +296,7 @@ fn a_question_carries_the_verse_the_attempt_and_the_rules() {
 
 #[test]
 fn claude_reads_and_updates_the_notes_about_the_learner() {
-    let (_dir, mut s) = store();
+    let (_dir, s) = store();
     s.set_status("H8064", Status::Learning, 0).unwrap();
     s.grade("H8064", Grade::Again, DAY).unwrap();
     s.memory
@@ -289,7 +373,7 @@ fn progress_from_the_genesis_1_version_is_kept() {
              CREATE TABLE attempts (id INTEGER PRIMARY KEY, verse INTEGER NOT NULL, text TEXT NOT NULL, created_at INTEGER NOT NULL);
              CREATE TABLE feedback (id INTEGER PRIMARY KEY, attempt_id INTEGER NOT NULL REFERENCES attempts(id), text TEXT NOT NULL, created_at INTEGER NOT NULL);
              CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-             INSERT INTO words VALUES ('H6213', 2.5, 1, 100), ('H0430', 2.5, 30, 100);
+             INSERT INTO words VALUES ('H6213', 2.5, 1, 100), ('H0430', 2.5, 30, 100), ('H0216', 2.5, 0, 100);
              INSERT INTO attempts VALUES (1, 2, 'my words', 5);
              INSERT INTO feedback VALUES (1, 1, 'good', 6);
              INSERT INTO settings VALUES ('verse', '2');",
@@ -303,7 +387,9 @@ fn progress_from_the_genesis_1_version_is_kept() {
             (attempt.text.as_str(), attempt.feedback.len()),
             ("my words", 1)
         );
-        assert_eq!(s.due(100).unwrap().len(), 2);
+        assert_eq!(s.due(100).unwrap().len(), 3);
+        assert_eq!(s.statuses().unwrap()["H0430"], Status::Known);
+        assert_eq!(s.statuses().unwrap()["H0216"], Status::Learning);
         assert_eq!(s.statuses().unwrap()["H6213A"], Status::Learning);
         assert_eq!(s.translated().unwrap(), ["Gen.1.2"]);
         assert!(s.chapters_met().unwrap()["Gen"][0] > 0.0);
@@ -349,4 +435,84 @@ fn a_word_with_several_meanings_says_which_one_it_has() {
     let (_dir, s) = store();
     let notes = study_core::verse_notes(&s, "Gen.8.1").unwrap();
     assert!(notes.contains("(here: breath, wind)"), "{notes}");
+}
+
+#[test]
+fn progress_moves_to_another_device_in_one_file() {
+    let (_dir, old) = store();
+    old.set_status("H8064", Status::Learning, 0).unwrap();
+    old.set_status("G3056", Status::Known, 5).unwrap();
+    old.grade("H8064", Grade::Hard, DAY).unwrap();
+    old.grade("G3056", Grade::Again, 2 * DAY).unwrap();
+    for (text, at) in [("In the beginning", 1), ("In the beginning God", 2)] {
+        let id = old.save_attempt("Gen.1.1", text, at).unwrap().id;
+        old.add_feedback(id, "أحسنت", at).unwrap();
+    }
+    old.set_current_verse("Jhn.1.1").unwrap();
+    old.memory
+        .save(Topic::Grammar, "", "- mixes up cases")
+        .unwrap();
+    let file = old.export(9).unwrap();
+    let parsed = Progress::parse(&file).unwrap();
+    let summary = parsed.summary();
+    assert_eq!(
+        (summary.learning, summary.known, summary.reviews),
+        (2, 0, 2)
+    );
+    assert_eq!(
+        (summary.translations, summary.notes, summary.saved_at),
+        (2, 1, 9)
+    );
+
+    let (dir, new) = store();
+    new.set_status("H6213A", Status::Known, 0).unwrap();
+    new.memory
+        .save(Topic::Strengths, "", "- reads well")
+        .unwrap();
+    let before = new.import(&parsed, 10).unwrap();
+    assert_eq!(new.export(9).unwrap(), file);
+    assert_eq!(new.most_forgotten().unwrap().len(), 1);
+
+    // The progress from before is kept, and can be taken back.
+    let backups: Vec<_> = std::fs::read_dir(dir.path().join("nested/backups"))
+        .unwrap()
+        .map(|f| std::fs::read_to_string(f.unwrap().path()).unwrap())
+        .collect();
+    assert_eq!(backups, [before.as_str()]);
+    new.import(&Progress::parse(&before).unwrap(), 10).unwrap();
+    assert_eq!(new.export(10).unwrap(), before);
+}
+
+#[test]
+fn a_damaged_progress_file_is_refused_and_a_failed_import_changes_nothing() {
+    let (_dir, s) = store();
+    s.set_status("H8064", Status::Known, 0).unwrap();
+    s.memory.save(Topic::Strengths, "", "mine").unwrap();
+    let file = s.export(1).unwrap();
+    for (from, to) in [
+        ("zikra_bible\": 1", "zikra_bible\": 2"),
+        ("zikra_bible", "other"),
+        ("H8064", "H99999"),
+        ("Gen.1.1", "Gen.99.1"),
+        ("30.0", "-1"),
+        ("\"due_at\": 2592000", "\"due_at\": -5"),
+        ("\"topic\": \"weaknesses\"", "\"topic\": \"grammar\""),
+        ("{", "["),
+    ] {
+        assert!(file.contains(from), "{from}");
+        assert!(
+            Progress::parse(&file.replacen(from, to, 1)).is_err(),
+            "{to}"
+        );
+    }
+    // The last note is too long, which only shows after the others are written.
+    let mut long: serde_json::Value = serde_json::from_str(&file).unwrap();
+    long["words"] = json!([]);
+    long["notes"][0]["text"] = json!("theirs");
+    long["notes"][2]["text"] = json!("x".repeat(7000));
+    assert!(
+        s.import(&Progress::parse(&long.to_string()).unwrap(), 2)
+            .is_err()
+    );
+    assert_eq!(s.export(1).unwrap(), file);
 }

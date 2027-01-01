@@ -114,7 +114,17 @@ pub struct Book {
     pub id: String,
     pub name: String,
     pub arabic: String,
+    pub testament: Testament,
     pub chapters: Vec<Outline>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Testament {
+    /// Hebrew, with a little Aramaic.
+    Old,
+    /// Greek.
+    New,
 }
 
 /// What is known about a chapter without unpacking it.
@@ -159,8 +169,15 @@ pub struct Verse {
     pub number: u32,
     /// The full Van Dyck translation.
     pub arabic: String,
+    /// The World English Bible. Empty if it leaves the verse out.
+    pub english: String,
+    /// The Bohairic New Testament. Empty in the Old Testament.
+    pub coptic: String,
     pub words: Vec<Word>,
     pub scene: Option<Picture>,
+    /// Greek words that modern editions have here and this text doesn't.
+    #[serde(default)]
+    pub left_out: Vec<String>,
     /// The whole verse, read by a person. Empty if there is none.
     pub readings: Vec<Recording>,
 }
@@ -177,7 +194,7 @@ impl Verse {
         ids
     }
 
-    pub fn hebrew(&self) -> String {
+    pub fn text(&self) -> String {
         let words: Vec<_> = self.words.iter().map(|w| w.text.as_str()).collect();
         words.join(" ")
     }
@@ -197,9 +214,19 @@ pub struct Word {
     #[serde(default)]
     pub sense: Option<usize>,
     pub morph: String,
+    /// For Greek: what modern editions have instead, where it changes the meaning.
+    #[serde(default)]
+    pub modern: Option<Modern>,
     pub arabic: Option<String>,
     pub audio: Option<Recording>,
     pub icon: Option<Picture>,
+}
+
+/// A modern edition's word. Both are empty if it leaves the word out.
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Modern {
+    pub text: Option<String>,
+    pub gloss: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -261,6 +288,9 @@ pub struct Lemma {
     pub family: Vec<String>,
     #[serde(default)]
     pub root: Option<String>,
+    /// For Greek: the Hebrew words that the Greek Old Testament translates with it, the commonest first.
+    #[serde(default)]
+    pub hebrew: Vec<String>,
 }
 
 impl Lemma {
@@ -294,7 +324,7 @@ pub struct Example {
     pub audio: Option<Recording>,
 }
 
-/// An Arabic word related to, or easily confused with, a Hebrew one.
+/// An Arabic word related to, or easily confused with, this one.
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Related {
     pub kind: RelatedKind,

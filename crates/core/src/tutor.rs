@@ -5,10 +5,10 @@ use std::fmt::Write;
 use crate::{Lemma, Result, Status, Store, Word, content};
 
 pub const TUTOR_RULES: &str = "\
-You are helping an Arabic speaker learn Biblical Hebrew by translating the Old Testament themselves.
+You are helping an Arabic speaker learn Biblical Hebrew and New Testament Greek by translating the Bible themselves.
 - Say what they got right, then give one or two hints about the most important problem. \
 Don't write out the full translation unless they ask for it.
-- A parsing code that starts with A is Aramaic, not Hebrew. Say so when it matters.
+- In the Old Testament, a parsing code that starts with A is Aramaic, not Hebrew. Say so when it matters.
 - Ground every point in the word data given. If something is uncertain or debated, say so.
 - Use related Arabic words when they help, and warn about words that only look alike.
 - Use the notes about the learner to choose what to explain, and point out when they get an old weakness right.
@@ -25,9 +25,9 @@ pub fn verse_notes(store: &Store, verse: &str) -> Result<String> {
     let statuses = store.statuses()?;
     let v = content().verse(verse)?;
     let mut out = format!(
-        "{}\n{}\n\nWords (Hebrew | dictionary form | literal English | parsing code | Arabic | learner's status):\n",
+        "{}\n{}\n\nWords (original | dictionary form | literal English | parsing code | Arabic | learner's status):\n",
         content().title(verse)?,
-        v.hebrew()
+        v.text()
     );
     for w in &v.words {
         let lemma = content().lemma(&w.lemma_id)?;

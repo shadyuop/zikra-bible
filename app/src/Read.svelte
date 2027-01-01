@@ -31,6 +31,8 @@
 
   const heard = $derived(howRead(verse));
   const playing = $derived(reading.playing && reading.verse === verse.id);
+  const wholeChapter = $derived(verse.readings.some((r) => r.end !== undefined));
+  const loading = $derived(playing && reading.loading);
   const speedName = $derived(speeds.find(([s]) => s === reading.speed)![1]);
   const nextSpeed = () => reading.setSpeed(speeds[(speeds.findIndex(([s]) => s === reading.speed) + 1) % speeds.length]![0]);
   const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
@@ -85,7 +87,7 @@
         <button class="icon" aria-label="Previous verse" disabled={!previous} onclick={() => study.goTo(previous!)}><Icon name="previous" /></button>
         <button class="primary with-icon listen" disabled={heard === 'none'} onclick={() => reading.toggle(verse)}>
           <Icon name={playing ? 'pause' : 'play'} size={18} />
-          {heard === 'none' ? 'No recording' : playing ? 'Pause' : 'Listen'}
+          {heard === 'none' ? 'No recording' : loading ? 'Loading…' : playing ? 'Pause' : 'Listen'}
         </button>
         <button class="icon" aria-label="Next verse" disabled={!next} onclick={() => study.goTo(next!)}><Icon name="next" /></button>
         {#if phone.current && heard !== 'none'}
@@ -111,6 +113,9 @@
         </div>
       {/if}
       </div>
+      {#if loading && wholeChapter}
+        <p class="voice muted small" role="status">The first time, this chapter’s reading is downloaded to your computer. It can take a few minutes. <button class="link small" onclick={() => reading.byWords(verse)}>Hear it word by word meanwhile</button></p>
+      {/if}
       {#if heard === 'words'}
         <p class="voice muted small">
           No one has recorded this verse, so a computer voice reads it word by word.

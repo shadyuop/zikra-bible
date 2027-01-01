@@ -1,7 +1,14 @@
 <script lang="ts">
-  import { topics } from './grammar';
+  import { topics as all } from './grammar';
+  import { study, testaments } from './study.svelte';
+  import type { Testament } from './api';
 
   let { topic }: { topic: string } = $props();
+
+  /** Greek topics have ids that start with "g-". */
+  const testamentOf = (id: string): Testament => (id.startsWith('g-') ? 'new' : 'old');
+  let testament = $derived(topic ? testamentOf(topic) : study.testament);
+  const topics = $derived(all.filter((t) => testamentOf(t.id) === testament));
 
   function scrollTo(id: string) {
     document.getElementById(`topic-${id}`)?.scrollIntoView();
@@ -9,6 +16,11 @@
   $effect(() => scrollTo(topic));
 </script>
 
+<div class="row which" role="group" aria-label="Language">
+  {#each ['old', 'new'] as const as t (t)}
+    <button aria-pressed={testament === t} onclick={() => (testament = t)}>{t === 'old' ? 'Hebrew' : 'Greek'} <small>{testaments[t]}</small></button>
+  {/each}
+</div>
 <div class="layout">
   <nav aria-label="Grammar topics">
     {#each topics as t (t.id)}<button class="link" onclick={() => scrollTo(t.id)}>{t.title}</button>{/each}
@@ -20,7 +32,7 @@
         {#each t.body as paragraph}<p>{paragraph}</p>{/each}
         <div class="examples">
           {#each t.examples as e}
-            <span lang={/[\u0590-\u05ff]/.test(e.hebrew) ? 'he' : undefined} class="big">{e.hebrew}</span>
+            <span lang={/[\u0590-\u05ff]/.test(e.hebrew) ? 'he' : /[\u0370-\u03ff]/.test(e.hebrew) ? 'grc' : undefined} class="big">{e.hebrew}</span>
             <span lang="ar" class="big">{e.arabic ?? ''}</span>
             <span>{e.meaning}</span>
           {/each}
@@ -31,6 +43,8 @@
 </div>
 
 <style>
+  .which { margin-bottom: 1rem; }
+  small { opacity: 0.75; }
   .layout { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; align-items: start; }
   nav { position: sticky; top: 5rem; display: grid; gap: 0.6rem; }
   nav button { text-align: start; text-decoration: none; }

@@ -1,5 +1,7 @@
 @font-face { font-family: 'Ezra SIL'; src: url('./fonts/SILEOT.ttf'); }
 
+@font-face { font-family: 'Noto Sans Coptic'; src: url('./fonts/NotoSansCoptic-Regular.ttf'); }
+
 :root {
   color-scheme: light dark;
   --bg: light-dark(#edf1f6, #10151f);
@@ -26,6 +28,7 @@
   --small: light-dark(#64718a, #a4b0c5);
 
   --hebrew: 'Ezra SIL', 'Times New Roman', serif;
+  --greek: 'Gentium Plus', 'Palatino Linotype', 'Times New Roman', 'Noto Serif', serif;
   --arabic: 'Geeza Pro', 'Noto Naskh Arabic', serif;
   --radius: 14px;
   /* The height of a phone's tab bar, and of the player above it. */
@@ -43,10 +46,12 @@ h2 { font-size: 1.1rem; }
 h3 { font-size: 0.95rem; }
 
 [lang='he'] { font-family: var(--hebrew); direction: rtl; unicode-bidi: isolate; }
+[lang='grc'] { font-family: var(--greek); direction: ltr; unicode-bidi: isolate; }
+[lang='cop'] { font-family: 'Noto Sans Coptic', serif; direction: ltr; unicode-bidi: isolate; }
 [lang='ar'] { font-family: var(--arabic); font-weight: 400; direction: rtl; unicode-bidi: isolate; }
 
 button, select, input, textarea { font: inherit; color: inherit; }
-button, select {
+button, .button, select {
   min-height: 2.5rem;
   padding: 0.35rem 1rem;
   border: 1px solid var(--line);
@@ -80,7 +85,7 @@ textarea { resize: vertical; }
 .panel { padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .stack { display: grid; gap: 0.8rem; align-content: start; }
 
-/* A Hebrew word's parts, coloured by class. */
+/* A word's parts, coloured by class. */
 .verb { --class: var(--verb); }
 .noun { --class: var(--noun); }
 .name { --class: var(--name); }
@@ -88,13 +93,21 @@ textarea { resize: vertical; }
 .preposition { --class: var(--preposition); }
 .pronoun { --class: var(--pronoun); }
 .and, .article, .particle { --class: var(--small); }
+
+/* Greek words by their case. */
+.nominative { --class: var(--noun); }
+.accusative { --class: var(--verb); }
+.genitive { --class: var(--describing); }
+.dative { --class: var(--preposition); }
+.vocative { --class: var(--name); }
+.caseless { --class: var(--small); }
 .coloured { color: var(--class); }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 @media (max-width: 44rem) {
   button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-  button, select { min-height: 2.75rem; padding-inline: 0.75rem; }
+  button, .button, select { min-height: 2.75rem; padding-inline: 0.75rem; }
   button.icon { width: 2.75rem; }
   /* The main choices of a screen fill its width, in reach of the thumb. */
   .actions { position: sticky; bottom: var(--tabs); z-index: 1; padding-block: 0.6rem; background: var(--surface); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5rem; margin-top: auto; }

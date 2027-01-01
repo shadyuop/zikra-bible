@@ -1,6 +1,7 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
-  import { place, study } from './study.svelte';
+  import type { Testament } from './api';
+  import { place, study, testaments } from './study.svelte';
 
   let { chosen }: { chosen: () => void } = $props();
 
@@ -9,6 +10,7 @@
   let chapter = $state(1);
   /** A phone shows one list at a time. */
   let step = $state<'book' | 'chapter' | 'verse'>('book');
+  let testament = $state<Testament>('old');
   let box = $state<HTMLElement>();
   const current = $derived(place(study.progress!.verse));
   const translated = $derived(new Set(study.progress!.translated));
@@ -16,6 +18,7 @@
 
   function toggle() {
     [book, chapter] = current;
+    testament = study.book(book).testament;
     step = 'book';
     open = !open;
   }
@@ -56,8 +59,13 @@
       </div>
       <section class="book">
         <h3>Book</h3>
+        <div class="testaments" role="group" aria-label="Testament">
+          {#each ['old', 'new'] as const as t (t)}
+            <button aria-pressed={testament === t} onclick={() => (testament = t)}>{testaments[t]}<small>{t === 'old' ? 'Hebrew' : 'Greek'}</small></button>
+          {/each}
+        </div>
         <div class="books">
-          {#each study.content!.books as b (b.id)}
+          {#each study.content!.books.filter((b) => b.testament === testament) as b (b.id)}
             <button aria-pressed={book === b.id} onclick={() => choose(b.id)}>{b.name}<span lang="ar">{b.arabic}</span></button>
           {/each}
         </div>
@@ -105,6 +113,10 @@
     box-shadow: 0 18px 50px rgb(15 28 60 / 0.22);
   }
   .steps { display: none; }
+  .testaments { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; }
+  .testaments button { display: grid; justify-items: center; padding: 0.25rem 0.3rem; line-height: 1.25; }
+  .testaments small { opacity: 0.75; font-size: 0.78rem; }
+  section.book { grid-template-rows: auto auto minmax(0, auto); }
   section { display: grid; grid-template-rows: auto minmax(0, auto); gap: 0.6rem; align-content: start; min-width: 0; }
   .books, .grid { max-height: min(27rem, calc(100vh - 13rem)); overflow-y: auto; }
   .books { display: grid; gap: 0.15rem; }
@@ -139,6 +151,7 @@
     .steps { display: grid; grid-template-columns: 1.4fr 1fr 0.8fr; gap: 0.4rem; }
     .steps button { padding-inline: 0.4rem; }
     section { display: none; grid-template-rows: minmax(0, 1fr) auto; }
+    section.book { grid-template-rows: auto minmax(0, 1fr); }
     h3 { display: none; }
     [data-step='book'] .book, [data-step='chapter'] .chapter, [data-step='verse'] .verse { display: grid; }
     .books, .grid { max-height: none; padding-bottom: 1rem; }

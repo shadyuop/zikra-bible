@@ -3,8 +3,9 @@
   import { phone } from './phone';
   import Picture from './Picture.svelte';
   import RelatedArabic from './RelatedArabic.svelte';
-  import { study, total } from './study.svelte';
-  import type { Status, Verse } from './api';
+  import { showEnglish, translations } from './view.svelte';
+  import { study, testaments, total } from './study.svelte';
+  import { language, type Status, type Verse } from './api';
 
   let { verse, done }: { verse: Verse; done: () => void } = $props();
 
@@ -34,7 +35,7 @@
     <div class="card">
       <div class="word">
         {#if lemma.icon}<Picture picture={inVerse.icon ?? lemma.icon} size={phone.current ? 92 : 140} />{/if}
-        <span class="hebrew" lang="he">{lemma.lemma}</span>
+        <span class="hebrew" lang={language(lemma.id)}>{lemma.lemma}</span>
         <!-- Right under the word, before its meanings, so that they never need scrolling. -->
         <div class="choices">
           <button class="primary" disabled={busy} onclick={() => mark('learning')}>Learn this word</button>
@@ -42,18 +43,18 @@
         </div>
       </div>
       <div class="stack about">
-        <p class="meaning">{lemma.glosses.join('; ')}</p>
+        {#if translations.arabic && inVerse.arabic}<p class="here-arabic"><span class="muted small">Van Dyck here</span><span lang="ar" class="arabic">{inVerse.arabic}</span></p>{/if}
+        {#if showEnglish(inVerse.arabic)}<p class="meaning">{lemma.glosses.join('; ')}</p>{/if}
         <div class="row here">
-          <span class="muted">In this verse: <span lang="he" class="form">{inVerse.text}</span> {inVerse.translit}</span>
+          <span class="muted">In this verse: <span lang={language(lemma.id)} class="form">{inVerse.text}</span> {inVerse.translit}</span>
           <Listen recording={inVerse.audio} label="Hear it" />
         </div>
-        {#if inVerse.sense !== null && lemma.senses[inVerse.sense]}
+        {#if showEnglish(inVerse.arabic) && inVerse.sense !== null && lemma.senses[inVerse.sense]}
           <p>Meaning here: <strong>{lemma.senses[inVerse.sense]!.meaning}</strong></p>
           <p class="muted">It can also mean: {lemma.senses.filter((_, i) => i !== inVerse.sense).slice(0, 4).map((s) => s.meaning).join('; ')}</p>
         {/if}
-        {#if inVerse.arabic}<p>Van Dyck here: <span lang="ar" class="arabic">{inVerse.arabic}</span></p>{/if}
-        <RelatedArabic {lemma} />
-        <p class="muted small">{uses(lemma.counts[study.chapter!.book] ?? 0)} in {study.book(study.chapter!.book).name}, {uses(total(lemma))} in the Old Testament</p>
+        {#if translations.arabic}<RelatedArabic {lemma} />{/if}
+        <p class="muted small">{uses(lemma.counts[study.chapter!.book] ?? 0)} in {study.book(study.chapter!.book).name}, {uses(total(lemma))} in the {testaments[study.testament]}</p>
       </div>
     </div>
   </section>
@@ -69,7 +70,8 @@
   .choices button:not(.primary) { border: 2px solid var(--accent); color: var(--accent); }
   .form { font-size: 1.4rem; }
   .meaning { font-size: 1.4rem; font-weight: 600; }
-  .arabic { font-size: 1.3rem; }
+  .arabic { font-size: 1.6rem; line-height: 1.5; }
+  .here-arabic { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; }
   @media (max-width: 44rem) {
     h2 { font-size: 1rem; }
     section { gap: 0.2rem; padding-block: 0.6rem 1rem; }
@@ -78,6 +80,6 @@
     .choices button { padding-inline: 0.2rem; font-size: 0.95rem; white-space: nowrap; }
     .hebrew { font-size: 2.9rem; line-height: 1.35; }
     .about { justify-items: center; text-align: center; }
-    .here { justify-content: center; }
+    .here, .here-arabic { justify-content: center; }
   }
 </style>

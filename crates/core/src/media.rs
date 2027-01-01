@@ -1,12 +1,12 @@
-//! Pictures and recordings. Each is downloaded from Hinneh once, checked, and kept beside the progress file.
+//! Pictures and recordings. Each is downloaded from Hinneh or the Internet Archive once, checked, and kept beside the progress file.
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fs,
     io::Read,
     path::{Path, PathBuf},
     sync::{
-        LazyLock,
+        Condvar, LazyLock, Mutex,
         atomic::{AtomicU64, AtomicUsize, Ordering},
     },
     thread,
@@ -14,6 +14,7 @@ use std::{
 };
 
 use flate2::read::ZlibDecoder;
+use sha1::Sha1;
 use sha2::{Digest, Sha256};
 
 use crate::{Chapter, Result};
@@ -22,7 +23,7 @@ const SITE: &str = "https://hinneh.us";
 const MAX_BYTES: u64 = 20_000_000;
 const DOWNLOADS_AT_ONCE: usize = 4;
 
-/// File name here: (path on the site, SHA-256).
+/// File name here: (path at Hinneh or a whole address, SHA-256 or for the Internet Archive SHA-1).
 static FILES: LazyLock<HashMap<String, (String, String)>> = LazyLock::new(|| {
     let mut list = String::new();
     ZlibDecoder::new(&include_bytes!("../../../data/media.pack")[..])
@@ -50,6 +51,9 @@ pub struct Media {
     agent: ureq::Agent,
     /// Counts chapter requests, so that opening another chapter stops the one before.
     request: AtomicU64,
+    /// Files being downloaded now, so that none is downloaded twice at once.
+    active: Mutex<HashSet<String>>,
+    finished: Condvar,
 }
 
 impl Media {
@@ -58,7 +62,8 @@ impl Media {
         let dir = db_path.parent().unwrap_or(Path::new(".")).join("media");
         fs::create_dir_all(&dir)?;
         let agent = ureq::Agent::config_builder()
-            .timeout_global(Some(Duration::from_secs(30)))
+            .timeout_global(Some(Duration::from_secs(900)))
+            .timeout_connect(Some(Duration::from_secs(20)))
             .user_agent("bible-languages-study")
             .build()
             .into();
@@ -66,6 +71,8 @@ impl Media {
             dir,
             agent,
             request: AtomicU64::new(0),
+            active: Mutex::default(),
+            finished: Condvar::new(),
         })
     }
 
@@ -76,19 +83,37 @@ impl Media {
         if let Ok(bytes) = fs::read(&path) {
             return Ok(bytes);
         }
+        let mut active = self.active.lock().unwrap();
+        while !active.insert(file.to_string()) {
+            active = self.finished.wait(active).unwrap();
+        }
+        drop(active);
+        // It may have arrived while this request waited for another one.
+        let result = fs::read(&path).or_else(|_| self.download(site_path, sha, file));
+        self.active.lock().unwrap().remove(file);
+        self.finished.notify_all();
+        result
+    }
+
+    fn download(&self, site_path: &str, sha: &str, file: &str) -> Result<Vec<u8>> {
         let bytes = self
             .agent
-            .get(format!("{SITE}{site_path}"))
+            .get(if site_path.starts_with("https://") {
+                site_path.to_string()
+            } else {
+                format!("{SITE}{site_path}")
+            })
             .call()?
             .body_mut()
             .with_config()
             .limit(MAX_BYTES)
             .read_to_vec()?;
-        let found: String = Sha256::digest(&bytes)
-            .iter()
-            .map(|b| format!("{b:02x}"))
-            .collect();
-        if found != *sha {
+        let found = if sha.len() == 40 {
+            hex(&Sha1::digest(&bytes))
+        } else {
+            hex(&Sha256::digest(&bytes))
+        };
+        if found != sha {
             return Err(format!("{file} didn't match its published checksum").into());
         }
         // Moved into place whole. Two downloads of one file use separate drafts.
@@ -98,7 +123,7 @@ impl Media {
             DRAFT.fetch_add(1, Ordering::Relaxed)
         ));
         fs::write(&draft, &bytes)?;
-        fs::rename(draft, path)?;
+        fs::rename(draft, self.dir.join(file))?;
         Ok(bytes)
     }
 
@@ -129,6 +154,10 @@ impl Media {
         });
         failed.into_inner()
     }
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 /// The content type for a file's extension.

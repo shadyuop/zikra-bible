@@ -2,11 +2,11 @@
 
 Learn the Bible in its original languages. *Zikra* is Arabic for "remembrance", from the same root as Hebrew זָכַר, "to remember".
 
-A desktop app for learning Biblical Hebrew by translating it, with help from related Arabic words. It covers the whole Old Testament, including its Aramaic parts.
+A desktop app for learning Biblical Hebrew and New Testament Greek by translating the Bible, with help from Arabic. It covers the Old Testament in Hebrew and Aramaic, and the New Testament in Greek (Scrivener's Received Text, which the Van Dyck is close to).
 
 ## Download the alpha
 
-Get it from [Releases](https://github.com/shadyuop/zikra-bible/releases). The Hebrew Old Testament is ready; the Greek New Testament is next. The app is not signed yet, so your computer warns you the first time.
+Get it from [Releases](https://github.com/shadyuop/zikra-bible/releases). The Hebrew Old Testament came in alpha 1, and the Greek New Testament in alpha 2. The app is not signed yet, so your computer warns you the first time.
 
 - **Windows 10 or 11**: run the `.exe` file. If Windows says it protected your PC, choose **More info**, then **Run anyway**. If Smart App Control is on, Windows blocks the app completely.
 - **Mac**: open the `.dmg` file and drag Zikra Bible to Applications. The first time you open it, macOS blocks it: go to **System Settings → Privacy & Security** and choose **Open Anyway**.
@@ -18,7 +18,7 @@ Pictures and recordings download the first time you open a chapter, so you need 
 - `crates/core`: word tracking, review schedule, saved translations. Most tests are here.
 - `crates/mcp`: lets Claude read the current verse and save feedback.
 - `app`: the screens (Svelte) and the desktop shell (Tauri).
-- `data`: the Old Testament, built by `python3 tools/build_bible.py` from `reference`; the script describes the two packed files. Edit `related_arabic.json` by hand, then run it again.
+- `data`: the Bible texts, dictionaries and lists of media, built by `python3 tools/build_bible.py` from `reference`; the script describes the two packed files. Edit `related_arabic.json` by hand, then run it again.
 - `reference`: downloaded apps and texts, for ideas and source data.
 
 Claude's notes about the learner are Markdown files in the `memory` folder beside the progress file. The version before the last change is kept as `*.previous.md`.
@@ -40,15 +40,24 @@ export PATH="$HOME/.cargo/bin:$HOME/.bun/bin:$PATH"
 - Build the Claude connection: `cargo build --release -p study-mcp`
 
 - Show "Ask Claude here": put `VITE_ASK_CLAUDE=1` in `app/.env.local` before building. It is off in published versions.
-- Publish installers: push a tag such as `v0.1.0-alpha.1`. GitHub builds them for Mac and Windows and makes a draft release. They are not signed, so both systems warn before the first start.
+- Publish a version to try:
+
+  1. Commit your changes.
+  2. Run `python3 tools/release.py 0.1.0-alpha.3`. It sets the number everywhere, tests, and pushes a tag. GitHub builds the Mac and Windows installers in about 20 minutes and makes a draft that only you can see.
+  3. Read the draft under [Releases](https://github.com/shadyuop/zikra-bible/releases) and choose **Publish release**.
+
+  The numbers go `0.1.0-alpha.1`, `alpha.2`, … while big parts are missing, then `beta.1`, … while only mistakes are being fixed, then `0.1.0`. The app shows its number at the bottom of every screen. The installers are not signed, so both systems warn before the first start.
 
 ## Sources
 
-- Hebrew text, parsing, glosses and dictionary: STEPBible.org, CC BY 4.0.
-- Arabic Van Dyck text linked to the Hebrew: STEPBible.org and Arabic Bible Outreach Ministry, CC BY-SA 4.0. Rearranged here by Hebrew word; `data/bible.pack` is shared under the same licence.
+- Hebrew and Greek texts, parsing, glosses and dictionaries: STEPBible.org, CC BY 4.0.
+- Arabic Van Dyck text linked to the Hebrew and Greek: STEPBible.org and Arabic Bible Outreach Ministry, CC BY-SA 4.0. Rearranged here by Hebrew and Greek word; `data/bible.pack` is shared under the same licence.
 - Pictures (CC0) and word recordings (CC BY 4.0): Hinneh, https://hinneh.us/. Whole-verse readings: Rabbi Dan Be'eri, CC BY-SA 3.0. Where no one has read a verse, the app joins the word recordings. `data/media.pack` lists every file and its checksum. The app downloads each from hinneh.us when its chapter is first opened, then keeps it in the `media` folder beside the progress file. The app lists the full credits.
-- Hebrew font: Ezra SIL, see `app/src/fonts/EzraSIL-Licenses.txt`.
-- `data/related_arabic.json` and `app/src/grammar.ts` were drafted by Claude and haven't been checked by a specialist.
+- Greek chapter readings: Theodosis Karvounakis, produced by Matthias Müller, https://archive.org/details/acts-19-28, public domain. `data/greek_readings.json` lists them. Verse times: Global Bible Tools.
+- English: World English Bible, https://ebible.org/web/, public domain. Coptic: Bohairic New Testament, https://ebible.org/copcnt/, with the verses it lacks from Horner's edition, https://ebible.org/copbhc/, both public domain.
+- Fonts: Ezra SIL for Hebrew (`app/src/fonts/EzraSIL-Licenses.txt`) and Noto Sans Coptic (`app/src/fonts/NotoSansCoptic-OFL.txt`).
+- Review times: FSRS, the `fsrs` crate by Open Spaced Repetition, BSD 3-Clause.
+- `data/related_arabic.json` and `app/src/grammar.ts` and `greek.ts` were drafted by Claude and haven't been checked by a specialist.
 
 ## Licence
 

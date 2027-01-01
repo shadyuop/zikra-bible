@@ -1,6 +1,6 @@
 import {
   call, message, prepareChapter,
-  type Book, type Chapter, type Content, type Grade, type Lemma, type Progress, type Status, type Verse,
+  type Book, type Chapter, type Content, type Grade, type Lemma, type Progress, type Status, type Testament, type Verse,
 } from './api';
 
 /** "Gen.1.2" as ["Gen", 1, 2] */
@@ -9,8 +9,10 @@ export function place(id: string): [book: string, chapter: number, verse: number
   return [book!, Number(chapter), Number(verse)];
 }
 
-/** How often a word is used in the whole Old Testament. */
+/** How often a word is used in its whole testament. */
 export const total = (lemma: Lemma) => Object.values(lemma.counts).reduce((sum, n) => sum + n, 0);
+
+export const testaments: Record<Testament, string> = { old: 'Old Testament', new: 'New Testament' };
 
 /** The fixed text and the learner's progress, shared by every screen. */
 class Study {
@@ -28,6 +30,8 @@ class Study {
       await this.show(progress);
     });
 
+  /** After an import: new progress, and maybe another chapter. */
+  reload = () => this.run(async () => this.show(await call('progress', {})));
   refresh = () => this.run(async () => void (this.progress = await call('progress', {})));
   goTo = async (verse: string) => {
     const went = await this.run(async () => this.show(await call('set_verse', { verse })));
@@ -61,6 +65,11 @@ class Study {
 
   book(id: string): Book {
     return this.content!.books.find((b) => b.id === id)!;
+  }
+
+  /** The testament being read. */
+  get testament(): Testament {
+    return this.book(this.chapter!.book).testament;
   }
 
   /** "Gen.1.2" as "Genesis 1:2" */

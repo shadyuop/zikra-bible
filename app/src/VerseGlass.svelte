@@ -3,7 +3,7 @@
   import { phone } from './phone';
   import { howRead, isPlaying, reading, toggle } from './player.svelte';
   import { study } from './study.svelte';
-  import type { Verse } from './api';
+  import { language, type Verse } from './api';
 
   /** The whole verse over its picture, with the word being learned picked out. */
   let { verse, learning }: { verse: Verse; learning: string | undefined } = $props();
@@ -29,7 +29,7 @@
       <button class="icon" aria-label={playing ? 'Pause' : 'Listen to the verse'} onclick={() => reading.toggle(verse)}><Icon name={playing ? 'pause' : 'play'} size={18} /></button>
     {/if}
   </div>
-  <p lang="he" bind:this={text} class={{ long: verse.words.length > 16 }}>
+  <p lang={language(verse.words[0]!.lemma_id)} bind:this={text} class={{ long: verse.words.length > 16 }}>
     {#each verse.words as word, i (word.n)}
       <button
         class={['plain', { learning: word.lemma_id === learning, spoken: spoken === i || isPlaying(word.audio) }]}

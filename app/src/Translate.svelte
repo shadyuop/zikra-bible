@@ -1,6 +1,7 @@
 <script lang="ts">
   import { askClaude, call, canAskHere, message, openAssistant, type Assistant, type Attempt, type Verse } from './api';
   import { study } from './study.svelte';
+  import Translations from './Translations.svelte';
 
   let { verse }: { verse: Verse } = $props();
 
@@ -76,9 +77,9 @@
     <button class="primary" disabled={!unsaved || !text.trim()} onclick={() => study.run(save)}>
       {attempt && !unsaved ? 'Saved' : 'Save translation'}
     </button>
-    <button onclick={() => (showReference = !showReference)}>{showReference ? 'Hide' : 'Show'} Van Dyck</button>
+    <button onclick={() => (showReference = !showReference)}>{showReference ? 'Hide' : 'Show'} translations</button>
   </div>
-  {#if showReference}<p lang="ar" class="reference">{verse.arabic}</p>{/if}
+  {#if showReference}<Translations {verse} />{/if}
   {#each attempt?.feedback ?? [] as f}
     <div class="feedback">
       <h3>Feedback saved by Claude</h3>
@@ -109,7 +110,6 @@
 </section>
 
 <style>
-  .reference { font-size: 1.45rem; line-height: 1.9; }
   .feedback { padding: 0.75rem 0.9rem; border-radius: 6px; background: var(--bg); }
   .feedback p, .answer { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

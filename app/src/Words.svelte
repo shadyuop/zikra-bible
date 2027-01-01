@@ -1,8 +1,9 @@
 <script lang="ts">
   import Listen from './Listen.svelte';
   import Picture from './Picture.svelte';
-  import { study, total } from './study.svelte';
-  import type { Lemma, Status } from './api';
+  import { showEnglish, translations } from './view.svelte';
+  import { study, testaments, total } from './study.svelte';
+  import { language, type Lemma, type Status } from './api';
 
   const PAGE = 60;
   let filter = $state<Status>('learning');
@@ -12,7 +13,7 @@
 
   const book = $derived(study.book(study.chapter!.book));
   const uses = $derived((l: Lemma) => (everywhere ? total(l) : (l.counts[book.id] ?? 0)));
-  const vocabulary = $derived(Object.values(study.content!.lemmas).filter((l) => l.kind !== 'name' && uses(l) > 0));
+  const vocabulary = $derived(Object.values(study.content!.lemmas).filter((l) => l.kind !== 'name' && language(l.id) === (study.testament === 'new' ? 'grc' : 'he') && uses(l) > 0));
   const count = (status: Status) => vocabulary.filter((l) => study.status(l.id) === status).length;
   const filters = $derived<[Status, string, number][]>([
     ['new', 'New', count('new')],
@@ -41,9 +42,9 @@
   <section class="panel stack">
     <div class="row" role="group" aria-label="Count words in">
       <button aria-pressed={!everywhere} onclick={() => { everywhere = false; shown = PAGE; }}>{book.name}</button>
-      <button aria-pressed={everywhere} onclick={() => { everywhere = true; shown = PAGE; }}>Old Testament</button>
+      <button aria-pressed={everywhere} onclick={() => { everywhere = true; shown = PAGE; }}>{testaments[study.testament]}</button>
     </div>
-    <p>You have met the words that make up <strong>{coverage.toFixed(coverage < 10 ? 1 : 0)}%</strong> of {everywhere ? 'the Old Testament' : book.name}, not counting names.</p>
+    <p>You have met the words that make up <strong>{coverage.toFixed(coverage < 10 ? 1 : 0)}%</strong> of {everywhere ? `the ${testaments[study.testament]}` : book.name}, not counting names.</p>
     <div class="bar"><span style:width="{coverage}%"></span></div>
   </section>
   <div class="row">
@@ -52,7 +53,7 @@
         <button aria-pressed={filter === value} onclick={() => { filter = value; shown = PAGE; }}>{label} ({count.toLocaleString('en')})</button>
       {/each}
     </div>
-    <input type="search" aria-label="Search these words" placeholder="Search in Hebrew, English or Arabic" dir="auto" bind:value={search} oninput={() => (shown = PAGE)} />
+    <input type="search" aria-label="Search these words" placeholder="Search in {study.testament === 'new' ? 'Greek' : 'Hebrew'}, English or Arabic" dir="auto" bind:value={search} oninput={() => (shown = PAGE)} />
   </div>
   {#if words.length}
     <ul>
@@ -60,10 +61,11 @@
         <li class="panel">
           {#if l.icon}<Picture picture={l.icon} size={56} />{/if}
           <div class="about">
-            <p><span lang="he" class="big">{l.lemma}</span></p>
-            <p>{l.glosses.join('; ')}</p>
-            {#if l.related && l.related.kind !== 'lookalike'}<p class="muted"><span lang="ar" class="arabic">{l.related.arabic}</span> {l.related.meaning}</p>{/if}
-            <p class="muted small">{uses(l).toLocaleString('en')}× in {everywhere ? 'the Old Testament' : book.name}. Heard in {study.title(l.example.verse)}.</p>
+            <p><span lang={language(l.id)} class="big">{l.lemma}</span></p>
+            {#if translations.arabic && l.example.arabic}<p lang="ar" class="arabic in-list">{l.example.arabic}</p>{/if}
+            {#if showEnglish(l.example.arabic)}<p>{l.glosses.join('; ')}</p>{/if}
+            {#if translations.arabic && l.related && l.related.kind !== 'lookalike'}<p class="muted"><span lang="ar" class="arabic">{l.related.arabic}</span> {l.related.meaning}</p>{/if}
+            <p class="muted small">{uses(l).toLocaleString('en')}× in {everywhere ? `the ${testaments[study.testament]}` : book.name}. Heard in {study.title(l.example.verse)}.</p>
           </div>
           <Listen compact recording={l.example.audio} label="Hear {l.example.text}" />
         </li>
@@ -85,4 +87,5 @@
   .about { flex: 1; min-width: 0; }
   .big { font-size: 1.7rem; line-height: 1.4; }
   .arabic { font-size: 1.15rem; }
+  .in-list { text-align: left; }
 </style>
