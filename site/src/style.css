@@ -81,6 +81,14 @@ dd.scripture { font-weight: 400; font-size: 1.6rem; line-height: 1.5; }
 .after { position: relative; background: #f4eee3; color: var(--ink); }
 .after p { color: var(--soft); text-wrap: pretty; }
 .after img { display: block; height: auto; }
+.between { padding: clamp(5rem, 12vw, 10rem) var(--edge) 0; }
+.between .words { max-width: 44rem; }
+.between .words p { margin-top: 1.3rem; font-size: 1.125rem; }
+.between ol { display: flex; flex-wrap: wrap; gap: clamp(1.4rem, 3vw, 2.5rem) clamp(1.5rem, 4.2vw, 4.5rem); margin-top: clamp(2.5rem, 6vw, 5rem); padding: 0; list-style: none; }
+.between li { display: grid; justify-items: center; gap: 0.5rem; }
+.between li [lang='he'] { font-size: clamp(2.5rem, 5.4vw, 5rem); line-height: 1.35; }
+.between li [lang='ar'] { color: #8a4b12; font: 400 clamp(1.5rem, 2.5vw, 2.3rem)/1.6 Amiri, serif; }
+.between .place { margin-top: 1rem; font-size: 0.95rem; text-align: right; }
 .reading { display: grid; grid-template-columns: minmax(0, 25rem) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 6vw, 6rem); padding: clamp(5rem, 12vw, 10rem) var(--edge); padding-inline-end: 0; overflow: hidden; }
 .reading p { margin-top: 1.3rem; font-size: 1.125rem; }
 .reading img { width: 100%; border: 1px solid #d3c7b2; border-start-start-radius: 18px; border-end-start-radius: 18px; border-inline-end: 0; }
@@ -119,7 +127,7 @@ footer { display: flex; flex-wrap: wrap; gap: 0.7rem 2rem; margin-top: clamp(4re
     .reading img { animation: slide both linear; animation-timeline: view(); animation-range: entry 0% cover 50%; }
     .phones img { animation: rise both linear; animation-timeline: view(); animation-range: cover; }
     .phones img:last-child { --far: 9rem; --turn: 7deg; }
-    .reading .words, .points > div, .download > h2, .files a { animation: appear both ease-out; animation-timeline: view(); animation-range: entry 5% entry 95%; }
+    .between .words, .between li, .reading .words, .points > div, .download > h2, .files a { animation: appear both ease-out; animation-timeline: view(); animation-range: entry 5% entry 95%; }
   }
 }
 @keyframes slide { from { translate: calc(var(--way, 1) * 22%) 4rem; rotate: calc(var(--way, 1) * 5deg); scale: 0.88; } }
