@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Uses the app on an emulated Android phone as a learner would, and keeps pictures of its screens in `screens`."""
+import json
 import pathlib
 import re
 import subprocess
@@ -59,7 +60,7 @@ def main():
     time.sleep(15)  # The pictures download.
     picture("1-start")
     tap("^Hear it")
-    print("players:", adb("shell", "dumpsys audio | grep -i 'package:.*started\\|state:started' || true").decode()[:600])
+    print("players:", adb("shell", "dumpsys audio | grep -iE 'AudioPlaybackConfiguration|player piid' | tail -4 || true").decode()[:900])
     tap("Learn this word")
     picture("2-next-word")
     tap("^Cards")
@@ -73,10 +74,12 @@ def main():
     picture("5-export")
     tap("(?i)^save")
     wait("Your progress is saved")
-    files = adb("shell", "find /sdcard -name 'zikra-bible-*.json' -size +0").decode().split()
+    files = adb("shell", "find /sdcard/ -name 'zikra-bible-*.json' -size +0").decode().split()
     print("exported:", files)
     if not files:
         sys.exit("The exported file is missing or empty.")
+    exported = json.loads(adb("shell", "cat", files[0]))
+    print("sections:", {key: len(value) if hasattr(value, "__len__") else value for key, value in exported.items()})
     # Closing and opening again keeps what was learned.
     adb("shell", "am", "force-stop", APP)
     adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
