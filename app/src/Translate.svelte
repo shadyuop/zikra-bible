@@ -7,7 +7,8 @@
   import { untrack } from 'svelte';
   import { askClaude, call, canAskHere, message, openAssistant, type Answer, type Assistant, type Attempt, type Verse } from './api';
   import { study } from './study.svelte';
-  import { view } from './view.svelte';
+  import Icon from './Icon.svelte';
+  import { toggle, view } from './view.svelte';
   import Translations from './Translations.svelte';
 
   let { verse }: { verse: Verse } = $props();
@@ -109,11 +110,9 @@
 </script>
 
 {#if view.newWords}
-  <section class="panel stack">
-    <label class="stack">
-      <h2>Your translation</h2>
-      <textarea rows="3" dir="auto" bind:value={text} placeholder="Arabic or English"></textarea>
-    </label>
+  <section class="panel stack translation">
+    {@render head('Your translation')}
+    <textarea aria-label="Your translation" rows="3" dir="auto" bind:value={text} placeholder="Arabic or English"></textarea>
     <div class="row">
       <button class="primary" disabled={!unsaved || !text.trim()} onclick={() => study.run(save)}>
         {attempt && !unsaved ? 'Saved' : 'Save translation'}
@@ -129,7 +128,10 @@
     {/each}
   </section>
 {:else}
-  <section class="panel stack" aria-label="Translations"><Translations {verse} /></section>
+    <section class="panel stack translation">
+    {@render head('Translation')}
+    <Translations {verse} />
+  </section>
 {/if}
 
 <section class="panel stack">
@@ -164,7 +166,19 @@
   </div>
 </section>
 
+{#snippet head(title: string)}
+  <div class="head">
+    <h2>{title}</h2>
+    <button aria-label={view.split ? 'Put this under the verse' : 'Put this beside the verse'} onclick={() => toggle('split')}>
+      <Icon name={view.split ? 'rows' : 'columns'} size={18} />{view.split ? 'Under' : 'Beside'}
+    </button>
+  </div>
+{/snippet}
+
 <style>
+  .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; }
+  .head button { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.3rem; padding: 0 0.8rem; color: var(--muted); font-size: 0.88rem; }
+  .translation { align-content: start; }
   .feedback { padding: 0.75rem 0.9rem; border-radius: 6px; background: var(--bg); }
   .feedback p, .answer { white-space: pre-wrap; overflow-wrap: anywhere; }
 </style>

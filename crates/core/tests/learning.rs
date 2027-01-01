@@ -135,9 +135,21 @@ fn verses_are_found_by_reference() {
     assert_eq!(c.book(" psalms ").unwrap().id, "Psa");
     assert_eq!(c.book("المزامير").unwrap().id, "Psa");
     // The other Arabic translations stand at the same verses, though one counts as Hebrew Bibles do.
-    assert!(psalm.mushtaraka.starts_with("مزمورٌ") && psalm.hayat.starts_with("مَزْمُورٌ"));
+    assert!(
+        psalm.others["mushtaraka"].starts_with("مزمورٌ")
+            && psalm.others["hayat"].starts_with("مَزْمُورٌ")
+    );
     let malachi = c.verse("Mal.4.5").unwrap();
-    assert!(malachi.mushtaraka.contains("إيليَّا") && malachi.hayat.contains("إِيلِيَّا"));
+    assert!(
+        malachi.others["mushtaraka"].contains("إيليَّا") && malachi.others["hayat"].contains("إِيلِيَّا")
+    );
+    for english in ["bsb", "kjv", "lsv", "fbv"] {
+        assert!(malachi.others[english].contains("Elijah"), "{english}");
+        assert!(
+            c.verse("3Jn.1.15").unwrap().others[english].contains("eace"),
+            "{english}"
+        );
+    }
     for book in &c.books {
         for number in 1..=book.chapters.len() as u32 {
             let chapter = c.chapter(&book.id, number).unwrap();
@@ -145,7 +157,9 @@ fn verses_are_found_by_reference() {
                 chapter
                     .verses
                     .iter()
-                    .all(|v| !v.mushtaraka.is_empty() && !v.hayat.is_empty()),
+                    .all(|v| ["mushtaraka", "hayat", "kjv", "lsv"]
+                        .iter()
+                        .all(|name| !v.others[*name].is_empty())),
                 "{} {number}",
                 book.id
             );

@@ -78,7 +78,7 @@
 
 <svelte:window {onkeydown} />
 
-<div class={['layout', { previewing }]} {@attach swipe(swiped)}>
+<div class={['layout', { previewing, split: view.split && !previewing, rtl: language(verse.words[0]!.lemma_id) === 'he' }]} {@attach swipe(swiped)}>
   <div class="stack main">
     {#if study.cameFrom}
       <div><button class="with-icon" onclick={() => study.goTo(study.cameFrom!)}><Icon name="previous" size={18} />Back to {study.title(study.cameFrom)}</button></div>
@@ -161,6 +161,12 @@
   /* Up and down stay with the browser; sideways turns to another verse. */
   .layout { touch-action: pan-y pinch-zoom; display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 1.25rem; align-items: start; }
   .verse { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem; min-height: 21rem; padding: 1.25rem 1.5rem 1.25rem 1rem; }
+  /* The original on the side where its lines start, with its translation next to it. */
+  .split .main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .split .main > :global(*) { grid-column: 1 / -1; order: 1; }
+  .split .main > .verse, .split .main > :global(.translation) { grid-column: auto; order: 0; }
+  .split.rtl .main > :global(.translation) { order: -1; }
+  .split .verse { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0.9rem; padding: 1rem; }
   .scene { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
   .picture { position: relative; aspect-ratio: 4 / 3; background: linear-gradient(#23345c, #5b6f9a); }
   .picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -193,6 +199,12 @@
     aside, .main { display: contents; }
     .scene { order: -2; }
     .verse { order: -1; }
+    .layout.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+    .split .main { display: contents; }
+    .split aside > :global(*) { grid-column: 1 / -1; order: 1; }
+    .split .main > .verse, .split .main > :global(.translation) { order: -1; }
+    .split.rtl .main > :global(.translation) { order: -2; }
+    .split aside > .scene { order: -4; }
   }
   /* In a short window the new word comes first, so that its two choices need no scrolling. */
   @media (min-width: 44.01rem) and (max-width: 60rem) and (max-height: 58rem) { .previewing .scene { order: 1; } }
@@ -205,6 +217,8 @@
     .picture > p { display: none; }
     .voice { padding: 0.6rem 1rem 0; }
     .verse { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; min-height: 0; padding: 0.9rem; }
+    /* The buttons need the whole width, so the verse's panel lets go of them. */
+    .split .verse { display: contents; }
     .player {
       position: fixed;
       inset: auto 0 var(--tabs);

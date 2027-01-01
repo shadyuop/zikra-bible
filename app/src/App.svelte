@@ -20,7 +20,6 @@
 
   const due = $derived(study.progress?.stats.due ?? 0);
   const tabs = $derived<[Screen, string, IconName][]>([
-    ['read', 'Read', 'book'],
     ['cards', 'Cards', 'cards'],
     ['words', 'Words', 'list'],
     ['grammar', 'Grammar', 'grammar'],
@@ -54,12 +53,12 @@
 
 <header>
   <h1 class="hidden">Zikra Bible</h1>
-  {#if study.progress && study.content}<PlacePicker chosen={() => (screen = 'read')} />{/if}
+  {#if study.progress && study.content}<PlacePicker away={screen !== 'read'} chosen={() => (screen = 'read')} />{/if}
   {#if study.content}<Languages />{/if}
   {#if study.content && screen === 'read'}<NewWordsSwitch />{/if}
   <nav aria-label="Screens">
     {#each tabs as [id, label, icon] (id)}
-      <button aria-current={screen === id ? 'page' : undefined} onclick={() => (screen = id)}>
+      <button aria-current={screen === id ? 'page' : undefined} onclick={() => (screen = screen === id ? 'read' : id)}>
         <Icon name={icon} size={19} /><span>{label}</span>{#if id === 'cards' && due}<span class="due">{due}</span>{/if}
       </button>
     {/each}
@@ -119,7 +118,7 @@
       inset: auto 0 0;
       z-index: 3;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 0;
       height: var(--tabs);
       padding: 0.25rem 0.25rem var(--bottom);

@@ -7,11 +7,16 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 static PACK: &[u8] = include_bytes!("../../../data/bible.pack");
 
-/// Whole-verse translations beside the Van Dyck. `tools/build_arabic_bibles.py` describes how they are packed.
-static MUSHTARAKA: LazyLock<Translation> =
-    LazyLock::new(|| Translation::new(include_bytes!("../../../data/mushtaraka.pack")));
-static HAYAT: LazyLock<Translation> =
-    LazyLock::new(|| Translation::new(include_bytes!("../../../data/hayat.pack")));
+/// Whole-verse translations beside the Van Dyck and the World English Bible, by the name used in `Verse::others`.
+/// `tools/build_translations.py` describes how they are packed.
+static OTHERS: LazyLock<Vec<(&str, Translation)>> = LazyLock::new(|| {
+    macro_rules! packs {
+        ($($name:literal)*) => {
+            vec![$(($name, Translation::new(include_bytes!(concat!("../../../data/", $name, ".pack"))))),*]
+        };
+    }
+    packs!("mushtaraka" "hayat" "bsb" "kjv" "lsv" "fbv")
+});
 
 struct Translation {
     /// Where each chapter of each book starts, and its length.
@@ -99,15 +104,11 @@ impl Content {
     pub fn chapter(&self, book: &str, number: u32) -> crate::Result<Chapter> {
         let (book, o) = self.outline(book, number)?;
         let mut chapter: Chapter = unpack(&self.chapters[o.at..o.at + o.length])?;
-        let mushtaraka = MUSHTARAKA.chapter(&book.id, number)?;
-        let hayat = HAYAT.chapter(&book.id, number)?;
-        for (verse, (mushtaraka, hayat)) in chapter
-            .verses
-            .iter_mut()
-            .zip(mushtaraka.into_iter().zip(hayat))
-        {
-            verse.mushtaraka = mushtaraka;
-            verse.hayat = hayat;
+        for (name, translation) in OTHERS.iter() {
+            let texts = translation.chapter(&book.id, number)?;
+            for (verse, text) in chapter.verses.iter_mut().zip(texts) {
+                verse.others.insert(name.to_string(), text);
+            }
         }
         Ok(chapter)
     }
@@ -211,12 +212,10 @@ pub struct Verse {
     pub number: u32,
     /// The full Van Dyck translation.
     pub arabic: String,
-    /// الترجمة العربية المشتركة. Verses it prints as one have the same text, marked with their range.
+    /// The other whole-verse translations by name, such as "bsb". Empty where one leaves the verse out.
+    /// Verses that one prints together have the same text, marked with their range.
     #[serde(default)]
-    pub mushtaraka: String,
-    /// كتاب الحياة.
-    #[serde(default)]
-    pub hayat: String,
+    pub others: BTreeMap<String, String>,
     /// The World English Bible. Empty if it leaves the verse out.
     pub english: String,
     /// The Bohairic New Testament. Empty in the Old Testament.

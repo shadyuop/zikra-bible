@@ -3,7 +3,8 @@
   import type { Testament } from './api';
   import { place, study, testaments } from './study.svelte';
 
-  let { chosen }: { chosen: () => void } = $props();
+  /** On other screens it leads back to the verse. */
+  let { chosen, away }: { chosen: () => void; away: boolean } = $props();
 
   let open = $state(false);
   let book = $state('Gen');
@@ -49,7 +50,11 @@
 />
 
 <div class="place" bind:this={box}>
-  <button class="with-icon current" aria-expanded={open} onclick={toggle}>{study.title(study.progress!.verse)}<Icon name="down" size={18} /></button>
+  {#if away}
+    <button class="with-icon current" aria-label="Back to {study.title(study.progress!.verse)}" onclick={chosen}><Icon name="previous" size={18} />{study.title(study.progress!.verse)}</button>
+  {:else}
+    <button class="with-icon current" aria-expanded={open} onclick={toggle}>{study.title(study.progress!.verse)}<Icon name="down" size={18} /></button>
+  {/if}
   {#if open}
     <div class="menu panel" data-step={step} {@attach show}>
       <div class="steps">

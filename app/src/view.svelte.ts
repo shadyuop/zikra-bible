@@ -9,12 +9,12 @@ export interface View {
   cases: boolean;
   /** Teaches a verse's new words before the verse, marks them in it, and asks for the learner's translation. */
   newWords: boolean;
-  /** Translations next to each other, not one under another. */
-  beside: boolean;
+  /** The translation stands next to the verse, not under it. */
+  split: boolean;
 }
 
 const KEY = 'view';
-const defaults: View = { pictures: true, colours: true, arabic: false, sounds: false, cases: false, newWords: true, beside: true };
+const defaults: View = { pictures: true, colours: true, arabic: false, sounds: false, cases: false, newWords: true, split: false };
 
 function saved(): Partial<View> {
   try {
@@ -34,8 +34,31 @@ export function toggle(option: keyof View) {
   localStorage.setItem(KEY, JSON.stringify(view));
 }
 
+/** The translations to choose from, by language. */
+export const languages = [
+  {
+    lang: 'ar', name: 'العربية', english: 'Arabic',
+    versions: [
+      ['arabic', 'فان دايك', 'Van Dyck'],
+      ['mushtaraka', 'المشتركة', 'Good News 2025'],
+      ['hayat', 'كتاب الحياة', 'Biblica'],
+    ],
+  },
+  {
+    lang: 'en', name: 'English', english: '',
+    versions: [
+      ['english', 'World English Bible', 'WEB, modern'],
+      ['bsb', 'Berean Standard Bible', 'BSB, modern'],
+      ['fbv', 'Free Bible Version', 'FBV, everyday words'],
+      ['lsv', 'Literal Standard Version', 'LSV, word for word'],
+      ['kjv', 'King James Version', 'KJV, 1769'],
+    ],
+  },
+  { lang: 'cop', name: 'Coptic', english: '', versions: [['coptic', 'Ϯⲙⲉⲧⲣⲉⲙⲛ̀ⲭⲏⲙⲓ', 'Bohairic, New Testament only']] },
+] as const;
+
 /** The translations to show. At least one is always on. */
-export type Translation = 'arabic' | 'mushtaraka' | 'hayat' | 'english' | 'coptic';
+export type Translation = (typeof languages)[number]['versions'][number][0];
 
 const TRANSLATIONS_KEY = 'translations';
 
@@ -47,15 +70,22 @@ function savedTranslations(): Partial<Record<Translation, boolean>> {
   }
 }
 
-export const translations = $state<Record<Translation, boolean>>({ arabic: true, mushtaraka: false, hayat: false, english: true, coptic: false, ...savedTranslations() });
+export const translations = $state<Record<Translation, boolean>>({
+  arabic: true, mushtaraka: false, hayat: false,
+  english: true, bsb: false, fbv: false, lsv: false, kjv: false,
+  coptic: false,
+  ...savedTranslations(),
+});
 
 export function toggleTranslation(id: Translation) {
   translations[id] = !translations[id];
   localStorage.setItem(TRANSLATIONS_KEY, JSON.stringify(translations));
 }
 
-/** Arabic under words and in the word lists goes with any Arabic translation. */
-export const showArabic = () => translations.arabic || translations.mushtaraka || translations.hayat;
+const chosen = (lang: string) => languages.some((l) => l.lang === lang && l.versions.some(([id]) => translations[id]));
+
+/** Meanings under words and in the word lists go with any translation in their language. */
+export const showArabic = () => chosen('ar');
 
 /** English meanings also stand in where there is nothing in the chosen languages: Coptic has whole verses only. */
-export const showEnglish = (arabic: string | null | undefined) => translations.english || !showArabic() || !arabic;
+export const showEnglish = (arabic: string | null | undefined) => chosen('en') || !showArabic() || !arabic;

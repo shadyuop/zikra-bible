@@ -62,8 +62,8 @@ export interface Verse {
   number: number;
   arabic: string;
   /** Other Arabic translations, in whole verses. */
-  mushtaraka: string;
-  hayat: string;
+  /** The other translations, by name. Empty where one leaves the verse out. */
+  others: Record<string, string>;
   /** The World English Bible. Empty if it leaves the verse out. */
   english: string;
   /** The Bohairic New Testament. Empty in the Old Testament. */

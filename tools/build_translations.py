@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Builds data/mushtaraka.pack and data/hayat.pack: whole-verse Arabic translations beside the Van Dyck.
+"""Builds data/{mushtaraka,hayat,bsb,kjv,lsv,fbv}.pack: whole-verse translations beside the Van Dyck and the World English Bible.
 
-Each stays in a file of its own, because its licence differs from the rest (see README.md). The words and
-punctuation are exactly the publisher's. Sources: https://ebible.org/Scriptures/arbgn_usfm.zip and arbnav_usfm.zip,
-unpacked in reference/texts/ebible/arbgn and arbnav. Needs data/bible.pack, for the chapters and verses.
+Each stays in a file of its own, because their licences differ (see README.md). The words and punctuation are
+exactly the publisher's, without headings, notes and paragraph marks. Sources: https://ebible.org/Scriptures/<folder>_usfm.zip for
+each folder in SOURCES, unpacked in reference/texts/ebible/<folder>. Needs data/bible.pack, for the chapters and verses.
 
 A file is 4 bytes with the length of a compressed index, the index ({book: [[start, length] of each chapter]}),
 then each chapter compressed: a list with the text of each verse, empty where the translation leaves it out."""
 import glob, json, pathlib, re, struct, sys, zlib
 
-SOURCES = {"mushtaraka": "arbgn", "hayat": "arbnav"}
+SOURCES = {"mushtaraka": "arbgn", "hayat": "arbnav", "bsb": "engbsb", "kjv": "eng-kjv2006", "lsv": "englsv", "fbv": "engfbv"}
 # Text that isn't part of a verse: headings, book names and notes on parallel passages.
-SKIPPED = {"id", "h", "toc1", "toc2", "toc3", "mt1", "mt2", "s1", "s2", "ms1", "cl", "qa", "rem", "ide"}
+SKIPPED = {"id", "h", "toc1", "toc2", "toc3", "mt1", "mt2", "s1", "s2", "ms1", "mr", "r", "sp", "cl", "qa", "rem", "ide"}
 
 
 def read(folder):
@@ -19,6 +19,10 @@ def read(folder):
     books = {}
     for path in sorted(glob.glob(f"reference/texts/ebible/{folder}/*.usfm")):
         source = re.sub(r"\\rq .*?\\rq\*", "", open(path, encoding="utf-8-sig").read(), flags=re.S)
+        # Notes, then marks around words, which can stand inside each other. The words themselves stay.
+        source = re.sub(r"\\(f|x) .*?\\\1\*", "", source, flags=re.S)
+        source = re.sub(r"\|[^\\|]*(?=\\\+?w\*)", "", source)
+        source = re.sub(r"\\\+?(w|add|nd|wj|it|bd|tl)(\*|\s)", "", source)
         verses, chapter, at, title = {}, 0, None, []
         for marker, text in re.findall(r"\\(\w+\*?)\s?([^\\]*)", source):
             text = " ".join(text.split())
@@ -37,6 +41,8 @@ def read(folder):
                 continue
             elif at:
                 verses[at].append(text)
+            elif text.startswith("(") and text.endswith(")"):
+                continue  # A note on the psalm.
             else:
                 sys.exit(f"{path}: text before a verse: \\{marker} {text}")
         found = {}
@@ -47,6 +53,26 @@ def read(folder):
                 found[chapter, n] = f"({number}) {text}" if last else text
         books[code] = found
     return books
+
+
+# Verses that the Van Dyck counts as two, with how the second starts.
+ENDS = {"1Ti": (6, 21), "3Jn": (1, 14)}
+STARTS = {"bsb": ("Grace be", "Peace to"), "kjv": ("Grace be", "Peace be"), "lsv": ("The grace [is]", "Peace to"), "fbv": ("May grace", "May peace")}
+
+
+def as_here(name, book, found):
+    """An English Bible's verses by the numbers used here, without marks for paragraphs, lines and left-out verses."""
+    for at, text in found.items():
+        text = " ".join(re.sub(r"¶|\|\||^-$", "", text).split())
+        found[at] = re.sub(r" (?=[,.;:?!])", "", text)  # A note stood between them.
+    if book in ENDS:
+        chapter, verse = ENDS[book]
+        start = STARTS[name][list(ENDS).index(book)]
+        if start in found[chapter, verse]:
+            at = found[chapter, verse].index(start)
+            found[chapter, verse], found[chapter, verse + 1] = found[chapter, verse][:at].strip(), found[chapter, verse][at:]
+    if book == "Rev":  # Some start the next chapter a sentence earlier.
+        found[13, 1] = f"{found.pop((12, 18), '')} {found[13, 1]}".strip()
 
 
 def hebrew_numbers():
@@ -91,6 +117,8 @@ def main():
                 if book["id"] == "1Ti":  # The blessing is part of verse 21 there.
                     start = found[6, 21].index("لِتكُنِ")
                     found[6, 21], found[6, 22] = found[6, 21][:start].strip(), found[6, 21][start:]
+            if name in STARTS:
+                as_here(name, book["id"], found)
             index[book["id"]] = []
             for chapter, outline in enumerate(book["chapters"], 1):
                 texts = [found.pop((chapter, n), "") for n in range(1, outline["verses"] + 1)]

@@ -119,6 +119,9 @@
   .options button:hover { background: var(--sunken); }
   .options button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
 
+  :global(.split) .options { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.25rem; }
+  :global(.split) .options button { width: auto; padding-inline: 0; font-size: 0.74rem; }
+
   .text { display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; min-width: 0; }
   .words { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem 0.3rem; }
   .word { position: relative; border-radius: 12px; transition: opacity 0.15s, background-color 0.15s; }
@@ -171,6 +174,10 @@
     .words { justify-content: center; gap: 0.35rem 0.15rem; }
     .open { min-width: 3rem; padding: 0.3rem 0.45rem 0.85rem; }
     .hebrew { font-size: 2.15rem; }
+    :global(.split) .options { grid-column: 1 / -1; order: -3; }
+    :global(.split) .text { order: -1; padding: 0.7rem 0.4rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    :global(.split) .open { min-width: 0; padding-inline: 0.25rem; }
+    :global(.split) .hebrew { font-size: 1.75rem; }
     details .legend { margin-top: 0.6rem; }
     summary { min-height: 2rem; }
   }
