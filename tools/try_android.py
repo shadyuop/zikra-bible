@@ -70,6 +70,8 @@ def main():
         adb("shell", "input", "swipe", "500", "1500", "500", "500", "300")
         time.sleep(1)
     picture("4-memory")
+    tap("^Check for updates$")
+    wait("You have the newest version")
     tap("^Export$")
     picture("5-export")
     tap("(?i)^save")
