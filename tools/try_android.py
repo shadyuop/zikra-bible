@@ -18,12 +18,13 @@ def picture(name):
     (SCREENS / f"{name}.png").write_bytes(adb("exec-out", "screencap", "-p"))
 
 
-def find(text):
-    """The middle of the button or text on screen that reads `text`, or None."""
+def find(text, last=False):
+    """The middle of the first or last button or text on screen that reads `text`, or None."""
     subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/ui.xml"], stdout=subprocess.DEVNULL, timeout=90)
     xml = adb("shell", "cat", "/sdcard/ui.xml").decode(errors="replace")
     (SCREENS / "last.xml").write_text(xml, encoding="utf-8")
-    for node in re.findall(r"<node [^>]*>", xml):
+    nodes = re.findall(r"<node [^>]*>", xml)
+    for node in reversed(nodes) if last else nodes:
         label = " ".join(re.findall(r'(?:text|content-desc)="([^"]*)"', node))
         if re.search(text, label):
             x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node).groups())
@@ -32,29 +33,33 @@ def find(text):
     return None
 
 
-def wait(text, seconds=60):
+def wait(text, seconds=60, last=False):
     end = time.time() + seconds
     while time.time() < end:
-        if place := find(text):
+        if place := find(text, last):
             return place
         time.sleep(2)
     picture("missing")
     sys.exit(f"“{text}” never appeared.")
 
 
-def tap(text):
-    adb("shell", "input", "tap", *map(str, wait(text)))
+def tap(text, last=False):
+    adb("shell", "input", "tap", *map(str, wait(text, last=last)))
     time.sleep(2)
 
 
 def main():
     SCREENS.mkdir(exist_ok=True)
     adb("install", sys.argv[1])
+    # The emulator itself is slow, and would cover the app with “Pixel Launcher isn’t responding”.
+    adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
     adb("logcat", "-c")
     adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
     wait("Learn this word", 120)
     time.sleep(15)  # The pictures download.
     picture("1-start")
+    tap("^Hear it")
+    print("players:", adb("shell", "dumpsys audio | grep -i 'package:.*started\\|state:started' || true").decode()[:600])
     tap("Learn this word")
     picture("2-next-word")
     tap("^Cards")
@@ -79,6 +84,15 @@ def main():
     adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
     wait("5 new words|4 new words", 60)
     picture("6-opened-again")
+    tap("^Genesis 1:1")
+    tap("^New Testament")
+    tap("^John")
+    picture("7-places")
+    tap("^1$")
+    tap("^1$", last=True)
+    wait("^John 1:1")
+    time.sleep(12)
+    picture("8-greek")
 
 
 try:

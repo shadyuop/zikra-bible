@@ -32,12 +32,17 @@
   --arabic: 'Geeza Pro', 'Noto Naskh Arabic', serif;
   --radius: 14px;
   /* The height of a phone's tab bar, and of the player above it. */
-  --tabs: calc(3.7rem + env(safe-area-inset-bottom));
+  /* What the phone draws over the bottom edge. */
+  --bottom: env(safe-area-inset-bottom);
+  --tabs: calc(3.7rem + var(--bottom));
   --player: 5.1rem;
   font: 16px/1.5 system-ui, sans-serif;
   color: var(--text);
   background: var(--bg);
 }
+
+/* Older Android web views say that nothing is there, though the gesture bar is. */
+:root.android { --bottom: max(env(safe-area-inset-bottom), 1.5rem); }
 
 * { box-sizing: border-box; }
 body { margin: 0; }

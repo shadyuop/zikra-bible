@@ -43,6 +43,7 @@ jobs:
             "$tools/aapt2" dump badging apk/Zikra-Bible-$abi.apk | grep -E "^package|dkVersion|permission|native-code|application-label:"
             rm aligned.apk
           done
+          rm apk/*.idsig
           ls -l apk
       - uses: actions/upload-artifact@v7
         with:
