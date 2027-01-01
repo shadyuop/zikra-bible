@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <!-- For trying the phone design while developing: http://127.0.0.1:1420/phones.html. Not part of the app. -->
+  <head>
+    <meta charset="utf-8" />
+    <title>Zikra Bible on phones</title>
+    <style>
+      body { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px; margin: 0; padding: 28px; background: #dfe5ee; font: 600 15px system-ui; color: #34425c; text-align: center; }
+      .phone { overflow: hidden; margin-top: 10px; padding: 11px; border-radius: 54px; background: #10141d; box-shadow: 0 24px 60px rgb(20 35 70 / 0.35); }
+      .screen { position: relative; overflow: hidden; border-radius: 43px; background: light-dark(#fff, #1a2130); }
+      .android { border-radius: 38px; } .android .screen { border-radius: 28px; }
+      .status { display: flex; align-items: center; justify-content: space-between; height: 50px; padding: 0 28px; color: #152036; font-size: 15px; }
+      .android .status { height: 32px; padding: 0 20px; font-size: 13px; }
+      .island { width: 112px; height: 32px; border-radius: 16px; background: #10141d; }
+      .android .island { width: 12px; height: 12px; }
+      iframe { display: block; border: 0; }
+      .home { height: 24px; background: #fff; } .home::before { content: ''; display: block; width: 130px; height: 5px; margin: 0 auto; border-radius: 3px; background: #152036; transform: translateY(11px); }
+    </style>
+  </head>
+  <body>
+    <div>iPhone<div class="phone"><div class="screen"><div class="status"><span>9:41</span><i class="island"></i><span>100%</span></div><iframe title="iPhone" src="/" width="393" height="760"></iframe><div class="home"></div></div></div></div>
+    <div>Android<div class="phone android"><div class="screen"><div class="status"><span>9:41</span><i class="island"></i><span>100%</span></div><iframe title="Android" src="/" width="412" height="778"></iframe><div class="home"></div></div></div></div>
+  </body>
+</html>

@@ -1,0 +1,3745 @@
+{
+ "about": "Study notes drafted by Claude for the Old Testament. Not yet checked by a Hebrew or Arabic specialist.",
+ "words": {
+  "H7225": {
+   "kind": "shifted",
+   "arabic": "رَأْس",
+   "meaning": "head",
+   "note": "רֵאשִׁית comes from רֹאשׁ, \"head\": the head of time is its beginning."
+  },
+  "H1254A": {
+   "kind": "same",
+   "arabic": "بَرَأَ",
+   "meaning": "to create",
+   "note": "Compare الْبَارِئ, \"the Creator\"."
+  },
+  "H0430": {
+   "kind": "same",
+   "arabic": "إِلٰه",
+   "meaning": "god",
+   "note": "The Hebrew form is plural but takes a singular verb when it means God."
+  },
+  "H8064": {
+   "kind": "same",
+   "arabic": "سَمَاء",
+   "meaning": "sky, heaven",
+   "note": "Hebrew שׁ often matches Arabic س."
+  },
+  "H0776": {
+   "kind": "same",
+   "arabic": "أَرْض",
+   "meaning": "earth, land",
+   "note": "Hebrew צ can match Arabic ض."
+  },
+  "H5921A": {
+   "kind": "same",
+   "arabic": "عَلَى",
+   "meaning": "on, over",
+   "note": ""
+  },
+  "H7307": {
+   "kind": "same",
+   "arabic": "رُوح",
+   "meaning": "spirit",
+   "note": "Hebrew also uses it for wind; compare رِيح."
+  },
+  "H4325": {
+   "kind": "same",
+   "arabic": "مَاء",
+   "meaning": "water",
+   "note": "The Hebrew word is always plural in form."
+  },
+  "H0559": {
+   "kind": "shifted",
+   "arabic": "أَمَرَ",
+   "meaning": "to command",
+   "note": "In Hebrew the everyday meaning is simply \"to say\"."
+  },
+  "H7200": {
+   "kind": "same",
+   "arabic": "رَأَى",
+   "meaning": "to see",
+   "note": ""
+  },
+  "H2895": {
+   "kind": "same",
+   "arabic": "طَابَ",
+   "meaning": "to be good",
+   "note": ""
+  },
+  "H2896A": {
+   "kind": "same",
+   "arabic": "طَيِّب",
+   "meaning": "good",
+   "note": ""
+  },
+  "H0914": {
+   "kind": "lookalike",
+   "arabic": "بَدَّلَ",
+   "meaning": "to replace, exchange",
+   "note": "Looks similar, but the Hebrew means \"to separate\"."
+  },
+  "H0996": {
+   "kind": "same",
+   "arabic": "بَيْن",
+   "meaning": "between",
+   "note": "Hebrew repeats it: \"between X and between Y\"."
+  },
+  "H7121": {
+   "kind": "shifted",
+   "arabic": "قَرَأَ",
+   "meaning": "to read, recite",
+   "note": "Hebrew uses it for calling and naming, and also for reading aloud."
+  },
+  "H3117": {
+   "kind": "same",
+   "arabic": "يَوْم",
+   "meaning": "day",
+   "note": ""
+  },
+  "H3915": {
+   "kind": "same",
+   "arabic": "لَيْل",
+   "meaning": "night",
+   "note": ""
+  },
+  "H6153": {
+   "kind": "shifted",
+   "arabic": "غَرْب",
+   "meaning": "west; compare غُرُوب, sunset",
+   "note": "Hebrew ע can match Arabic غ."
+  },
+  "H1242": {
+   "kind": "lookalike",
+   "arabic": "بَقَر",
+   "meaning": "cattle",
+   "note": "بَقَر matches a different Hebrew word, בָּקָר. This one means \"morning\"."
+  },
+  "H0259": {
+   "kind": "same",
+   "arabic": "أَحَد",
+   "meaning": "one",
+   "note": ""
+  },
+  "H8478": {
+   "kind": "same",
+   "arabic": "تَحْت",
+   "meaning": "under",
+   "note": ""
+  },
+  "H8145": {
+   "kind": "same",
+   "arabic": "ثَانٍ",
+   "meaning": "second",
+   "note": "Hebrew שׁ can match Arabic ث."
+  },
+  "H8147": {
+   "kind": "same",
+   "arabic": "اِثْنَان",
+   "meaning": "two",
+   "note": "Hebrew שׁ can match Arabic ث."
+  },
+  "H7992": {
+   "kind": "same",
+   "arabic": "ثَالِث",
+   "meaning": "third",
+   "note": "Hebrew שׁ can match Arabic ث."
+  },
+  "H7243": {
+   "kind": "same",
+   "arabic": "رَابِع",
+   "meaning": "fourth",
+   "note": ""
+  },
+  "H2549": {
+   "kind": "same",
+   "arabic": "خَامِس",
+   "meaning": "fifth",
+   "note": "Hebrew ח can match Arabic خ."
+  },
+  "H8345": {
+   "kind": "same",
+   "arabic": "سَادِس",
+   "meaning": "sixth",
+   "note": ""
+  },
+  "H0413": {
+   "kind": "same",
+   "arabic": "إِلَى",
+   "meaning": "to, towards",
+   "note": ""
+  },
+  "H4725": {
+   "kind": "shifted",
+   "arabic": "مَقَام",
+   "meaning": "standing place, position",
+   "note": "Both come from the root \"to stand\": קום / قوم."
+  },
+  "H3004": {
+   "kind": "same",
+   "arabic": "يَابِسَة",
+   "meaning": "dry land",
+   "note": ""
+  },
+  "H3220": {
+   "kind": "same",
+   "arabic": "يَمّ",
+   "meaning": "sea",
+   "note": "A less common Arabic word than بَحْر."
+  },
+  "H6212": {
+   "kind": "same",
+   "arabic": "عُشْب",
+   "meaning": "grass, herbs",
+   "note": ""
+  },
+  "H2232": {
+   "kind": "same",
+   "arabic": "زَرَعَ",
+   "meaning": "to sow",
+   "note": ""
+  },
+  "H2233": {
+   "kind": "same",
+   "arabic": "زَرْع",
+   "meaning": "crop, what is sown",
+   "note": "The Hebrew also means seed and offspring."
+  },
+  "H8141": {
+   "kind": "same",
+   "arabic": "سَنَة",
+   "meaning": "year",
+   "note": ""
+  },
+  "H0226": {
+   "kind": "same",
+   "arabic": "آيَة",
+   "meaning": "sign",
+   "note": ""
+  },
+  "H4150": {
+   "kind": "same",
+   "arabic": "مَوْعِد",
+   "meaning": "appointed time",
+   "note": ""
+  },
+  "H3556": {
+   "kind": "same",
+   "arabic": "كَوْكَب",
+   "meaning": "star, planet",
+   "note": "Modern Arabic mostly uses it for a planet."
+  },
+  "H4910": {
+   "kind": "lookalike",
+   "arabic": "مَثَل",
+   "meaning": "example, proverb",
+   "note": "مَثَل matches the other Hebrew מָשָׁל, \"proverb\". This verb means \"to rule\"."
+  },
+  "H5315": {
+   "kind": "same",
+   "arabic": "نَفْس",
+   "meaning": "soul, self",
+   "note": "In Genesis 1 it means a living creature."
+  },
+  "H2416A": {
+   "kind": "same",
+   "arabic": "حَيّ",
+   "meaning": "alive",
+   "note": ""
+  },
+  "H2416C": {
+   "kind": "same",
+   "arabic": "حَيَوَان",
+   "meaning": "animal",
+   "note": ""
+  },
+  "H8577B": {
+   "kind": "same",
+   "arabic": "تِنِّين",
+   "meaning": "dragon, sea monster",
+   "note": ""
+  },
+  "H3605": {
+   "kind": "same",
+   "arabic": "كُلّ",
+   "meaning": "all, every",
+   "note": ""
+  },
+  "H3671": {
+   "kind": "shifted",
+   "arabic": "كَنَف",
+   "meaning": "side, shelter",
+   "note": "Hebrew uses it for a wing, and for an edge."
+  },
+  "H1288": {
+   "kind": "same",
+   "arabic": "بَارَكَ",
+   "meaning": "to bless",
+   "note": ""
+  },
+  "H7235A": {
+   "kind": "same",
+   "arabic": "رَبَا",
+   "meaning": "to grow, increase",
+   "note": ""
+  },
+  "H4390": {
+   "kind": "same",
+   "arabic": "مَلَأَ",
+   "meaning": "to fill",
+   "note": ""
+  },
+  "H0929": {
+   "kind": "same",
+   "arabic": "بَهِيمَة",
+   "meaning": "beast, livestock",
+   "note": ""
+  },
+  "H0127": {
+   "kind": "shifted",
+   "arabic": "أَدِيم",
+   "meaning": "surface (of the earth), skin",
+   "note": ""
+  },
+  "H0120": {
+   "kind": "same",
+   "arabic": "آدَم",
+   "meaning": "Adam",
+   "note": "In Genesis 1 the Hebrew means humankind, not only a name."
+  },
+  "H6754": {
+   "kind": "shifted",
+   "arabic": "صَنَم",
+   "meaning": "idol",
+   "note": "The Hebrew means an image, and is not negative here."
+  },
+  "H2145": {
+   "kind": "same",
+   "arabic": "ذَكَر",
+   "meaning": "male",
+   "note": "Hebrew ז can match Arabic ذ."
+  },
+  "H3533": {
+   "kind": "shifted",
+   "arabic": "كَبَسَ",
+   "meaning": "to press",
+   "note": "The Hebrew means to subdue."
+  },
+  "H0402": {
+   "kind": "same",
+   "arabic": "أَكْل",
+   "meaning": "food, eating",
+   "note": ""
+  },
+  "H3418": {
+   "kind": "shifted",
+   "arabic": "وَرَق",
+   "meaning": "leaves",
+   "note": "A Hebrew י at the start of a word often matches Arabic و."
+  },
+  "H1121A": {
+   "kind": "same",
+   "arabic": "اِبْن",
+   "meaning": "son",
+   "note": ""
+  },
+  "H0001": {
+   "kind": "same",
+   "arabic": "أَب",
+   "meaning": "father",
+   "note": ""
+  },
+  "H0251": {
+   "kind": "same",
+   "arabic": "أَخ",
+   "meaning": "brother",
+   "note": ""
+  },
+  "H0269": {
+   "kind": "same",
+   "arabic": "أُخْت",
+   "meaning": "sister",
+   "note": ""
+  },
+  "H0582": {
+   "kind": "same",
+   "arabic": "إِنْسَان",
+   "meaning": "human being",
+   "note": ""
+  },
+  "H0517": {
+   "kind": "same",
+   "arabic": "أُمّ",
+   "meaning": "mother",
+   "note": ""
+  },
+  "H1323": {
+   "kind": "same",
+   "arabic": "بِنْت",
+   "meaning": "daughter",
+   "note": ""
+  },
+  "H3205": {
+   "kind": "same",
+   "arabic": "وَلَدَ",
+   "meaning": "to give birth",
+   "note": "Hebrew י at the start of a word often matches Arabic و."
+  },
+  "H3206": {
+   "kind": "same",
+   "arabic": "وَلَد",
+   "meaning": "boy, child",
+   "note": ""
+  },
+  "H4138": {
+   "kind": "shifted",
+   "arabic": "مَوْلِد",
+   "meaning": "birth",
+   "note": "In Hebrew it also means relatives and the place you come from."
+  },
+  "H1980": {
+   "kind": "shifted",
+   "arabic": "هَلَكَ",
+   "meaning": "to perish",
+   "note": "In Hebrew it is the everyday word for walking and going."
+  },
+  "H8034": {
+   "kind": "same",
+   "arabic": "اِسْم",
+   "meaning": "name",
+   "note": ""
+  },
+  "H8033": {
+   "kind": "same",
+   "arabic": "ثَمَّ",
+   "meaning": "there",
+   "note": "Hebrew שׁ can match Arabic ث."
+  },
+  "H3027": {
+   "kind": "same",
+   "arabic": "يَد",
+   "meaning": "hand",
+   "note": ""
+  },
+  "H0428": {
+   "kind": "same",
+   "arabic": "أُولَاءِ",
+   "meaning": "these",
+   "note": "As in هٰؤُلَاءِ."
+  },
+  "H5650": {
+   "kind": "same",
+   "arabic": "عَبْد",
+   "meaning": "servant, slave",
+   "note": ""
+  },
+  "H5647": {
+   "kind": "shifted",
+   "arabic": "عَبَدَ",
+   "meaning": "to worship",
+   "note": "In Hebrew it also means ordinary work and serving a master."
+  },
+  "H2088": {
+   "kind": "same",
+   "arabic": "هٰذَا",
+   "meaning": "this",
+   "note": "The shared part is ذا. Hebrew ז can match Arabic ذ."
+  },
+  "H0312": {
+   "kind": "same",
+   "arabic": "آخَر",
+   "meaning": "other",
+   "note": ""
+  },
+  "H0310A": {
+   "kind": "shifted",
+   "arabic": "آخِر",
+   "meaning": "last, end",
+   "note": "In Hebrew it means after or behind."
+  },
+  "H4191": {
+   "kind": "same",
+   "arabic": "مَاتَ",
+   "meaning": "to die",
+   "note": ""
+  },
+  "H4194": {
+   "kind": "same",
+   "arabic": "مَوْت",
+   "meaning": "death",
+   "note": ""
+  },
+  "H4480A": {
+   "kind": "same",
+   "arabic": "مِنْ",
+   "meaning": "from",
+   "note": ""
+  },
+  "H3427": {
+   "kind": "shifted",
+   "arabic": "وَثَبَ",
+   "meaning": "to jump",
+   "note": "In ancient South Arabian this root also meant to sit."
+  },
+  "H7725": {
+   "kind": "same",
+   "arabic": "ثَابَ",
+   "meaning": "to return",
+   "note": ""
+  },
+  "H0398": {
+   "kind": "same",
+   "arabic": "أَكَلَ",
+   "meaning": "to eat",
+   "note": ""
+  },
+  "H0400": {
+   "kind": "same",
+   "arabic": "أُكُل",
+   "meaning": "food",
+   "note": ""
+  },
+  "H3978": {
+   "kind": "same",
+   "arabic": "مَأْكَل",
+   "meaning": "food",
+   "note": ""
+  },
+  "H3967": {
+   "kind": "same",
+   "arabic": "مِائَة",
+   "meaning": "hundred",
+   "note": ""
+  },
+  "H1004B": {
+   "kind": "same",
+   "arabic": "بَيْت",
+   "meaning": "house",
+   "note": ""
+  },
+  "H4100": {
+   "kind": "same",
+   "arabic": "مَا",
+   "meaning": "what",
+   "note": ""
+  },
+  "H6629": {
+   "kind": "same",
+   "arabic": "ضَأْن",
+   "meaning": "sheep",
+   "note": "Hebrew צ can match Arabic ض."
+  },
+  "H8085": {
+   "kind": "same",
+   "arabic": "سَمِعَ",
+   "meaning": "to hear",
+   "note": ""
+  },
+  "H7651": {
+   "kind": "same",
+   "arabic": "سَبْع",
+   "meaning": "seven",
+   "note": ""
+  },
+  "H7657": {
+   "kind": "same",
+   "arabic": "سَبْعُون",
+   "meaning": "seventy",
+   "note": ""
+  },
+  "H7637": {
+   "kind": "same",
+   "arabic": "سَابِع",
+   "meaning": "seventh",
+   "note": ""
+  },
+  "H2421": {
+   "kind": "same",
+   "arabic": "حَيِيَ",
+   "meaning": "to live",
+   "note": ""
+  },
+  "H2416E": {
+   "kind": "same",
+   "arabic": "حَيَاة",
+   "meaning": "life",
+   "note": ""
+  },
+  "H0595": {
+   "kind": "same",
+   "arabic": "أَنَا",
+   "meaning": "I",
+   "note": "A longer form of אֲנִי."
+  },
+  "H0589": {
+   "kind": "same",
+   "arabic": "أَنَا",
+   "meaning": "I",
+   "note": ""
+  },
+  "H0859A": {
+   "kind": "same",
+   "arabic": "أَنْتَ",
+   "meaning": "you",
+   "note": ""
+  },
+  "H0859C": {
+   "kind": "same",
+   "arabic": "أَنْتِ",
+   "meaning": "you, to a woman",
+   "note": ""
+  },
+  "H0859D": {
+   "kind": "same",
+   "arabic": "أَنْتُمْ",
+   "meaning": "you, plural",
+   "note": ""
+  },
+  "H0587": {
+   "kind": "same",
+   "arabic": "نَحْنُ",
+   "meaning": "we",
+   "note": ""
+  },
+  "H1931": {
+   "kind": "same",
+   "arabic": "هُوَ",
+   "meaning": "he",
+   "note": ""
+  },
+  "H1992": {
+   "kind": "same",
+   "arabic": "هُمْ",
+   "meaning": "they",
+   "note": ""
+  },
+  "H2007": {
+   "kind": "same",
+   "arabic": "هُنَّ",
+   "meaning": "they, for women",
+   "note": ""
+  },
+  "H5750": {
+   "kind": "shifted",
+   "arabic": "عَادَ",
+   "meaning": "to return, do again",
+   "note": "In Hebrew it means still or again."
+  },
+  "H5927": {
+   "kind": "same",
+   "arabic": "عَلَا",
+   "meaning": "to rise",
+   "note": ""
+  },
+  "H0518A": {
+   "kind": "same",
+   "arabic": "إِنْ",
+   "meaning": "if",
+   "note": ""
+  },
+  "H5869A": {
+   "kind": "same",
+   "arabic": "عَيْن",
+   "meaning": "eye",
+   "note": ""
+  },
+  "H5869B": {
+   "kind": "same",
+   "arabic": "عَيْن",
+   "meaning": "spring of water",
+   "note": ""
+  },
+  "H5375": {
+   "kind": "shifted",
+   "arabic": "نَشَأَ",
+   "meaning": "to rise, grow up",
+   "note": "In Hebrew it means to lift or carry."
+  },
+  "H4428": {
+   "kind": "same",
+   "arabic": "مَلِك",
+   "meaning": "king",
+   "note": ""
+  },
+  "H4427A": {
+   "kind": "same",
+   "arabic": "مَلَكَ",
+   "meaning": "to rule, own",
+   "note": ""
+  },
+  "H4397": {
+   "kind": "same",
+   "arabic": "مَلَاك",
+   "meaning": "angel",
+   "note": "In Hebrew it can also be a human messenger."
+  },
+  "H6965B": {
+   "kind": "same",
+   "arabic": "قَامَ",
+   "meaning": "to get up",
+   "note": ""
+  },
+  "H3381": {
+   "kind": "shifted",
+   "arabic": "وَرَدَ",
+   "meaning": "to go to water",
+   "note": "In Hebrew it means to go down."
+  },
+  "H2472": {
+   "kind": "same",
+   "arabic": "حُلْم",
+   "meaning": "dream",
+   "note": ""
+  },
+  "H2492B": {
+   "kind": "same",
+   "arabic": "حَلَمَ",
+   "meaning": "to dream",
+   "note": ""
+  },
+  "H1320": {
+   "kind": "shifted",
+   "arabic": "بَشَر",
+   "meaning": "human beings",
+   "note": "In Hebrew it means flesh, and sometimes all living people."
+  },
+  "H7969": {
+   "kind": "same",
+   "arabic": "ثَلَاث",
+   "meaning": "three",
+   "note": ""
+  },
+  "H7970": {
+   "kind": "same",
+   "arabic": "ثَلَاثُون",
+   "meaning": "thirty",
+   "note": ""
+  },
+  "H7069": {
+   "kind": "same",
+   "arabic": "اِقْتَنَى",
+   "meaning": "to acquire",
+   "note": ""
+  },
+  "H6912": {
+   "kind": "same",
+   "arabic": "قَبَرَ",
+   "meaning": "to bury",
+   "note": ""
+  },
+  "H6913": {
+   "kind": "same",
+   "arabic": "قَبْر",
+   "meaning": "grave",
+   "note": ""
+  },
+  "H5971A": {
+   "kind": "shifted",
+   "arabic": "عَمّ",
+   "meaning": "father's brother",
+   "note": "In Hebrew it means a people."
+  },
+  "H2568": {
+   "kind": "same",
+   "arabic": "خَمْس",
+   "meaning": "five",
+   "note": "Hebrew ח can match Arabic خ."
+  },
+  "H2572": {
+   "kind": "same",
+   "arabic": "خَمْسُون",
+   "meaning": "fifty",
+   "note": ""
+  },
+  "H1581": {
+   "kind": "same",
+   "arabic": "جَمَل",
+   "meaning": "camel",
+   "note": "Hebrew ג matches Arabic ج."
+  },
+  "H3899": {
+   "kind": "shifted",
+   "arabic": "لَحْم",
+   "meaning": "meat",
+   "note": "The same root names the main food: bread in Hebrew, meat in Arabic."
+  },
+  "H6240": {
+   "kind": "same",
+   "arabic": "عَشَر",
+   "meaning": "ten, in numbers like twelve",
+   "note": ""
+  },
+  "H6235": {
+   "kind": "same",
+   "arabic": "عَشْر",
+   "meaning": "ten",
+   "note": ""
+  },
+  "H6242": {
+   "kind": "same",
+   "arabic": "عِشْرُون",
+   "meaning": "twenty",
+   "note": ""
+  },
+  "H7458": {
+   "kind": "shifted",
+   "arabic": "رَغِبَ",
+   "meaning": "to desire",
+   "note": "In Hebrew it means hunger or famine. Hebrew ע can match Arabic غ."
+  },
+  "H7462B": {
+   "kind": "same",
+   "arabic": "رَعَى",
+   "meaning": "to tend animals",
+   "note": ""
+  },
+  "H0168": {
+   "kind": "shifted",
+   "arabic": "أَهْل",
+   "meaning": "family",
+   "note": "In Hebrew it means a tent, the family's home."
+  },
+  "H5674A": {
+   "kind": "same",
+   "arabic": "عَبَرَ",
+   "meaning": "to cross",
+   "note": ""
+  },
+  "H0875": {
+   "kind": "same",
+   "arabic": "بِئْر",
+   "meaning": "well",
+   "note": ""
+  },
+  "H6963A": {
+   "kind": "shifted",
+   "arabic": "قَوْل",
+   "meaning": "saying",
+   "note": "In Hebrew it means voice or sound."
+  },
+  "H6310": {
+   "kind": "same",
+   "arabic": "فَم",
+   "meaning": "mouth",
+   "note": "Closer to the older form فُو."
+  },
+  "H8248": {
+   "kind": "same",
+   "arabic": "سَقَى",
+   "meaning": "to give a drink",
+   "note": ""
+  },
+  "H1241": {
+   "kind": "same",
+   "arabic": "بَقَر",
+   "meaning": "cattle",
+   "note": ""
+  },
+  "H2543": {
+   "kind": "same",
+   "arabic": "حِمَار",
+   "meaning": "donkey",
+   "note": ""
+  },
+  "H1129": {
+   "kind": "same",
+   "arabic": "بَنَى",
+   "meaning": "to build",
+   "note": ""
+  },
+  "H1060": {
+   "kind": "same",
+   "arabic": "بِكْر",
+   "meaning": "firstborn",
+   "note": ""
+  },
+  "H2026": {
+   "kind": "shifted",
+   "arabic": "هَرْج",
+   "meaning": "turmoil, killing",
+   "note": "In Hebrew it means to kill."
+  },
+  "H1293": {
+   "kind": "same",
+   "arabic": "بَرَكَة",
+   "meaning": "blessing",
+   "note": ""
+  },
+  "H5975": {
+   "kind": "shifted",
+   "arabic": "عَمُود",
+   "meaning": "pillar",
+   "note": "In Hebrew the verb means to stand."
+  },
+  "H1058": {
+   "kind": "same",
+   "arabic": "بَكَى",
+   "meaning": "to weep",
+   "note": "Hebrew כ matches Arabic ك."
+  },
+  "H0702": {
+   "kind": "same",
+   "arabic": "أَرْبَع",
+   "meaning": "four",
+   "note": ""
+  },
+  "H0705": {
+   "kind": "same",
+   "arabic": "أَرْبَعُون",
+   "meaning": "forty",
+   "note": ""
+  },
+  "H7218A": {
+   "kind": "same",
+   "arabic": "رَأْس",
+   "meaning": "head",
+   "note": ""
+  },
+  "H7965": {
+   "kind": "same",
+   "arabic": "سَلَام",
+   "meaning": "peace",
+   "note": ""
+  },
+  "H1588": {
+   "kind": "same",
+   "arabic": "جَنَّة",
+   "meaning": "garden",
+   "note": ""
+  },
+  "H2603A": {
+   "kind": "shifted",
+   "arabic": "حَنَّ",
+   "meaning": "to feel tenderness",
+   "note": "In Hebrew it means to show favour."
+  },
+  "H2580": {
+   "kind": "shifted",
+   "arabic": "حَنَان",
+   "meaning": "tenderness",
+   "note": "In Hebrew it means favour."
+  },
+  "H0639": {
+   "kind": "same",
+   "arabic": "أَنْف",
+   "meaning": "nose",
+   "note": "The Hebrew form lost its נ. It also means anger."
+  },
+  "H5769": {
+   "kind": "shifted",
+   "arabic": "عَالَم",
+   "meaning": "world",
+   "note": "In Hebrew it means a very long time."
+  },
+  "H8672": {
+   "kind": "same",
+   "arabic": "تِسْع",
+   "meaning": "nine",
+   "note": ""
+  },
+  "H8673": {
+   "kind": "same",
+   "arabic": "تِسْعُون",
+   "meaning": "ninety",
+   "note": ""
+  },
+  "H8083": {
+   "kind": "same",
+   "arabic": "ثَمَانِيَة",
+   "meaning": "eight",
+   "note": ""
+  },
+  "H8084": {
+   "kind": "same",
+   "arabic": "ثَمَانُون",
+   "meaning": "eighty",
+   "note": ""
+  },
+  "H8337": {
+   "kind": "same",
+   "arabic": "سِتّ",
+   "meaning": "six",
+   "note": ""
+  },
+  "H8346": {
+   "kind": "same",
+   "arabic": "سِتُّون",
+   "meaning": "sixty",
+   "note": ""
+  },
+  "H7227A": {
+   "kind": "shifted",
+   "arabic": "رَبّ",
+   "meaning": "lord, master",
+   "note": "In Hebrew it means many or great."
+  },
+  "H3820A": {
+   "kind": "shifted",
+   "arabic": "لُبّ",
+   "meaning": "core, mind",
+   "note": "In Hebrew it means the heart."
+  },
+  "H7272": {
+   "kind": "same",
+   "arabic": "رِجْل",
+   "meaning": "foot, leg",
+   "note": ""
+  },
+  "H4196": {
+   "kind": "same",
+   "arabic": "مَذْبَح",
+   "meaning": "altar",
+   "note": ""
+  },
+  "H2076": {
+   "kind": "same",
+   "arabic": "ذَبَحَ",
+   "meaning": "to slaughter",
+   "note": ""
+  },
+  "H2077": {
+   "kind": "same",
+   "arabic": "ذَبِيحَة",
+   "meaning": "sacrifice",
+   "note": ""
+  },
+  "H4116A": {
+   "kind": "shifted",
+   "arabic": "مَاهِر",
+   "meaning": "skilled",
+   "note": "In Hebrew the verb means to hurry."
+  },
+  "H7592": {
+   "kind": "same",
+   "arabic": "سَأَلَ",
+   "meaning": "to ask",
+   "note": ""
+  },
+  "H6718A": {
+   "kind": "same",
+   "arabic": "صَيْد",
+   "meaning": "hunting, game",
+   "note": ""
+  },
+  "H6679A": {
+   "kind": "same",
+   "arabic": "صَادَ",
+   "meaning": "to hunt",
+   "note": ""
+  },
+  "H5324": {
+   "kind": "same",
+   "arabic": "اِنْتَصَبَ",
+   "meaning": "to stand upright",
+   "note": ""
+  },
+  "H4676": {
+   "kind": "same",
+   "arabic": "نُصُب",
+   "meaning": "standing stone",
+   "note": ""
+  },
+  "H4758": {
+   "kind": "same",
+   "arabic": "مَرْأًى",
+   "meaning": "sight, view",
+   "note": ""
+  },
+  "H1818": {
+   "kind": "same",
+   "arabic": "دَم",
+   "meaning": "blood",
+   "note": ""
+  },
+  "H5795": {
+   "kind": "same",
+   "arabic": "عَنْز",
+   "meaning": "goat",
+   "note": "The Hebrew form lost its נ."
+  },
+  "H6711": {
+   "kind": "same",
+   "arabic": "ضَحِكَ",
+   "meaning": "to laugh",
+   "note": "The last letters differ, but the words are usually linked."
+  },
+  "H4631": {
+   "kind": "same",
+   "arabic": "مَغَارَة",
+   "meaning": "cave",
+   "note": "Hebrew ע can match Arabic غ."
+  },
+  "H6607": {
+   "kind": "same",
+   "arabic": "فَتْحَة",
+   "meaning": "opening",
+   "note": ""
+  },
+  "H6605A": {
+   "kind": "same",
+   "arabic": "فَتَحَ",
+   "meaning": "to open",
+   "note": ""
+  },
+  "H6662": {
+   "kind": "shifted",
+   "arabic": "صِدِّيق",
+   "meaning": "truthful",
+   "note": "In Hebrew it means righteous."
+  },
+  "H6666": {
+   "kind": "shifted",
+   "arabic": "صَدَقَة",
+   "meaning": "charity",
+   "note": "In Hebrew it means righteousness."
+  },
+  "H2142": {
+   "kind": "same",
+   "arabic": "ذَكَرَ",
+   "meaning": "to remember, mention",
+   "note": ""
+  },
+  "H3423": {
+   "kind": "same",
+   "arabic": "وَرِثَ",
+   "meaning": "to inherit",
+   "note": ""
+  },
+  "H7641B": {
+   "kind": "same",
+   "arabic": "سُنْبُلَة",
+   "meaning": "ear of grain",
+   "note": ""
+  },
+  "H6083": {
+   "kind": "same",
+   "arabic": "عَفَر",
+   "meaning": "dust",
+   "note": ""
+  },
+  "H6924A": {
+   "kind": "shifted",
+   "arabic": "قُدَّام",
+   "meaning": "in front",
+   "note": "In Hebrew it means the east, the direction you face."
+  },
+  "H5104": {
+   "kind": "same",
+   "arabic": "نَهْر",
+   "meaning": "river",
+   "note": ""
+  },
+  "H2091": {
+   "kind": "same",
+   "arabic": "ذَهَب",
+   "meaning": "gold",
+   "note": ""
+  },
+  "H3709": {
+   "kind": "same",
+   "arabic": "كَفّ",
+   "meaning": "palm of the hand",
+   "note": ""
+  },
+  "H1481A": {
+   "kind": "shifted",
+   "arabic": "جَاوَرَ",
+   "meaning": "to live next to",
+   "note": "In Hebrew it means to live as a foreigner."
+  },
+  "H2205": {
+   "kind": "shifted",
+   "arabic": "ذَقَن",
+   "meaning": "chin, beard",
+   "note": "In Hebrew it means old."
+  },
+  "H8179": {
+   "kind": "shifted",
+   "arabic": "ثَغْر",
+   "meaning": "opening, border post",
+   "note": "In Hebrew it means a gate."
+  },
+  "H6485A": {
+   "kind": "same",
+   "arabic": "تَفَقَّدَ",
+   "meaning": "to check on",
+   "note": ""
+  },
+  "H3409": {
+   "kind": "same",
+   "arabic": "وَرِك",
+   "meaning": "hip, thigh",
+   "note": ""
+  },
+  "H6504": {
+   "kind": "same",
+   "arabic": "اِنْفَرَدَ",
+   "meaning": "to separate",
+   "note": ""
+  },
+  "H7931": {
+   "kind": "same",
+   "arabic": "سَكَنَ",
+   "meaning": "to live in a place",
+   "note": ""
+  },
+  "H3680": {
+   "kind": "same",
+   "arabic": "كَسَا",
+   "meaning": "to clothe, cover",
+   "note": ""
+  },
+  "H8193": {
+   "kind": "same",
+   "arabic": "شَفَة",
+   "meaning": "lip",
+   "note": "In Hebrew it also means language and shore."
+  },
+  "H3051": {
+   "kind": "same",
+   "arabic": "وَهَبَ",
+   "meaning": "to give",
+   "note": ""
+  },
+  "H6810": {
+   "kind": "same",
+   "arabic": "صَغِير",
+   "meaning": "small, young",
+   "note": "Hebrew ע can match Arabic غ."
+  },
+  "H2398": {
+   "kind": "same",
+   "arabic": "خَطِئَ",
+   "meaning": "to do wrong",
+   "note": ""
+  },
+  "H2403B": {
+   "kind": "same",
+   "arabic": "خَطِيئَة",
+   "meaning": "sin",
+   "note": ""
+  },
+  "H2658": {
+   "kind": "same",
+   "arabic": "حَفَرَ",
+   "meaning": "to dig",
+   "note": ""
+  },
+  "H0631": {
+   "kind": "same",
+   "arabic": "أَسَرَ",
+   "meaning": "to capture, tie",
+   "note": ""
+  },
+  "H0615": {
+   "kind": "same",
+   "arabic": "أَسِير",
+   "meaning": "prisoner",
+   "note": ""
+  },
+  "H6106": {
+   "kind": "same",
+   "arabic": "عَظْم",
+   "meaning": "bone",
+   "note": "Hebrew צ can match Arabic ظ."
+  },
+  "H1755": {
+   "kind": "shifted",
+   "arabic": "دَوْر",
+   "meaning": "turn, period",
+   "note": "In Hebrew it means a generation."
+  },
+  "H7198": {
+   "kind": "same",
+   "arabic": "قَوْس",
+   "meaning": "bow",
+   "note": ""
+  },
+  "H8071": {
+   "kind": "same",
+   "arabic": "شَمْلَة",
+   "meaning": "cloak",
+   "note": ""
+  },
+  "H3225": {
+   "kind": "same",
+   "arabic": "يَمِين",
+   "meaning": "right side",
+   "note": ""
+  },
+  "H8040": {
+   "kind": "same",
+   "arabic": "شِمَال",
+   "meaning": "left side",
+   "note": ""
+  },
+  "H3548": {
+   "kind": "shifted",
+   "arabic": "كَاهِن",
+   "meaning": "soothsayer, priest",
+   "note": "In Hebrew it is the normal word for a priest."
+  },
+  "H0241": {
+   "kind": "same",
+   "arabic": "أُذُن",
+   "meaning": "ear",
+   "note": ""
+  },
+  "H0519": {
+   "kind": "same",
+   "arabic": "أَمَة",
+   "meaning": "maidservant",
+   "note": ""
+  },
+  "H8130": {
+   "kind": "same",
+   "arabic": "شَنِئَ",
+   "meaning": "to hate",
+   "note": ""
+  },
+  "H3847": {
+   "kind": "same",
+   "arabic": "لَبِسَ",
+   "meaning": "to wear",
+   "note": ""
+  },
+  "H2719": {
+   "kind": "shifted",
+   "arabic": "حَرْبَة",
+   "meaning": "spear",
+   "note": "In Hebrew it means a sword."
+  },
+  "H2889": {
+   "kind": "same",
+   "arabic": "طَاهِر",
+   "meaning": "pure",
+   "note": ""
+  },
+  "H7097A": {
+   "kind": "shifted",
+   "arabic": "أَقْصَى",
+   "meaning": "farthest",
+   "note": "In Hebrew it means an end or edge."
+  },
+  "H7043": {
+   "kind": "shifted",
+   "arabic": "قَلَّ",
+   "meaning": "to be little",
+   "note": "In Hebrew it means to be light."
+  },
+  "H6010": {
+   "kind": "shifted",
+   "arabic": "عُمْق",
+   "meaning": "depth",
+   "note": "In Hebrew it means a valley."
+  },
+  "H8121": {
+   "kind": "same",
+   "arabic": "شَمْس",
+   "meaning": "sun",
+   "note": ""
+  },
+  "H0176A": {
+   "kind": "same",
+   "arabic": "أَوْ",
+   "meaning": "or",
+   "note": ""
+  },
+  "H4303": {
+   "kind": "same",
+   "arabic": "طَعَام",
+   "meaning": "food",
+   "note": ""
+  },
+  "H2876": {
+   "kind": "shifted",
+   "arabic": "طَبَّاخ",
+   "meaning": "cook",
+   "note": "In Genesis it is a title of the king's guards."
+  },
+  "H1851": {
+   "kind": "same",
+   "arabic": "دَقِيق",
+   "meaning": "fine, thin",
+   "note": ""
+  },
+  "H7647": {
+   "kind": "same",
+   "arabic": "شِبَع",
+   "meaning": "being full",
+   "note": ""
+  },
+  "H7257": {
+   "kind": "same",
+   "arabic": "رَبَضَ",
+   "meaning": "to lie down, of animals",
+   "note": ""
+  },
+  "H0227A": {
+   "kind": "same",
+   "arabic": "إِذًا",
+   "meaning": "then",
+   "note": ""
+  },
+  "H1368": {
+   "kind": "same",
+   "arabic": "جَبَّار",
+   "meaning": "mighty",
+   "note": ""
+  },
+  "H1875": {
+   "kind": "shifted",
+   "arabic": "دَرَسَ",
+   "meaning": "to study",
+   "note": "In Hebrew it means to seek or ask."
+  },
+  "H6172": {
+   "kind": "same",
+   "arabic": "عُرْي",
+   "meaning": "nakedness",
+   "note": ""
+  },
+  "H3364": {
+   "kind": "same",
+   "arabic": "اِسْتَيْقَظَ",
+   "meaning": "to wake up",
+   "note": ""
+  },
+  "H7126": {
+   "kind": "same",
+   "arabic": "قَرُبَ",
+   "meaning": "to come near",
+   "note": ""
+  },
+  "H7291": {
+   "kind": "same",
+   "arabic": "رَدِفَ",
+   "meaning": "to follow",
+   "note": ""
+  },
+  "H2803": {
+   "kind": "same",
+   "arabic": "حَسِبَ",
+   "meaning": "to think, count",
+   "note": ""
+  },
+  "H7872": {
+   "kind": "same",
+   "arabic": "شَيْب",
+   "meaning": "grey hair",
+   "note": ""
+  },
+  "H7364": {
+   "kind": "same",
+   "arabic": "رَحَضَ",
+   "meaning": "to wash",
+   "note": "A rare word in Arabic."
+  },
+  "H1423": {
+   "kind": "same",
+   "arabic": "جَدْي",
+   "meaning": "young goat",
+   "note": ""
+  },
+  "H7921A": {
+   "kind": "same",
+   "arabic": "ثَكِلَ",
+   "meaning": "to lose a child",
+   "note": ""
+  },
+  "H3563A": {
+   "kind": "same",
+   "arabic": "كَأْس",
+   "meaning": "cup",
+   "note": ""
+  },
+  "H1250A": {
+   "kind": "same",
+   "arabic": "بُرّ",
+   "meaning": "wheat",
+   "note": ""
+  },
+  "H1692": {
+   "kind": "same",
+   "arabic": "دَبِقَ",
+   "meaning": "to stick",
+   "note": ""
+  },
+  "H6119": {
+   "kind": "same",
+   "arabic": "عَقِب",
+   "meaning": "heel",
+   "note": ""
+  },
+  "H1777": {
+   "kind": "same",
+   "arabic": "دَانَ",
+   "meaning": "to judge",
+   "note": ""
+  },
+  "H4229A": {
+   "kind": "same",
+   "arabic": "مَحَا",
+   "meaning": "to wipe away",
+   "note": ""
+  },
+  "H7381": {
+   "kind": "same",
+   "arabic": "رَائِحَة",
+   "meaning": "smell",
+   "note": ""
+  },
+  "H0860": {
+   "kind": "same",
+   "arabic": "أَتَان",
+   "meaning": "female donkey",
+   "note": ""
+  },
+  "H1167": {
+   "kind": "shifted",
+   "arabic": "بَعْل",
+   "meaning": "husband",
+   "note": "In Hebrew it also means an owner or master."
+  },
+  "H3863": {
+   "kind": "same",
+   "arabic": "لَوْ",
+   "meaning": "if only",
+   "note": ""
+  },
+  "H0270": {
+   "kind": "same",
+   "arabic": "أَخَذَ",
+   "meaning": "to take",
+   "note": ""
+  },
+  "H7716": {
+   "kind": "same",
+   "arabic": "شَاة",
+   "meaning": "sheep",
+   "note": ""
+  },
+  "H0990": {
+   "kind": "same",
+   "arabic": "بَطْن",
+   "meaning": "belly",
+   "note": ""
+  },
+  "H4959": {
+   "kind": "same",
+   "arabic": "مَسَّ",
+   "meaning": "to touch",
+   "note": ""
+  },
+  "H2498": {
+   "kind": "shifted",
+   "arabic": "خَلَفَ",
+   "meaning": "to come after",
+   "note": "In Hebrew it means to pass or change."
+  },
+  "H7673A": {
+   "kind": "shifted",
+   "arabic": "سَبَتَ",
+   "meaning": "to rest",
+   "note": "The name السَّبْت comes from the same root. In Hebrew it means to stop."
+  },
+  "H4305": {
+   "kind": "same",
+   "arabic": "أَمْطَرَ",
+   "meaning": "to rain",
+   "note": ""
+  },
+  "H3836": {
+   "kind": "shifted",
+   "arabic": "لَبَن",
+   "meaning": "milk",
+   "note": "In Hebrew it means white."
+  },
+  "H5699": {
+   "kind": "same",
+   "arabic": "عَجَلَة",
+   "meaning": "wheel, cart",
+   "note": ""
+  },
+  "H5536": {
+   "kind": "same",
+   "arabic": "سَلَّة",
+   "meaning": "basket",
+   "note": ""
+  },
+  "H2244": {
+   "kind": "same",
+   "arabic": "خَبَأَ",
+   "meaning": "to hide",
+   "note": ""
+  },
+  "H2637": {
+   "kind": "shifted",
+   "arabic": "خَسِرَ",
+   "meaning": "to lose",
+   "note": "In Hebrew it means to lack."
+  },
+  "H8210": {
+   "kind": "same",
+   "arabic": "سَفَكَ",
+   "meaning": "to shed blood",
+   "note": ""
+  },
+  "H1272": {
+   "kind": "shifted",
+   "arabic": "بَرِحَ",
+   "meaning": "to leave",
+   "note": "In Hebrew it means to run away."
+  },
+  "H3808": {
+   "kind": "same",
+   "arabic": "لَا",
+   "meaning": "no, not",
+   "note": ""
+  },
+  "H3956": {
+   "kind": "same",
+   "arabic": "لِسَان",
+   "meaning": "tongue",
+   "note": "In Hebrew and Arabic it also means a language."
+  },
+  "H6135": {
+   "kind": "same",
+   "arabic": "عَاقِر",
+   "meaning": "unable to have children",
+   "note": ""
+  },
+  "H8027": {
+   "kind": "same",
+   "arabic": "ثَلَّثَ",
+   "meaning": "to make three",
+   "note": ""
+  },
+  "H7617": {
+   "kind": "same",
+   "arabic": "سَبَى",
+   "meaning": "to take captive",
+   "note": ""
+  },
+  "H2505A": {
+   "kind": "shifted",
+   "arabic": "خَلَقَ",
+   "meaning": "to create",
+   "note": "An older sense is to measure out. In Hebrew it means to divide."
+  },
+  "H3513": {
+   "kind": "shifted",
+   "arabic": "كَبِد",
+   "meaning": "liver",
+   "note": "The shared idea is weight. In Hebrew the verb means to honour."
+  },
+  "H7495": {
+   "kind": "shifted",
+   "arabic": "رَفَأَ",
+   "meaning": "to mend",
+   "note": "In Hebrew it means to heal."
+  },
+  "H7358": {
+   "kind": "same",
+   "arabic": "رَحِم",
+   "meaning": "womb",
+   "note": ""
+  },
+  "H7356B": {
+   "kind": "same",
+   "arabic": "رَحْمَة",
+   "meaning": "mercy",
+   "note": ""
+  },
+  "H3173": {
+   "kind": "same",
+   "arabic": "وَحِيد",
+   "meaning": "only",
+   "note": ""
+  },
+  "H7392": {
+   "kind": "same",
+   "arabic": "رَكِبَ",
+   "meaning": "to ride",
+   "note": ""
+  },
+  "H1290": {
+   "kind": "same",
+   "arabic": "رُكْبَة",
+   "meaning": "knee",
+   "note": "The letters are in a different order."
+  },
+  "H1494": {
+   "kind": "same",
+   "arabic": "جَزَّ",
+   "meaning": "to shear",
+   "note": ""
+  },
+  "H6025": {
+   "kind": "same",
+   "arabic": "عِنَب",
+   "meaning": "grape",
+   "note": ""
+  },
+  "H2450": {
+   "kind": "same",
+   "arabic": "حَكِيم",
+   "meaning": "wise",
+   "note": ""
+  },
+  "H6908": {
+   "kind": "shifted",
+   "arabic": "قَبَضَ",
+   "meaning": "to grasp",
+   "note": "In Hebrew it means to gather."
+  },
+  "H8552": {
+   "kind": "same",
+   "arabic": "تَمَّ",
+   "meaning": "to be complete",
+   "note": ""
+  },
+  "H8549": {
+   "kind": "same",
+   "arabic": "تَامّ",
+   "meaning": "complete",
+   "note": "In Hebrew it also means blameless."
+  },
+  "H2590A": {
+   "kind": "same",
+   "arabic": "حَنَّطَ",
+   "meaning": "to embalm",
+   "note": ""
+  },
+  "H5397": {
+   "kind": "same",
+   "arabic": "نَسَمَة",
+   "meaning": "breath, soul",
+   "note": ""
+  },
+  "H2530A": {
+   "kind": "shifted",
+   "arabic": "حَمِدَ",
+   "meaning": "to praise",
+   "note": "In Hebrew it means to desire."
+  },
+  "H3462": {
+   "kind": "same",
+   "arabic": "وَسِنَ",
+   "meaning": "to be sleepy",
+   "note": ""
+  },
+  "H6763": {
+   "kind": "same",
+   "arabic": "ضِلْع",
+   "meaning": "rib",
+   "note": "In Hebrew it also means a side."
+  },
+  "H5358": {
+   "kind": "same",
+   "arabic": "اِنْتَقَمَ",
+   "meaning": "to take revenge",
+   "note": ""
+  },
+  "H6833": {
+   "kind": "same",
+   "arabic": "عُصْفُور",
+   "meaning": "small bird",
+   "note": ""
+  },
+  "H3001": {
+   "kind": "same",
+   "arabic": "يَبِسَ",
+   "meaning": "to dry",
+   "note": ""
+  },
+  "H2527": {
+   "kind": "same",
+   "arabic": "حُمَّى",
+   "meaning": "fever",
+   "note": "The shared idea is heat."
+  },
+  "H7937": {
+   "kind": "same",
+   "arabic": "سَكِرَ",
+   "meaning": "to be drunk",
+   "note": ""
+  },
+  "H1540": {
+   "kind": "same",
+   "arabic": "جَلَا",
+   "meaning": "to reveal",
+   "note": ""
+  },
+  "H4467": {
+   "kind": "same",
+   "arabic": "مَمْلَكَة",
+   "meaning": "kingdom",
+   "note": ""
+  },
+  "H3843": {
+   "kind": "same",
+   "arabic": "لَبِنَة",
+   "meaning": "brick",
+   "note": ""
+  },
+  "H4421": {
+   "kind": "same",
+   "arabic": "مَلْحَمَة",
+   "meaning": "battle",
+   "note": ""
+  },
+  "H4417": {
+   "kind": "same",
+   "arabic": "مِلْح",
+   "meaning": "salt",
+   "note": ""
+  },
+  "H2461": {
+   "kind": "same",
+   "arabic": "حَلِيب",
+   "meaning": "milk",
+   "note": ""
+  },
+  "H0505": {
+   "kind": "same",
+   "arabic": "أَلْف",
+   "meaning": "thousand",
+   "note": ""
+  },
+  "H4578": {
+   "kind": "same",
+   "arabic": "مِعًى",
+   "meaning": "intestines",
+   "note": ""
+  },
+  "H5352": {
+   "kind": "same",
+   "arabic": "نَقِيَ",
+   "meaning": "to be pure",
+   "note": ""
+  },
+  "H5355A": {
+   "kind": "same",
+   "arabic": "نَقِيّ",
+   "meaning": "pure",
+   "note": "In Hebrew it means innocent."
+  },
+  "H8401": {
+   "kind": "same",
+   "arabic": "تِبْن",
+   "meaning": "straw",
+   "note": ""
+  },
+  "H7649": {
+   "kind": "same",
+   "arabic": "شَبْعَان",
+   "meaning": "full",
+   "note": ""
+  },
+  "H8380": {
+   "kind": "same",
+   "arabic": "تَوْأَم",
+   "meaning": "twin",
+   "note": ""
+  },
+  "H2919": {
+   "kind": "same",
+   "arabic": "طَلّ",
+   "meaning": "dew",
+   "note": ""
+  },
+  "H8163A": {
+   "kind": "same",
+   "arabic": "شَعِر",
+   "meaning": "hairy",
+   "note": ""
+  },
+  "H8142": {
+   "kind": "same",
+   "arabic": "سِنَة",
+   "meaning": "light sleep",
+   "note": ""
+  },
+  "H5087": {
+   "kind": "same",
+   "arabic": "نَذَرَ",
+   "meaning": "to vow",
+   "note": ""
+  },
+  "H5088": {
+   "kind": "same",
+   "arabic": "نَذْر",
+   "meaning": "vow",
+   "note": ""
+  },
+  "H8495": {
+   "kind": "same",
+   "arabic": "تَيْس",
+   "meaning": "male goat",
+   "note": ""
+  },
+  "H3950": {
+   "kind": "same",
+   "arabic": "لَقَطَ",
+   "meaning": "to pick up",
+   "note": ""
+  },
+  "H7794": {
+   "kind": "same",
+   "arabic": "ثَوْر",
+   "meaning": "bull",
+   "note": ""
+  },
+  "H7620": {
+   "kind": "same",
+   "arabic": "أُسْبُوع",
+   "meaning": "week",
+   "note": ""
+  },
+  "H1104": {
+   "kind": "same",
+   "arabic": "بَلَعَ",
+   "meaning": "to swallow",
+   "note": ""
+  },
+  "H7070": {
+   "kind": "same",
+   "arabic": "قَنَاة",
+   "meaning": "reed, cane",
+   "note": ""
+  },
+  "H2524": {
+   "kind": "same",
+   "arabic": "حَم",
+   "meaning": "father-in-law",
+   "note": ""
+  },
+  "H5794": {
+   "kind": "same",
+   "arabic": "عَزِيز",
+   "meaning": "strong",
+   "note": ""
+  },
+  "H8269": {
+   "kind": "lookalike",
+   "arabic": "شَرّ",
+   "meaning": "evil",
+   "note": "Only the sound is close. In Hebrew it means a chief."
+  },
+  "H5892B": {
+   "kind": "lookalike",
+   "arabic": "عِير",
+   "meaning": "caravan",
+   "note": "Only the sound is close. In Hebrew it means a city."
+  },
+  "H7138": {
+   "kind": "same",
+   "arabic": "قَرِيب",
+   "meaning": "near",
+   "note": ""
+  },
+  "H0802": {
+   "kind": "shifted",
+   "arabic": "أُنْثَى",
+   "meaning": "female",
+   "note": "Hebrew lost the נ. In Hebrew it means a woman or wife."
+  },
+  "H6944": {
+   "kind": "same",
+   "arabic": "قُدْس",
+   "meaning": "holiness",
+   "note": ""
+  },
+  "H6942": {
+   "kind": "same",
+   "arabic": "قَدَّسَ",
+   "meaning": "to make holy",
+   "note": ""
+  },
+  "H6918": {
+   "kind": "same",
+   "arabic": "قُدُّوس",
+   "meaning": "holy",
+   "note": ""
+  },
+  "H4720": {
+   "kind": "same",
+   "arabic": "مَقْدِس",
+   "meaning": "holy place",
+   "note": ""
+  },
+  "H5030": {
+   "kind": "same",
+   "arabic": "نَبِيّ",
+   "meaning": "prophet",
+   "note": ""
+  },
+  "H5012": {
+   "kind": "same",
+   "arabic": "تَنَبَّأَ",
+   "meaning": "to prophesy",
+   "note": ""
+  },
+  "H3824": {
+   "kind": "shifted",
+   "arabic": "لُبّ",
+   "meaning": "core, mind",
+   "note": "In Hebrew it means the heart."
+  },
+  "H3789": {
+   "kind": "same",
+   "arabic": "كَتَبَ",
+   "meaning": "to write",
+   "note": ""
+  },
+  "H3791": {
+   "kind": "same",
+   "arabic": "كِتَاب",
+   "meaning": "writing, book",
+   "note": ""
+  },
+  "H3559A": {
+   "kind": "shifted",
+   "arabic": "كَانَ",
+   "meaning": "to be",
+   "note": "In Hebrew it means to be firm or to prepare."
+  },
+  "H3467": {
+   "kind": "shifted",
+   "arabic": "وَسِعَ",
+   "meaning": "to be wide",
+   "note": "The two are often linked: to save is to give someone room."
+  },
+  "H5612A": {
+   "kind": "same",
+   "arabic": "سِفْر",
+   "meaning": "book, scroll",
+   "note": ""
+  },
+  "H4430": {
+   "kind": "same",
+   "arabic": "مَلِك",
+   "meaning": "king",
+   "note": ""
+  },
+  "H4437": {
+   "kind": "same",
+   "arabic": "مَلَكُوت",
+   "meaning": "kingdom",
+   "note": ""
+  },
+  "H4438": {
+   "kind": "same",
+   "arabic": "مَلَكُوت",
+   "meaning": "kingdom",
+   "note": ""
+  },
+  "H3898A": {
+   "kind": "shifted",
+   "arabic": "اِلْتَحَمَ",
+   "meaning": "to join in close fight",
+   "note": "The noun مَلْحَمَة, a battle, matches Hebrew מִלְחָמָה."
+  },
+  "H0995": {
+   "kind": "shifted",
+   "arabic": "بَيَّنَ",
+   "meaning": "to make clear",
+   "note": "In Hebrew it means to understand."
+  },
+  "H2451": {
+   "kind": "same",
+   "arabic": "حِكْمَة",
+   "meaning": "wisdom",
+   "note": ""
+  },
+  "H2449": {
+   "kind": "same",
+   "arabic": "حَكُمَ",
+   "meaning": "to be wise",
+   "note": ""
+  },
+  "H1984B": {
+   "kind": "same",
+   "arabic": "هَلَّلَ",
+   "meaning": "to praise God",
+   "note": ""
+  },
+  "H2691A": {
+   "kind": "shifted",
+   "arabic": "حَظِيرَة",
+   "meaning": "enclosure, pen",
+   "note": "In Hebrew it means a courtyard. Hebrew צ can match Arabic ظ."
+  },
+  "H5117": {
+   "kind": "shifted",
+   "arabic": "أَنَاخَ",
+   "meaning": "to make a camel kneel",
+   "note": "In Hebrew it means to rest."
+  },
+  "H5178A": {
+   "kind": "same",
+   "arabic": "نُحَاس",
+   "meaning": "copper",
+   "note": ""
+  },
+  "H3678": {
+   "kind": "same",
+   "arabic": "كُرْسِيّ",
+   "meaning": "chair, throne",
+   "note": ""
+  },
+  "H7604": {
+   "kind": "shifted",
+   "arabic": "سَائِر",
+   "meaning": "the rest of",
+   "note": "In Hebrew the verb means to remain."
+  },
+  "H0539": {
+   "kind": "same",
+   "arabic": "آمَنَ",
+   "meaning": "to believe",
+   "note": ""
+  },
+  "H0543": {
+   "kind": "same",
+   "arabic": "آمِين",
+   "meaning": "amen",
+   "note": ""
+  },
+  "H0530": {
+   "kind": "same",
+   "arabic": "أَمَانَة",
+   "meaning": "faithfulness",
+   "note": ""
+  },
+  "H2706": {
+   "kind": "shifted",
+   "arabic": "حَقّ",
+   "meaning": "right, truth",
+   "note": "In Hebrew it means a fixed law."
+  },
+  "H2534": {
+   "kind": "shifted",
+   "arabic": "حُمَّى",
+   "meaning": "fever",
+   "note": "The shared idea is heat. In Hebrew it means rage."
+  },
+  "H3477": {
+   "kind": "shifted",
+   "arabic": "يَسِير",
+   "meaning": "easy",
+   "note": "In Hebrew it means straight or upright."
+  },
+  "H7393": {
+   "kind": "shifted",
+   "arabic": "رَكْب",
+   "meaning": "group of riders",
+   "note": "In Hebrew it means a chariot or chariots."
+  },
+  "H3532": {
+   "kind": "shifted",
+   "arabic": "كَبْش",
+   "meaning": "ram",
+   "note": "In Hebrew it means a young lamb."
+  },
+  "H7999A": {
+   "kind": "shifted",
+   "arabic": "سَلِمَ",
+   "meaning": "to be safe",
+   "note": "In Hebrew it means to be complete or to repay."
+  },
+  "H3722A": {
+   "kind": "same",
+   "arabic": "كَفَّرَ",
+   "meaning": "to atone",
+   "note": ""
+  },
+  "H7341": {
+   "kind": "same",
+   "arabic": "رُحْب",
+   "meaning": "wide space",
+   "note": ""
+  },
+  "H7646": {
+   "kind": "same",
+   "arabic": "شَبِعَ",
+   "meaning": "to be full",
+   "note": ""
+  },
+  "H2181": {
+   "kind": "same",
+   "arabic": "زَنَى",
+   "meaning": "to commit adultery",
+   "note": ""
+  },
+  "H2891": {
+   "kind": "same",
+   "arabic": "طَهُرَ",
+   "meaning": "to be pure",
+   "note": ""
+  },
+  "H1616": {
+   "kind": "shifted",
+   "arabic": "جَار",
+   "meaning": "neighbour",
+   "note": "In Hebrew it means a foreigner living among others."
+  },
+  "H3754": {
+   "kind": "same",
+   "arabic": "كَرْم",
+   "meaning": "vineyard",
+   "note": ""
+  },
+  "H5797": {
+   "kind": "same",
+   "arabic": "عِزّ",
+   "meaning": "strength, honour",
+   "note": ""
+  },
+  "H2220": {
+   "kind": "same",
+   "arabic": "ذِرَاع",
+   "meaning": "arm",
+   "note": ""
+  },
+  "H5676": {
+   "kind": "same",
+   "arabic": "عَبْر",
+   "meaning": "across",
+   "note": ""
+  },
+  "H6051": {
+   "kind": "same",
+   "arabic": "عَنَان",
+   "meaning": "clouds",
+   "note": ""
+  },
+  "H8255": {
+   "kind": "same",
+   "arabic": "مِثْقَال",
+   "meaning": "a weight",
+   "note": "Hebrew שׁ can match Arabic ث."
+  },
+  "H3925": {
+   "kind": "shifted",
+   "arabic": "تِلْمِيذ",
+   "meaning": "pupil",
+   "note": "In Hebrew the verb means to learn or teach."
+  },
+  "H3809": {
+   "kind": "same",
+   "arabic": "لَا",
+   "meaning": "no, not",
+   "note": ""
+  },
+  "H3606": {
+   "kind": "same",
+   "arabic": "كُلّ",
+   "meaning": "all",
+   "note": ""
+  },
+  "H5826": {
+   "kind": "same",
+   "arabic": "عَزَّرَ",
+   "meaning": "to support",
+   "note": "An old meaning, as in the Quran. Today the Arabic word usually means to punish."
+  },
+  "H1964": {
+   "kind": "same",
+   "arabic": "هَيْكَل",
+   "meaning": "temple",
+   "note": ""
+  },
+  "H4376": {
+   "kind": "lookalike",
+   "arabic": "مَكَرَ",
+   "meaning": "to plot",
+   "note": "Only the sound is close. In Hebrew it means to sell."
+  },
+  "H6031B": {
+   "kind": "shifted",
+   "arabic": "عَانَى",
+   "meaning": "to suffer",
+   "note": "In Hebrew it means to humble or oppress."
+  },
+  "H7133A": {
+   "kind": "same",
+   "arabic": "قُرْبَان",
+   "meaning": "offering",
+   "note": ""
+  },
+  "H1168A": {
+   "kind": "same",
+   "arabic": "بَعْل",
+   "meaning": "Baal",
+   "note": "The same name appears in Arabic. As an ordinary word it means a husband."
+  },
+  "H7161A": {
+   "kind": "same",
+   "arabic": "قَرْن",
+   "meaning": "horn",
+   "note": ""
+  },
+  "H0730": {
+   "kind": "same",
+   "arabic": "أَرْز",
+   "meaning": "cedar",
+   "note": ""
+  },
+  "H2199": {
+   "kind": "same",
+   "arabic": "زَعَقَ",
+   "meaning": "to shout",
+   "note": ""
+  },
+  "H6869B": {
+   "kind": "same",
+   "arabic": "ضُرّ",
+   "meaning": "harm, distress",
+   "note": "Hebrew צ can match Arabic ض."
+  },
+  "H4886": {
+   "kind": "same",
+   "arabic": "مَسَحَ",
+   "meaning": "to wipe, anoint",
+   "note": ""
+  },
+  "H4899": {
+   "kind": "same",
+   "arabic": "مَسِيح",
+   "meaning": "anointed one",
+   "note": ""
+  },
+  "H8451": {
+   "kind": "same",
+   "arabic": "تَوْرَاة",
+   "meaning": "Torah",
+   "note": "In Hebrew it also means any teaching."
+  },
+  "H4908": {
+   "kind": "same",
+   "arabic": "مَسْكَن",
+   "meaning": "dwelling",
+   "note": ""
+  },
+  "H5982": {
+   "kind": "same",
+   "arabic": "عَمُود",
+   "meaning": "pillar",
+   "note": ""
+  },
+  "H7676": {
+   "kind": "same",
+   "arabic": "سَبْت",
+   "meaning": "Sabbath",
+   "note": ""
+  },
+  "H8104": {
+   "kind": "shifted",
+   "arabic": "سَمَرَ",
+   "meaning": "to stay up at night",
+   "note": "In Hebrew it means to watch over or keep."
+  },
+  "H4503": {
+   "kind": "same",
+   "arabic": "مِنْحَة",
+   "meaning": "gift",
+   "note": ""
+  },
+  "H8081": {
+   "kind": "shifted",
+   "arabic": "سَمْن",
+   "meaning": "ghee",
+   "note": "In Hebrew it means oil."
+  },
+  "H3644": {
+   "kind": "same",
+   "arabic": "كَمَا",
+   "meaning": "as, like",
+   "note": ""
+  },
+  "H5922": {
+   "kind": "same",
+   "arabic": "عَلَى",
+   "meaning": "on",
+   "note": ""
+  },
+  "H4481": {
+   "kind": "same",
+   "arabic": "مِنْ",
+   "meaning": "from",
+   "note": ""
+  },
+  "H0426": {
+   "kind": "same",
+   "arabic": "إِلٰه",
+   "meaning": "god",
+   "note": ""
+  },
+  "H0560": {
+   "kind": "shifted",
+   "arabic": "أَمَرَ",
+   "meaning": "to command",
+   "note": "In Aramaic it means to say."
+  },
+  "H3802": {
+   "kind": "same",
+   "arabic": "كَتِف",
+   "meaning": "shoulder",
+   "note": ""
+  },
+  "H8127": {
+   "kind": "same",
+   "arabic": "سِنّ",
+   "meaning": "tooth",
+   "note": ""
+  },
+  "H3629": {
+   "kind": "same",
+   "arabic": "كُلْيَة",
+   "meaning": "kidney",
+   "note": ""
+  },
+  "H3516": {
+   "kind": "same",
+   "arabic": "كَبِد",
+   "meaning": "liver",
+   "note": ""
+  },
+  "H3611": {
+   "kind": "same",
+   "arabic": "كَلْب",
+   "meaning": "dog",
+   "note": ""
+  },
+  "H2061": {
+   "kind": "same",
+   "arabic": "ذِئْب",
+   "meaning": "wolf",
+   "note": ""
+  },
+  "H5404": {
+   "kind": "same",
+   "arabic": "نَسْر",
+   "meaning": "eagle, vulture",
+   "note": ""
+  },
+  "H1677": {
+   "kind": "same",
+   "arabic": "دُبّ",
+   "meaning": "bear",
+   "note": ""
+  },
+  "H2070": {
+   "kind": "same",
+   "arabic": "ذُبَاب",
+   "meaning": "fly",
+   "note": ""
+  },
+  "H6854": {
+   "kind": "same",
+   "arabic": "ضِفْدَع",
+   "meaning": "frog",
+   "note": ""
+  },
+  "H7950": {
+   "kind": "same",
+   "arabic": "ثَلْج",
+   "meaning": "snow",
+   "note": ""
+  },
+  "H1259": {
+   "kind": "same",
+   "arabic": "بَرَد",
+   "meaning": "hail",
+   "note": ""
+  },
+  "H8384": {
+   "kind": "same",
+   "arabic": "تِين",
+   "meaning": "figs",
+   "note": ""
+  },
+  "H2132": {
+   "kind": "same",
+   "arabic": "زَيْتُون",
+   "meaning": "olives",
+   "note": ""
+  },
+  "H7416": {
+   "kind": "same",
+   "arabic": "رُمَّان",
+   "meaning": "pomegranate",
+   "note": ""
+  },
+  "H7762": {
+   "kind": "same",
+   "arabic": "ثُوم",
+   "meaning": "garlic",
+   "note": ""
+  },
+  "H1211": {
+   "kind": "same",
+   "arabic": "بَصَل",
+   "meaning": "onion",
+   "note": ""
+  },
+  "H1706": {
+   "kind": "shifted",
+   "arabic": "دِبْس",
+   "meaning": "syrup",
+   "note": "In Hebrew it means honey."
+  },
+  "H8558": {
+   "kind": "same",
+   "arabic": "تَمْر",
+   "meaning": "dates",
+   "note": ""
+  },
+  "H6466": {
+   "kind": "same",
+   "arabic": "فَعَلَ",
+   "meaning": "to do",
+   "note": ""
+  },
+  "H6467": {
+   "kind": "same",
+   "arabic": "فِعْل",
+   "meaning": "action",
+   "note": ""
+  },
+  "H1369": {
+   "kind": "shifted",
+   "arabic": "جَبَرُوت",
+   "meaning": "power",
+   "note": "In Hebrew it also means brave deeds."
+  },
+  "H5828": {
+   "kind": "same",
+   "arabic": "عَزَّرَ",
+   "meaning": "to support",
+   "note": "See the verb עָזַר."
+  },
+  "H2896B": {
+   "kind": "same",
+   "arabic": "طَيِّب",
+   "meaning": "good",
+   "note": ""
+  },
+  "H6738": {
+   "kind": "same",
+   "arabic": "ظِلّ",
+   "meaning": "shade",
+   "note": "Hebrew צ can match Arabic ظ."
+  },
+  "H5766A": {
+   "kind": "shifted",
+   "arabic": "عَوْل",
+   "meaning": "injustice",
+   "note": "A rare word in Arabic."
+  },
+  "H5999": {
+   "kind": "shifted",
+   "arabic": "عَمَل",
+   "meaning": "work",
+   "note": "In Hebrew it means hard, tiring labour."
+  },
+  "H5998": {
+   "kind": "shifted",
+   "arabic": "عَمِلَ",
+   "meaning": "to work",
+   "note": "In Hebrew it means to toil."
+  },
+  "H7114A": {
+   "kind": "same",
+   "arabic": "قَصُرَ",
+   "meaning": "to be short",
+   "note": ""
+  },
+  "H1300B": {
+   "kind": "same",
+   "arabic": "بَرْق",
+   "meaning": "lightning",
+   "note": ""
+  }
+ },
+ "families": [
+  {
+   "root": "אור",
+   "members": [
+    "H0216",
+    "H0215",
+    "H3974"
+   ]
+  },
+  {
+   "root": "זרע",
+   "members": [
+    "H2232",
+    "H2233"
+   ]
+  },
+  {
+   "root": "דשא",
+   "members": [
+    "H1876",
+    "H1877"
+   ]
+  },
+  {
+   "root": "שרץ",
+   "members": [
+    "H8317",
+    "H8318"
+   ]
+  },
+  {
+   "root": "עוף",
+   "members": [
+    "H5774A",
+    "H5775"
+   ]
+  },
+  {
+   "root": "רמשׂ",
+   "members": [
+    "H7430",
+    "H7431"
+   ]
+  },
+  {
+   "root": "פרה",
+   "members": [
+    "H6509",
+    "H6529"
+   ]
+  },
+  {
+   "root": "חיה",
+   "members": [
+    "H2416A",
+    "H2416C"
+   ]
+  },
+  {
+   "root": "משל",
+   "members": [
+    "H4910",
+    "H4475"
+   ]
+  },
+  {
+   "root": "קוה",
+   "members": [
+    "H6960B",
+    "H4723C"
+   ]
+  },
+  {
+   "root": "טוב",
+   "members": [
+    "H2895",
+    "H2896A"
+   ]
+  },
+  {
+   "root": "אדם",
+   "members": [
+    "H0120",
+    "H0127"
+   ]
+  },
+  {
+   "root": "שנה",
+   "members": [
+    "H8147",
+    "H8145"
+   ]
+  },
+  {
+   "root": "ילד",
+   "members": [
+    "H3205",
+    "H3206",
+    "H4138",
+    "H8435",
+    "H3211"
+   ]
+  },
+  {
+   "root": "מלך",
+   "members": [
+    "H4428",
+    "H4427A",
+    "H4467"
+   ]
+  },
+  {
+   "root": "מות",
+   "members": [
+    "H4191",
+    "H4194"
+   ]
+  },
+  {
+   "root": "עבד",
+   "members": [
+    "H5650",
+    "H5647",
+    "H5656"
+   ]
+  },
+  {
+   "root": "קבר",
+   "members": [
+    "H6912",
+    "H6913",
+    "H6900"
+   ]
+  },
+  {
+   "root": "אכל",
+   "members": [
+    "H0398",
+    "H0400",
+    "H3978",
+    "H0402",
+    "H3979"
+   ]
+  },
+  {
+   "root": "חלם",
+   "members": [
+    "H2472",
+    "H2492B"
+   ]
+  },
+  {
+   "root": "שקה",
+   "members": [
+    "H8248",
+    "H4945A"
+   ]
+  },
+  {
+   "root": "חטא",
+   "members": [
+    "H2398",
+    "H2403B"
+   ]
+  },
+  {
+   "root": "ברך",
+   "members": [
+    "H1288",
+    "H1293"
+   ]
+  },
+  {
+   "root": "ישב",
+   "members": [
+    "H3427",
+    "H4186"
+   ]
+  },
+  {
+   "root": "פתח",
+   "members": [
+    "H6605A",
+    "H6607"
+   ]
+  },
+  {
+   "root": "צוד",
+   "members": [
+    "H6718A",
+    "H6679A",
+    "H6720"
+   ]
+  },
+  {
+   "root": "חנן",
+   "members": [
+    "H2603A",
+    "H2580"
+   ]
+  },
+  {
+   "root": "קנה",
+   "members": [
+    "H7069",
+    "H4735",
+    "H4736",
+    "H7075"
+   ]
+  },
+  {
+   "root": "לאך",
+   "members": [
+    "H4397",
+    "H4399"
+   ]
+  },
+  {
+   "root": "בכר",
+   "members": [
+    "H1060",
+    "H1062",
+    "H1067"
+   ]
+  },
+  {
+   "root": "ראה",
+   "members": [
+    "H7200",
+    "H4758"
+   ]
+  },
+  {
+   "root": "זבח",
+   "members": [
+    "H4196",
+    "H2076",
+    "H2077"
+   ]
+  },
+  {
+   "root": "זקן",
+   "members": [
+    "H2204",
+    "H2205",
+    "H2208"
+   ]
+  },
+  {
+   "root": "גבר",
+   "members": [
+    "H1396",
+    "H1368",
+    "H1376"
+   ]
+  },
+  {
+   "root": "שפט",
+   "members": [
+    "H8199",
+    "H4941"
+   ]
+  },
+  {
+   "root": "צדק",
+   "members": [
+    "H6662",
+    "H6666",
+    "H6663"
+   ]
+  },
+  {
+   "root": "שבר",
+   "members": [
+    "H7666",
+    "H7668"
+   ]
+  },
+  {
+   "root": "פתר",
+   "members": [
+    "H6622",
+    "H6623"
+   ]
+  },
+  {
+   "root": "רעב",
+   "members": [
+    "H7458",
+    "H7459"
+   ]
+  },
+  {
+   "root": "שבע",
+   "members": [
+    "H7651",
+    "H7657",
+    "H7637"
+   ]
+  },
+  {
+   "root": "שלש",
+   "members": [
+    "H7969",
+    "H7970",
+    "H8027",
+    "H7992"
+   ]
+  },
+  {
+   "root": "רכשׁ",
+   "members": [
+    "H7399",
+    "H7408"
+   ]
+  },
+  {
+   "root": "נדר",
+   "members": [
+    "H5087",
+    "H5088"
+   ]
+  },
+  {
+   "root": "נצב",
+   "members": [
+    "H5324",
+    "H4676",
+    "H4678"
+   ]
+  },
+  {
+   "root": "כבד",
+   "members": [
+    "H3515",
+    "H3513",
+    "H3519"
+   ]
+  },
+  {
+   "root": "שכר",
+   "members": [
+    "H7939",
+    "H7936B",
+    "H4909"
+   ]
+  },
+  {
+   "root": "צעק",
+   "members": [
+    "H6817",
+    "H6818"
+   ]
+  },
+  {
+   "root": "עלה",
+   "members": [
+    "H5927",
+    "H5930A",
+    "H5929"
+   ]
+  },
+  {
+   "root": "קלל",
+   "members": [
+    "H7043",
+    "H7045"
+   ]
+  },
+  {
+   "root": "קדש",
+   "members": [
+    "H6944",
+    "H6942",
+    "H6918",
+    "H4720"
+   ]
+  },
+  {
+   "root": "נבא",
+   "members": [
+    "H5030",
+    "H5012",
+    "H5016"
+   ]
+  },
+  {
+   "root": "חכם",
+   "members": [
+    "H2450",
+    "H2451",
+    "H2449"
+   ]
+  },
+  {
+   "root": "אמן",
+   "members": [
+    "H0539",
+    "H0543",
+    "H0530",
+    "H0571"
+   ]
+  },
+  {
+   "root": "שבת",
+   "members": [
+    "H7676",
+    "H7673A",
+    "H7677"
+   ]
+  },
+  {
+   "root": "לחם",
+   "members": [
+    "H3898A",
+    "H4421"
+   ]
+  },
+  {
+   "root": "משח",
+   "members": [
+    "H4886",
+    "H4899"
+   ]
+  },
+  {
+   "root": "פעל",
+   "members": [
+    "H6466",
+    "H6467",
+    "H6468"
+   ]
+  },
+  {
+   "root": "עזר",
+   "members": [
+    "H5826",
+    "H5828",
+    "H5833"
+   ]
+  },
+  {
+   "root": "טהר",
+   "members": [
+    "H2889",
+    "H2891",
+    "H2893"
+   ]
+  },
+  {
+   "root": "שיר",
+   "members": [
+    "H7891",
+    "H7892A"
+   ]
+  },
+  {
+   "root": "ישע",
+   "members": [
+    "H3467",
+    "H3444",
+    "H3468",
+    "H8668"
+   ]
+  },
+  {
+   "root": "שכן",
+   "members": [
+    "H7931",
+    "H4908",
+    "H7934"
+   ]
+  },
+  {
+   "root": "צוה",
+   "members": [
+    "H6680",
+    "H4687"
+   ]
+  },
+  {
+   "root": "כתב",
+   "members": [
+    "H3789",
+    "H3791"
+   ]
+  },
+  {
+   "root": "אהב",
+   "members": [
+    "H0157",
+    "H0160"
+   ]
+  },
+  {
+   "root": "טמא",
+   "members": [
+    "H2930A",
+    "H2931",
+    "H2932"
+   ]
+  },
+  {
+   "root": "שמח",
+   "members": [
+    "H8055",
+    "H8057",
+    "H8056"
+   ]
+  },
+  {
+   "root": "פשע",
+   "members": [
+    "H6586",
+    "H6588"
+   ]
+  },
+  {
+   "root": "חקק",
+   "members": [
+    "H2706",
+    "H2708",
+    "H2710"
+   ]
+  },
+  {
+   "root": "חזק",
+   "members": [
+    "H2388",
+    "H2389",
+    "H2394"
+   ]
+  },
+  {
+   "root": "פלל",
+   "members": [
+    "H6419",
+    "H8605"
+   ]
+  },
+  {
+   "root": "עמל",
+   "members": [
+    "H5998",
+    "H5999"
+   ]
+  },
+  {
+   "root": "יעץ",
+   "members": [
+    "H3289",
+    "H6098"
+   ]
+  }
+ ],
+ "display": {
+  "H4325": [
+   "מַ֫יִם",
+   null
+  ],
+  "H6440": [
+   "פָּנִים",
+   [
+    "face; surface"
+   ]
+  ],
+  "H1419A": [
+   "גָּדוֹל",
+   [
+    "great, large"
+   ]
+  ],
+  "H0853": [
+   "אֵת",
+   [
+    "(marks the object; not translated)"
+   ]
+  ],
+  "H9033": [
+   "־וֹ",
+   [
+    "him, it (attached pronoun)"
+   ]
+  ],
+  "H9038": [
+   "־הֶם",
+   [
+    "them (attached pronoun)"
+   ]
+  ],
+  "H9036": [
+   "־כֶם",
+   [
+    "you, plural (attached pronoun)"
+   ]
+  ],
+  "H7200": [
+   null,
+   [
+    "to see"
+   ]
+  ],
+  "H7121": [
+   null,
+   [
+    "to call"
+   ]
+  ],
+  "H6213A": [
+   null,
+   [
+    "to make, do"
+   ]
+  ],
+  "H2895": [
+   null,
+   [
+    "to be good"
+   ]
+  ],
+  "H2896A": [
+   null,
+   [
+    "good"
+   ]
+  ],
+  "H3318": [
+   null,
+   [
+    "to go out; bring out"
+   ]
+  ],
+  "H3588A": [
+   null,
+   [
+    "that; for"
+   ]
+  ],
+  "H0430": [
+   null,
+   [
+    "God",
+    "gods"
+   ]
+  ],
+  "H0410": [
+   null,
+   [
+    "God"
+   ]
+  ],
+  "H6310": [
+   null,
+   [
+    "mouth"
+   ]
+  ],
+  "H0639": [
+   null,
+   [
+    "nose",
+    "anger"
+   ]
+  ],
+  "H0369": [
+   null,
+   [
+    "there is not"
+   ]
+  ],
+  "H3426": [
+   null,
+   [
+    "there is"
+   ]
+  ],
+  "H6471": [
+   null,
+   [
+    "time, occasion"
+   ]
+  ],
+  "H2658": [
+   null,
+   [
+    "to dig, search"
+   ]
+  ],
+  "H2490C": [
+   null,
+   [
+    "to begin",
+    "to profane"
+   ]
+  ],
+  "H2486": [
+   null,
+   [
+    "far be it!"
+   ]
+  ],
+  "H0935": [
+   null,
+   [
+    "to come",
+    "to bring"
+   ]
+  ],
+  "H1980": [
+   null,
+   [
+    "to go, walk"
+   ]
+  ],
+  "H7704B": [
+   null,
+   [
+    "field"
+   ]
+  ],
+  "H0251": [
+   null,
+   [
+    "brother",
+    "relative"
+   ]
+  ],
+  "H1931": [
+   null,
+   [
+    "he, she, it"
+   ]
+  ],
+  "H5375": [
+   null,
+   [
+    "to lift, carry"
+   ]
+  ],
+  "H5869A": [
+   null,
+   [
+    "eye",
+    "sight"
+   ]
+  ],
+  "H5869B": [
+   null,
+   [
+    "spring of water"
+   ]
+  ],
+  "H6965B": [
+   null,
+   [
+    "to get up",
+    "to establish"
+   ]
+  ],
+  "H7971": [
+   null,
+   [
+    "to send",
+    "to let go"
+   ]
+  ],
+  "H5927": [
+   null,
+   [
+    "to go up"
+   ]
+  ],
+  "H8248": [
+   null,
+   [
+    "to give a drink"
+   ]
+  ],
+  "H3372": [
+   null,
+   [
+    "to fear"
+   ]
+  ],
+  "H0241": [
+   null,
+   [
+    "ear"
+   ]
+  ],
+  "H3027": [
+   null,
+   [
+    "hand",
+    "power"
+   ]
+  ],
+  "H7725": [
+   null,
+   [
+    "to return"
+   ]
+  ],
+  "H3205": [
+   null,
+   [
+    "to give birth",
+    "to father"
+   ]
+  ],
+  "H1697": [
+   null,
+   [
+    "word",
+    "thing"
+   ]
+  ],
+  "H4725": [
+   null,
+   [
+    "place"
+   ]
+  ],
+  "H0776": [
+   null,
+   [
+    "land, earth"
+   ]
+  ],
+  "H0127": [
+   null,
+   [
+    "ground, soil"
+   ]
+  ],
+  "H1167": [
+   null,
+   [
+    "owner, master"
+   ]
+  ],
+  "H1870": [
+   null,
+   [
+    "way, journey"
+   ]
+  ],
+  "H1121A": [
+   null,
+   [
+    "son",
+    "child"
+   ]
+  ],
+  "H1588": [
+   null,
+   [
+    "garden"
+   ]
+  ],
+  "H7130": [
+   null,
+   [
+    "middle",
+    "inner parts"
+   ]
+  ],
+  "H3603": [
+   null,
+   [
+    "plain",
+    "round weight or loaf"
+   ]
+  ],
+  "H8354": [
+   null,
+   [
+    "to drink"
+   ]
+  ],
+  "H2022": [
+   null,
+   [
+    "mountain, hill"
+   ]
+  ],
+  "H6547": [
+   null,
+   [
+    "Pharaoh"
+   ]
+  ],
+  "H7585": [
+   null,
+   [
+    "Sheol, the place of the dead"
+   ]
+  ],
+  "H3588B": [
+   null,
+   [
+    "except"
+   ]
+  ],
+  "H0518B": [
+   null,
+   [
+    "except"
+   ]
+  ],
+  "H3588C": [
+   null,
+   [
+    "because"
+   ]
+  ],
+  "H5921B": [
+   null,
+   [
+    "because"
+   ]
+  ],
+  "H3651B": [
+   null,
+   [
+    "because"
+   ]
+  ],
+  "H7641B": [
+   null,
+   [
+    "ear of grain"
+   ]
+  ],
+  "H0834D": [
+   null,
+   [
+    "as, when"
+   ]
+  ],
+  "H0859A": [
+   null,
+   [
+    "you (to a man)"
+   ]
+  ],
+  "H0859C": [
+   null,
+   [
+    "you (to a woman)"
+   ]
+  ],
+  "H0859D": [
+   null,
+   [
+    "you (plural)"
+   ]
+  ],
+  "H1992": [
+   null,
+   [
+    "they"
+   ]
+  ],
+  "H2007": [
+   null,
+   [
+    "they (women)"
+   ]
+  ],
+  "H2009": [
+   null,
+   [
+    "look! here is"
+   ]
+  ],
+  "H5307": [
+   null,
+   [
+    "to fall"
+   ]
+  ],
+  "H4945A": [
+   null,
+   [
+    "cupbearer",
+    "drink"
+   ]
+  ],
+  "H3772": [
+   null,
+   [
+    "to cut"
+   ]
+  ],
+  "H8193": [
+   null,
+   [
+    "lip",
+    "language",
+    "shore"
+   ]
+  ],
+  "H0784": [
+   null,
+   [
+    "fire"
+   ]
+  ],
+  "H3627": [
+   null,
+   [
+    "tool, vessel, article"
+   ]
+  ],
+  "H6635B": [
+   null,
+   [
+    "armies, hosts (in a name of God)"
+   ]
+  ],
+  "H5656": [
+   null,
+   [
+    "work, service"
+   ]
+  ],
+  "H5483B": [
+   null,
+   [
+    "horse"
+   ]
+  ],
+  "H4217": [
+   null,
+   [
+    "east"
+   ]
+  ],
+  "H5542": [
+   null,
+   [
+    "selah (a pause, its meaning is uncertain)"
+   ]
+  ],
+  "H3947": [
+   null,
+   [
+    "to take",
+    "to receive"
+   ]
+  ],
+  "H6942": [
+   null,
+   [
+    "to make holy"
+   ]
+  ],
+  "H9030": [
+   null,
+   [
+    "me"
+   ]
+  ],
+  "H2428A": [
+   null,
+   [
+    "strength",
+    "army",
+    "wealth"
+   ]
+  ],
+  "H6030B": [
+   null,
+   [
+    "to answer"
+   ]
+  ],
+  "H1471A": [
+   null,
+   [
+    "nation, people"
+   ]
+  ],
+  "H8441": [
+   null,
+   [
+    "something detestable"
+   ]
+  ],
+  "H7311A": [
+   null,
+   [
+    "to be high",
+    "to lift up"
+   ]
+  ],
+  "H1168A": [
+   null,
+   [
+    "Baal",
+    "owner"
+   ]
+  ],
+  "H5982": [
+   null,
+   [
+    "pillar"
+   ]
+  ],
+  "H7812": [
+   null,
+   [
+    "to bow down, worship"
+   ]
+  ],
+  "H7122": [
+   null,
+   [
+    "to meet, happen to"
+   ]
+  ],
+  "H1892": [
+   null,
+   [
+    "breath, something empty"
+   ]
+  ],
+  "H5002": [
+   null,
+   [
+    "a saying of, declares"
+   ]
+  ],
+  "H4616": [
+   null,
+   [
+    "for the sake of, so that"
+   ]
+  ],
+  "H2617A": [
+   null,
+   [
+    "loyal love, kindness"
+   ]
+  ],
+  "H1197A": [
+   null,
+   [
+    "to burn"
+   ]
+  ],
+  "H1157": [
+   null,
+   [
+    "through, for, around"
+   ]
+  ],
+  "H1115": [
+   null,
+   [
+    "not, except"
+   ]
+  ],
+  "H5973B": [
+   null,
+   [
+    "from with"
+   ]
+  ],
+  "H5922": [
+   null,
+   [
+    "on, over",
+    "about"
+   ]
+  ]
+ }
+}

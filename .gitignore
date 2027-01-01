@@ -1,0 +1,10 @@
+target/
+node_modules/
+app/dist/
+app/src-tauri/gen/
+reference/
+.DS_Store
+.env.local
+.claude/
+*.db
+*.db-*

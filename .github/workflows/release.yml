@@ -1,0 +1,84 @@
+# Tests every push on Mac and Windows. A tag such as v0.1.0-alpha.1 also makes a draft release with installers.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            args: --target universal-apple-darwin --bundles dmg
+            targets: aarch64-apple-darwin x86_64-apple-darwin
+            files: target/universal-apple-darwin/release/bundle/dmg/*.dmg
+          - os: windows-latest
+            args: --target x86_64-pc-windows-msvc --bundles nsis
+            targets: x86_64-pc-windows-msvc
+            files: target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: rustup update stable && rustup default stable && rustup target add ${{ matrix.targets }}
+      - run: bun install --frozen-lockfile
+        working-directory: app
+      - run: bun run build
+        working-directory: app
+      - run: cargo test --workspace
+      - run: bun run tauri build ${{ matrix.args }}
+        working-directory: app
+      # Installs the app as a learner would, opens it, and keeps a picture of its window.
+      - name: Try the Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Zikra Bible" -Filter *.exe | Where-Object Name -ne 'uninstall.exe' | Select-Object -First 1
+          $app = Start-Process $exe.FullName -PassThru -WindowStyle Maximized
+          Start-Sleep 25
+          if ($app.HasExited) { throw "The app closed by itself with code $($app.ExitCode)" }
+          if (-not (Test-Path "$env:APPDATA/BibleLanguagesStudy/study.db")) { throw 'The app made no progress file' }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $size = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $image = New-Object System.Drawing.Bitmap $size.Width, $size.Height
+          [System.Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
+          $image.Save("$pwd/window.png")
+          Stop-Process $app
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows'
+        with:
+          name: window
+          path: window.png
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.os }}
+          path: ${{ matrix.files }}
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: installers
+          pattern: "*-latest"
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" installers/* --draft --prerelease --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

@@ -1,0 +1,199 @@
+<script lang="ts">
+  import Icon from './Icon.svelte';
+  import Sheet from './Sheet.svelte';
+  import { phone } from './phone';
+  import NewWords from './NewWords.svelte';
+  import Translate from './Translate.svelte';
+  import VerseGlass from './VerseGlass.svelte';
+  import VerseText from './VerseText.svelte';
+  import WordDetails from './WordDetails.svelte';
+  import { mediaUrl } from './api';
+  import { howRead, reading, speeds } from './player.svelte';
+  import { study } from './study.svelte';
+
+  let { openTopic }: { openTopic: (id: string) => void } = $props();
+
+  const verse = $derived(study.verse);
+  const previous = $derived(study.neighbour(-1));
+  const next = $derived(study.neighbour(1));
+  const newWords = $derived(new Set(verse.words.map((w) => w.lemma_id).filter((id) => study.isNew(id))).size);
+
+  // Each verse starts with its new words, if it has any.
+  let skipped = $state('');
+  const previewing = $derived(newWords > 0 && skipped !== verse.id);
+
+  /** The word that NewWords shows now. */
+  const learning = $derived(verse.words.find((w) => study.isNew(w.lemma_id))?.lemma_id);
+
+  let selected = $state<{ verse: string; n: number }>();
+  const word = $derived(selected?.verse === verse.id ? verse.words.find((w) => w.n === selected!.n) : undefined);
+  let missingScene = $state('');
+
+  const heard = $derived(howRead(verse));
+  const playing = $derived(reading.playing && reading.verse === verse.id);
+  const speedName = $derived(speeds.find(([s]) => s === reading.speed)![1]);
+  const nextSpeed = () => reading.setSpeed(speeds[(speeds.findIndex(([s]) => s === reading.speed) + 1) % speeds.length]![0]);
+  const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+
+  // Leaving a verse stops its recording.
+  $effect(() => {
+    verse.id;
+    return () => reading.stop();
+  });
+
+  function onkeydown(event: KeyboardEvent) {
+    const target = event.target as HTMLElement;
+    if (event.metaKey || event.ctrlKey || event.altKey || target.closest('input, textarea, select')) return;
+    if (event.key === 'ArrowLeft' && previous) study.goTo(previous);
+    else if (event.key === 'ArrowRight' && next) study.goTo(next);
+    else if (event.key === ' ' && heard !== 'none' && !target.closest('button, summary')) reading.toggle(verse);
+    else return;
+    event.preventDefault();
+  }
+</script>
+
+<svelte:window {onkeydown} />
+
+<div class={['layout', { previewing }]}>
+  <div class="stack main">
+    {#if study.cameFrom}
+      <div><button class="with-icon" onclick={() => study.goTo(study.cameFrom!)}><Icon name="previous" size={18} />Back to {study.title(study.cameFrom)}</button></div>
+    {/if}
+    {#if previewing}
+      <NewWords {verse} done={() => (skipped = verse.id)} />
+    {:else}
+      <section class="panel verse" aria-label={study.title(verse.id)}>
+        <VerseText {verse} selected={word?.n} select={(n) => (selected = { verse: verse.id, n })} />
+      </section>
+      {#if newWords}
+        <div><button class="link" onclick={() => (skipped = '')}>Study the {newWords} new {newWords === 1 ? 'word' : 'words'}</button></div>
+      {/if}
+      {#key verse.id}<Translate {verse} />{/key}
+    {/if}
+  </div>
+
+  <aside class="stack">
+    <section class="scene" aria-label="Picture and recording">
+      <div class="picture">
+        {#if verse.scene && missingScene !== verse.id}
+          <img src={mediaUrl(verse.scene.file)} alt={verse.scene.alt} width="1200" height="900" onerror={() => (missingScene = verse.id)} />
+        {/if}
+        {#if previewing}<VerseGlass {verse} {learning} />{:else}<p>{study.title(verse.id)}</p>{/if}
+      </div>
+      <div class="player">
+      <div class="controls">
+        <button class="icon" aria-label="Previous verse" disabled={!previous} onclick={() => study.goTo(previous!)}><Icon name="previous" /></button>
+        <button class="primary with-icon listen" disabled={heard === 'none'} onclick={() => reading.toggle(verse)}>
+          <Icon name={playing ? 'pause' : 'play'} size={18} />
+          {heard === 'none' ? 'No recording' : playing ? 'Pause' : 'Listen'}
+        </button>
+        <button class="icon" aria-label="Next verse" disabled={!next} onclick={() => study.goTo(next!)}><Icon name="next" /></button>
+        {#if phone.current && heard !== 'none'}
+          <button class="speed" aria-label="Reading speed: {speedName}. Change" onclick={nextSpeed}>{speedName}<small>{reading.speed}×</small></button>
+        {/if}
+      </div>
+      {#if heard !== 'none'}
+        <div class="reader">
+          <div class="position">
+            <input
+              type="range" aria-label="Position in the reading" min="0" max={reading.duration || 1} step="0.01"
+              disabled={!reading.duration} value={reading.time} oninput={(e) => reading.seek(e.currentTarget.valueAsNumber)}
+            />
+            <span class="muted small">{clock(reading.time)} / {reading.duration ? clock(reading.duration) : '–:––'}</span>
+          </div>
+          {#if !phone.current}
+            <div class="speeds" role="group" aria-label="Reading speed">
+              {#each speeds as [speed, label] (speed)}
+                <button aria-pressed={reading.speed === speed} onclick={() => reading.setSpeed(speed)}>{label} <small>{speed}×</small></button>
+              {/each}
+            </div>
+          {/if}
+        </div>
+      {/if}
+      </div>
+      {#if heard === 'words'}
+        <p class="voice muted small">
+          No one has recorded this verse, so a computer voice reads it word by word.
+          {#if verse.words.some((w) => !w.audio)}Words without a recording are skipped.{/if}
+        </p>
+      {/if}
+    </section>
+    {#if !previewing}
+      {#if word && phone.current}
+        <Sheet label="Word details" close={() => (selected = undefined)}><WordDetails {word} {openTopic} /></Sheet>
+      {:else if word}
+        <WordDetails {word} {openTopic} />
+      {:else if !phone.current}
+        <p class="panel muted">Choose a word to see its meaning, grammar and related Arabic.</p>
+      {/if}
+    {/if}
+  </aside>
+</div>
+
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 1.25rem; align-items: start; }
+  .verse { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem; min-height: 21rem; padding: 1.25rem 1.5rem 1.25rem 1rem; }
+  .scene { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .picture { position: relative; aspect-ratio: 4 / 3; background: linear-gradient(#23345c, #5b6f9a); }
+  .picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* With the verse written over it, the picture grows to hold a long verse. */
+  .previewing .picture { display: grid; align-items: end; min-height: 17rem; aspect-ratio: auto; }
+  .previewing .picture img { position: absolute; inset: 0; }
+  .picture > p {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 2.5rem 1.1rem 0.8rem;
+    background: linear-gradient(transparent, rgb(8 14 30 / 0.75));
+    color: #fff;
+    font: 600 1.35rem ui-serif, Georgia, serif;
+  }
+  .controls { display: flex; gap: 0.5rem; padding: 0.75rem; }
+  .reader { display: grid; gap: 0.6rem; padding: 0 0.75rem 0.75rem; }
+  .position { display: flex; align-items: center; gap: 0.6rem; font-variant-numeric: tabular-nums; }
+  .position input { flex: 1; min-width: 0; accent-color: var(--accent); }
+  .speeds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.25rem; padding: 0.25rem; border-radius: 12px; background: var(--sunken); }
+  .speeds button { min-height: 2.1rem; padding: 0 0.25rem; border-color: transparent; border-radius: 9px; background: none; font-size: 0.9rem; white-space: nowrap; }
+  .speeds button[aria-pressed='true'] { background: var(--surface); box-shadow: 0 1px 4px rgb(20 35 70 / 0.18); }
+  .speeds small { color: var(--muted); font-weight: 400; }
+  .voice { padding: 0 0.9rem 0.75rem; }
+  .listen { flex: 1; justify-content: center; }
+  @media (max-width: 60rem) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .picture { aspect-ratio: 16 / 9; }
+    /* The picture first, as the start of the verse; the details of a word stay close below the text. */
+    .layout, aside, .main { display: flex; flex-direction: column; align-items: stretch; }
+    aside, .main { display: contents; }
+    .scene { order: -2; }
+    .verse { order: -1; }
+  }
+  /* In a short window the new word comes first, so that its two choices need no scrolling. */
+  @media (min-width: 44.01rem) and (max-width: 60rem) and (max-height: 58rem) { .previewing .scene { order: 1; } }
+  @media (max-width: 44rem) {
+    .layout { gap: 0.9rem; padding-bottom: var(--player); }
+    .scene { margin: -1rem -1rem 0; border: 0; border-radius: 0; background: none; }
+    .picture { aspect-ratio: 16 / 10; }
+    .picture > p { display: none; }
+    .voice { padding: 0.6rem 1rem 0; }
+    .verse { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; min-height: 0; padding: 0.9rem; }
+    .player {
+      position: fixed;
+      inset: auto 0 var(--tabs);
+      z-index: 2;
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: center;
+      min-height: var(--player);
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .controls { padding: 0.1rem 0.75rem 0.5rem; }
+    .reader { padding: 0.35rem 1rem 0; }
+    .position { font-size: 0.85rem; }
+    .speed { display: grid; align-content: center; width: 4.4rem; padding: 0; font-size: 0.85rem; line-height: 1.15; }
+    .speed small { color: var(--muted); }
+    /* New words come one at a time and need the whole screen. */
+    .previewing { padding-bottom: 0; }
+    .previewing .picture { min-height: 13rem; }
+    .previewing :is(.player, .voice) { display: none; }
+  }
+</style>

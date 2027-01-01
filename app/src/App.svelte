@@ -1,0 +1,114 @@
+<script lang="ts">
+  import Credits from './Credits.svelte';
+  import Grammar from './Grammar.svelte';
+  import Memory from './Memory.svelte';
+  import Read from './Read.svelte';
+  import Review from './Review.svelte';
+  import Words from './Words.svelte';
+  import Icon, { type IconName } from './Icon.svelte';
+  import PlacePicker from './PlacePicker.svelte';
+  import { study } from './study.svelte';
+
+  type Screen = 'read' | 'review' | 'words' | 'grammar' | 'memory';
+  let screen = $state<Screen>('read');
+  let topic = $state('');
+
+  const due = $derived(study.progress?.stats.due ?? 0);
+  const tabs = $derived<[Screen, string, IconName][]>([
+    ['read', 'Read', 'book'],
+    ['review', 'Review', 'cards'],
+    ['words', 'Words', 'list'],
+    ['grammar', 'Grammar', 'grammar'],
+    ['memory', 'Memory', 'memory'],
+  ]);
+
+  study.load();
+
+  // Reviews fall due while the app is open.
+  $effect(() => {
+    const timer = setInterval(study.refresh, 60_000);
+    return () => clearInterval(timer);
+  });
+
+  function openTopic(id: string) {
+    topic = id;
+    screen = 'grammar';
+  }
+</script>
+
+<header>
+  <h1 class="hidden">Zikra Bible</h1>
+  {#if study.progress && study.content}<PlacePicker chosen={() => (screen = 'read')} />{/if}
+  <nav aria-label="Screens">
+    {#each tabs as [id, label, icon] (id)}
+      <button aria-current={screen === id ? 'page' : undefined} onclick={() => (screen = id)}>
+        <Icon name={icon} size={19} /><span>{label}</span>{#if id === 'review' && due}<span class="due">{due}</span>{/if}
+      </button>
+    {/each}
+  </nav>
+</header>
+
+<main>
+  {#if study.error}
+    <p class="error" role="alert">{study.error}</p>
+  {/if}
+  {#if study.content && study.progress && study.chapter}
+    {#if screen === 'read'}
+      <Read {openTopic} />
+    {:else if screen === 'review'}
+      <Review />
+    {:else if screen === 'words'}
+      <Words />
+    {:else if screen === 'memory'}
+      <Memory />
+    {:else}
+      <Grammar {topic} />
+    {/if}
+    <Credits />
+  {:else if !study.error}
+    <p class="muted">Loading the Old Testament…</p>
+  {/if}
+</main>
+
+<style>
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding: 0.6rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  nav { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  nav button { display: inline-flex; align-items: center; gap: 0.45rem; padding-inline: 0.8rem; border-color: transparent; background: none; color: var(--muted); }
+  nav button[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .due { min-width: 1.4rem; padding: 0 0.4rem; border-radius: 1rem; background: var(--gold); color: #2b1f00; font-size: 0.8rem; font-weight: 600; text-align: center; }
+  main { max-width: 78rem; margin: 0 auto; padding: 1.25rem 1.5rem 2rem; }
+  .error { margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 10px; background: var(--warn-bg); }
+  @media (max-width: 44rem) {
+    header { justify-content: center; padding: calc(0.4rem + env(safe-area-inset-top)) 1rem 0.4rem; }
+    main { padding: 1rem 1rem calc(var(--tabs) + 1.5rem); }
+    nav {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0;
+      height: var(--tabs);
+      padding: 0.25rem 0.25rem env(safe-area-inset-bottom);
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+    nav button { position: relative; flex-direction: column; justify-content: center; gap: 0.1rem; padding: 0; font-size: 0.74rem; }
+    nav button[aria-current] { background: none; }
+    nav button :global(svg) { width: 1.5rem; height: 1.5rem; }
+    .due { position: absolute; top: 0; left: calc(50% + 0.3rem); font-size: 0.7rem; }
+  }
+</style>

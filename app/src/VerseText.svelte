@@ -1,0 +1,161 @@
+<script lang="ts">
+  import HebrewWord from './HebrewWord.svelte';
+  import Icon, { type IconName } from './Icon.svelte';
+  import Picture from './Picture.svelte';
+  import { phone } from './phone';
+  import { isPlaying, reading, toggle as playOrStop } from './player.svelte';
+  import { study } from './study.svelte';
+  import { toggle, view, type View } from './view.svelte';
+  import type { Kind, Verse } from './api';
+
+  let { verse, selected, select }: { verse: Verse; selected: number | undefined; select: (n: number) => void } = $props();
+
+  const options: [keyof View, string, IconName][] = [
+    ['pictures', 'Pictures', 'picture'],
+    ['colours', 'Colours', 'colours'],
+    ['arabic', 'Arabic', 'arabic'],
+    ['sounds', 'Pronounce', 'letters'],
+  ];
+  const classes: [Kind[], string, string][] = [
+    [['verb'], 'Verb', 'فعل'],
+    [['noun'], 'Noun', 'اسم'],
+    [['name'], 'Name', 'اسم علم'],
+    [['adjective', 'number'], 'Adjective, number', 'صفة وعدد'],
+    [['preposition'], 'Preposition', 'حرف جر'],
+    [['pronoun'], 'Pronoun', 'ضمير'],
+    [['and', 'article', 'particle'], 'Small word', 'أداة'],
+  ];
+  const used = $derived(new Set(verse.words.flatMap((w) => w.parts.map((p) => p.kind))));
+  const legend = $derived(classes.filter(([kinds]) => kinds.some((k) => used.has(k))));
+  let pointed = $state.raw<Kind[]>();
+  /** The word the reader has reached. */
+  const spoken = $derived(reading.verse === verse.id ? reading.word : undefined);
+</script>
+
+<div class="options" role="group" aria-label="Show with each word">
+  {#each options as [option, label, icon] (option)}
+    <button aria-pressed={view[option]} onclick={() => toggle(option)}><Icon name={icon} size={22} />{label}</button>
+  {/each}
+</div>
+
+<div class="text">
+  <div class="words" dir="rtl">
+    {#each verse.words as word, i (word.n)}
+      {const status = $derived(study.status(word.lemma_id))}
+      <div
+        class={['word', {
+          playing: isPlaying(word.audio) || spoken === i,
+          faded: pointed && !word.parts.some((p) => pointed!.includes(p.kind)),
+        }]}
+      >
+        <button class="open plain" aria-pressed={selected === word.n} onclick={() => select(word.n)}>
+          <span class="hebrew"><HebrewWord {word} /></span>
+          {#if view.sounds}<span class="under" dir="ltr">{word.translit}</span>{/if}
+          {#if view.pictures}<Picture picture={word.icon} size={phone.current ? 46 : 52} />{/if}
+          {#if view.arabic}<span class="under arabic" lang="ar">{word.arabic ?? '–'}</span>{/if}
+          {#if study.isNew(word.lemma_id)}<span class="dot new" title="New word"></span>
+          {:else if status === 'learning'}<span class="dot" title="Learning"></span>{/if}
+        </button>
+        {#if word.audio && !phone.current}
+          <button class={['hear icon', { on: isPlaying(word.audio) }]} aria-label="{isPlaying(word.audio) ? 'Stop' : 'Hear'} {word.text}" onclick={() => playOrStop(word.audio!)}>
+            <Icon name={isPlaying(word.audio) ? 'stop' : 'sound'} size={15} />
+          </button>
+        {/if}
+      </div>
+    {/each}
+  </div>
+
+  {#if phone.current}
+    <details><summary class="muted small">What the colours and dots mean</summary>{@render legendItems()}</details>
+  {:else}
+    {@render legendItems()}
+  {/if}
+</div>
+
+{#snippet legendItems()}
+  <div class="legend">
+    {#if view.colours}
+      {#each legend as [kinds, label, arabic] (label)}
+        <!-- Pointing at a class picks out its words; the same facts are in each word's details. -->
+        <span role="note" class={kinds[0]} onpointerenter={() => (pointed = kinds)} onpointerleave={() => (pointed = undefined)}>
+          <i></i>{label} <span lang="ar">{arabic}</span>
+        </span>
+      {/each}
+    {/if}
+    <span><b class="dot new"></b>New word</span>
+    <span><b class="dot"></b>Learning</span>
+  </div>
+{/snippet}
+
+<style>
+  .options { display: grid; align-content: start; gap: 0.35rem; }
+  .options button {
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    width: 4.6rem;
+    padding: 0.45rem 0.25rem;
+    border-color: transparent;
+    background: none;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .options button:hover { background: var(--sunken); }
+  .options button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
+
+  .text { display: flex; flex-direction: column; justify-content: space-between; gap: 1.25rem; min-width: 0; }
+  .words { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.5rem 0.3rem; }
+  .word { position: relative; border-radius: 12px; transition: opacity 0.15s, background-color 0.15s; }
+  .word.faded { opacity: 0.22; }
+  .word.playing { background: var(--gold-soft); }
+  .open {
+    display: grid;
+    justify-items: center;
+    gap: 0.15rem;
+    min-width: 3.4rem;
+    padding: 0.35rem 0.6rem 0.85rem;
+    border-color: transparent;
+    border-radius: 12px;
+    background: none;
+  }
+  .open:hover { background: var(--sunken); }
+  .open[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
+  .hebrew { font-size: 2.35rem; line-height: 1.5; }
+  .under { max-width: 9rem; font-size: 0.85rem; line-height: 1.35; color: var(--muted); }
+  .arabic { font-size: 1.05rem; line-height: 1.6; color: var(--text); }
+
+  /* Appears when the word is pointed at or focused. Touch screens can't point, so it stays. */
+  .hear {
+    position: absolute;
+    inset-block-start: -0.55rem;
+    inset-inline-end: -0.2rem;
+    width: 1.9rem;
+    min-height: 1.9rem;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgb(20 35 70 / 0.18);
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .word:hover .hear, .word:focus-within .hear, .hear.on { opacity: 1; }
+  .hear:hover { background: var(--gold-soft); }
+  @media (hover: none) { .hear { opacity: 1; } }
+
+  .dot { display: inline-block; width: 0.5rem; height: 0.5rem; border: 2px solid var(--accent); border-radius: 50%; }
+  .dot.new { border-color: var(--new); background: var(--new); }
+  .open .dot { position: absolute; bottom: 0.3rem; left: calc(50% - 0.25rem); }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; font-size: 0.82rem; color: var(--muted); }
+  .legend > span { display: inline-flex; align-items: center; gap: 0.35rem; }
+  .legend > [role='note'] { cursor: help; }
+  .legend i { width: 0.75rem; height: 0.75rem; border-radius: 4px; background: var(--class); }
+
+  @media (max-width: 44rem) {
+    .options { grid-template-columns: repeat(4, 1fr); gap: 0.25rem; }
+    .options button { width: auto; min-height: 3.1rem; padding: 0.3rem 0; font-size: 0.74rem; }
+    .words { justify-content: center; gap: 0.35rem 0.15rem; }
+    .open { min-width: 3rem; padding: 0.3rem 0.45rem 0.85rem; }
+    .hebrew { font-size: 2.15rem; }
+    details .legend { margin-top: 0.6rem; }
+    summary { min-height: 2rem; }
+  }
+</style>
