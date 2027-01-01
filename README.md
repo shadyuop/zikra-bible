@@ -4,6 +4,8 @@ Learn the Bible in its original languages. *Zikra* is Arabic for "remembrance", 
 
 A desktop app for learning Biblical Hebrew and New Testament Greek by translating the Bible, with help from Arabic. It covers the Old Testament in Hebrew and Aramaic, and the New Testament in Greek (Scrivener's Received Text, which the Van Dyck is close to).
 
+**See it: https://shadyuop.github.io/zikra-bible/**
+
 ## Download the alpha
 
 Get it from [Releases](https://github.com/shadyuop/zikra-bible/releases). The Hebrew Old Testament came in alpha 1, and the Greek New Testament in alpha 2. The app is not signed yet, so your computer warns you the first time.
@@ -58,6 +60,7 @@ export PATH="$HOME/.cargo/bin:$HOME/.bun/bin:$PATH"
 - Fonts: Ezra SIL for Hebrew (`app/src/fonts/EzraSIL-Licenses.txt`) and Noto Sans Coptic (`app/src/fonts/NotoSansCoptic-OFL.txt`).
 - Review times: FSRS, the `fsrs` crate by Open Spaced Repetition, BSD 3-Clause.
 - `data/related_arabic.json` and `app/src/grammar.ts` and `greek.ts` were drafted by Claude and haven't been checked by a specialist.
+- The scroll film on the website was made with Google Gemini from our own descriptions (`site/public/scroll`).
 
 ## Licence
 

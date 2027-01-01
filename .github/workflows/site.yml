@@ -1,0 +1,51 @@
+# Puts the landing page in `site` on GitHub Pages, with buttons for the newest release's files.
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/site.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  # A release runs on its tag, and only main may publish the page, so this starts the workflow again there.
+  again:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run site.yml --ref main -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  publish:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency: site
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - name: Find the newest release
+        run: |
+          tag="$(gh release list --exclude-drafts -L 1 --json tagName -q '.[0].tagName')"
+          gh release view "$tag" --json tagName,assets -q '{tag: .tagName, files: [.assets[] | {name, url, size}]}' > site/release.json
+          cat site/release.json
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: bun install --frozen-lockfile && bun run build
+        working-directory: site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+      - id: pages
+        uses: actions/deploy-pages@v5
