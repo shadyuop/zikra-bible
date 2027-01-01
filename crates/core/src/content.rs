@@ -7,10 +7,41 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 static PACK: &[u8] = include_bytes!("../../../data/bible.pack");
 
+/// Whole-verse translations beside the Van Dyck. `tools/build_arabic_bibles.py` describes how they are packed.
+static MUSHTARAKA: LazyLock<Translation> =
+    LazyLock::new(|| Translation::new(include_bytes!("../../../data/mushtaraka.pack")));
+static HAYAT: LazyLock<Translation> =
+    LazyLock::new(|| Translation::new(include_bytes!("../../../data/hayat.pack")));
+
+struct Translation {
+    /// Where each chapter of each book starts, and its length.
+    index: BTreeMap<String, Vec<(usize, usize)>>,
+    chapters: &'static [u8],
+}
+
+impl Translation {
+    fn new(pack: &'static [u8]) -> Self {
+        let (index, chapters) = opened(pack);
+        Self {
+            index: unpack(index).expect("the translation has an index"),
+            chapters,
+        }
+    }
+
+    fn chapter(&self, book: &str, number: u32) -> crate::Result<Vec<String>> {
+        let (at, length) = self.index[book][number as usize - 1];
+        unpack(&self.chapters[at..at + length])
+    }
+}
+
+/// A packed file's index, and what comes after it.
+fn opened(pack: &'static [u8]) -> (&'static [u8], &'static [u8]) {
+    let (length, rest) = pack.split_at(4);
+    rest.split_at(u32::from_le_bytes(length.try_into().expect("four bytes")) as usize)
+}
+
 static CONTENT: LazyLock<Content> = LazyLock::new(|| {
-    let (length, rest) = PACK.split_at(4);
-    let length = u32::from_le_bytes(length.try_into().expect("four bytes")) as usize;
-    let (index, chapters) = rest.split_at(length);
+    let (index, chapters) = opened(PACK);
     let Index { books, lemmas } = unpack(index).expect("data/bible.pack matches the content types");
     Content {
         books,
@@ -66,8 +97,19 @@ impl Content {
     }
 
     pub fn chapter(&self, book: &str, number: u32) -> crate::Result<Chapter> {
-        let (_, o) = self.outline(book, number)?;
-        unpack(&self.chapters[o.at..o.at + o.length])
+        let (book, o) = self.outline(book, number)?;
+        let mut chapter: Chapter = unpack(&self.chapters[o.at..o.at + o.length])?;
+        let mushtaraka = MUSHTARAKA.chapter(&book.id, number)?;
+        let hayat = HAYAT.chapter(&book.id, number)?;
+        for (verse, (mushtaraka, hayat)) in chapter
+            .verses
+            .iter_mut()
+            .zip(mushtaraka.into_iter().zip(hayat))
+        {
+            verse.mushtaraka = mushtaraka;
+            verse.hayat = hayat;
+        }
+        Ok(chapter)
     }
 
     /// `id` is a reference such as "Gen.1.2".
@@ -169,6 +211,12 @@ pub struct Verse {
     pub number: u32,
     /// The full Van Dyck translation.
     pub arabic: String,
+    /// الترجمة العربية المشتركة. Verses it prints as one have the same text, marked with their range.
+    #[serde(default)]
+    pub mushtaraka: String,
+    /// كتاب الحياة.
+    #[serde(default)]
+    pub hayat: String,
     /// The World English Bible. Empty if it leaves the verse out.
     pub english: String,
     /// The Bohairic New Testament. Empty in the Old Testament.
@@ -217,7 +265,11 @@ pub struct Word {
     /// For Greek: what modern editions have instead, where it changes the meaning.
     #[serde(default)]
     pub modern: Option<Modern>,
+    /// The Van Dyck's words for it. Empty if that translation has none.
     pub arabic: Option<String>,
+    /// What it says in Arabic, as close to the original as possible: "-" for a mark of the object.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub literal: Option<String>,
     pub audio: Option<Recording>,
     pub icon: Option<Picture>,
 }

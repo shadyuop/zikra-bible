@@ -10,6 +10,7 @@
   import Icon, { type IconName } from './Icon.svelte';
   import PlacePicker from './PlacePicker.svelte';
   import NewVersion from './NewVersion.svelte';
+  import { outbox } from './outbox.svelte';
   import { study } from './study.svelte';
   import { update } from './update.svelte';
 
@@ -35,11 +36,21 @@
     return () => clearInterval(timer);
   });
 
+  // Feedback written without internet goes when there is some: now, when it returns, when a phone shows the app again, and every hour.
+  $effect(() => {
+    outbox.sendQuietly();
+    const timer = setInterval(outbox.sendQuietly, 3_600_000);
+    return () => clearInterval(timer);
+  });
+
   function openTopic(id: string) {
     topic = id;
     screen = 'grammar';
   }
 </script>
+
+<svelte:window ononline={outbox.sendQuietly} />
+<svelte:document onvisibilitychange={() => { if (!document.hidden) outbox.sendQuietly(); }} />
 
 <header>
   <h1 class="hidden">Zikra Bible</h1>

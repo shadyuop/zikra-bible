@@ -1,7 +1,7 @@
 <script lang="ts">
   import Listen from './Listen.svelte';
   import Picture from './Picture.svelte';
-  import { showEnglish, translations } from './view.svelte';
+  import { showEnglish, showArabic } from './view.svelte';
   import { study, testaments, total } from './study.svelte';
   import { language, type Lemma, type Status } from './api';
 
@@ -62,9 +62,9 @@
           {#if l.icon}<Picture picture={l.icon} size={56} />{/if}
           <div class="about">
             <p><span lang={language(l.id)} class="big">{l.lemma}</span></p>
-            {#if translations.arabic && l.example.arabic}<p lang="ar" class="arabic in-list">{l.example.arabic}</p>{/if}
+            {#if showArabic() && l.example.arabic}<p lang="ar" class="arabic in-list">{l.example.arabic}</p>{/if}
             {#if showEnglish(l.example.arabic)}<p>{l.glosses.join('; ')}</p>{/if}
-            {#if translations.arabic && l.related && l.related.kind !== 'lookalike'}<p class="muted"><span lang="ar" class="arabic">{l.related.arabic}</span> {l.related.meaning}</p>{/if}
+            {#if showArabic() && l.related && l.related.kind !== 'lookalike'}<p class="muted"><span lang="ar" class="arabic">{l.related.arabic}</span> {l.related.meaning}</p>{/if}
             <p class="muted small">{uses(l).toLocaleString('en')}× in {everywhere ? `the ${testaments[study.testament]}` : book.name}. Heard in {study.title(l.example.verse)}.</p>
           </div>
           <Listen compact recording={l.example.audio} label="Hear {l.example.text}" />

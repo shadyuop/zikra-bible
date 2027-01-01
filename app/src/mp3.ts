@@ -1,4 +1,5 @@
-/** Cuts a part out of an MP3 file without decoding the rest: a whole chapter would need hundreds of megabytes. */
+/** Finds a part of a long MP3 file, so that one verse can be heard without downloading or decoding its whole chapter.
+    The files must have one bitrate throughout, as the Greek readings do. */
 
 const KBPS = {
   1: [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320],
@@ -22,35 +23,46 @@ function frame(bytes: Uint8Array, at: number): { length: number; seconds: number
   return { length: Math.floor((perFrame / 8) * ((kbps * 1000) / rate)) + padding, seconds: perFrame / rate };
 }
 
-/** The bytes that hold `start` to `end`, and how many seconds into them `start` is. */
-export function cut(data: ArrayBuffer, start: number, end: number): { data: ArrayBuffer; skip: number } {
-  const bytes = new Uint8Array(data);
-  let at = 0;
-  if (bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
-    at = 10 + ((bytes[6]! << 21) | (bytes[7]! << 14) | (bytes[8]! << 7) | bytes[9]!);
-  }
-  const frames: number[] = [];
-  let seconds = 0;
-  let first = true;
-  while (at < bytes.length) {
+/** The first place from `at` where two frames follow each other. One alone can be sound that looks like a frame. */
+function firstFrame(bytes: Uint8Array, at: number) {
+  for (; at < bytes.length; at++) {
     const f = frame(bytes, at);
-    if (!f) {
-      at++;
-      continue;
-    }
-    // The first frame can hold facts about the file instead of sound.
-    const info = first && /Xing|Info/.test(String.fromCharCode(...bytes.subarray(at + 4, at + 44)));
-    first = false;
-    if (!info) {
-      seconds = f.seconds;
-      frames.push(at);
-      if (frames.length * seconds > end + 0.1) {
-        at += f.length;
-        break;
-      }
-    }
-    at += f.length;
+    if (f && frame(bytes, at + f.length)) return { at, ...f };
   }
-  const from = Math.max(0, Math.floor(start / (seconds || 1)) - BEFORE);
-  return { data: data.slice(frames[from] ?? 0, at), skip: start - from * seconds };
+  throw new Error('This recording couldn’t be read.');
+}
+
+/** What the start of a file says about the rest. */
+export interface Layout {
+  /** Where the sound starts. */
+  sound: number;
+  bytesPerSecond: number;
+  /** How long a frame lasts. */
+  seconds: number;
+}
+
+/** How much of a file `layout` needs. A cover picture of up to 80 kB comes first. */
+export const START = 100_000;
+
+export function layout(start: ArrayBuffer): Layout {
+  const bytes = new Uint8Array(start);
+  const tagged = bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33;
+  const first = firstFrame(bytes, tagged ? 10 + ((bytes[6]! << 21) | (bytes[7]! << 14) | (bytes[8]! << 7) | bytes[9]!) : 0);
+  // The first frame can hold facts about the file instead of sound.
+  const info = /Xing|Info/.test(String.fromCharCode(...bytes.subarray(first.at + 4, first.at + 44)));
+  const kbps = KBPS[((bytes[first.at + 1]! >> 3) & 3) === 3 ? 1 : 2][bytes[first.at + 2]! >> 4]!;
+  return { sound: first.at + (info ? first.length : 0), bytesPerSecond: kbps * 125, seconds: first.seconds };
+}
+
+/** The bytes to ask for to hear `start` to `end`. */
+export function range({ sound, bytesPerSecond, seconds }: Layout, start: number, end: number): [number, number] {
+  const at = (time: number) => sound + Math.floor(Math.max(0, time) * bytesPerSecond);
+  return [at(start - (BEFORE + 1) * seconds), at(end + 0.1 + 2 * seconds)];
+}
+
+/** Sound that can be decoded, from bytes that began at `from` in the file, and how many seconds into it `start` is. */
+export function trim(data: ArrayBuffer, from: number, { sound, bytesPerSecond, seconds }: Layout, start: number) {
+  const { at } = firstFrame(new Uint8Array(data), 0);
+  const before = Math.round((from + at - sound) / (bytesPerSecond * seconds));
+  return { data: data.slice(at), skip: Math.max(0, start - before * seconds) };
 }

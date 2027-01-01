@@ -5,9 +5,9 @@
   import RelatedArabic from './RelatedArabic.svelte';
   import { parse, topics } from './grammar';
   import { parseGreek } from './greek';
-  import { showEnglish, translations } from './view.svelte';
+  import { showEnglish, showArabic } from './view.svelte';
   import { study } from './study.svelte';
-  import { language, type Status, type Word } from './api';
+  import { arabicUnder, language, vanDyck, type Status, type Word } from './api';
 
   let { word, openTopic }: { word: Word; openTopic: (id: string) => void } = $props();
 
@@ -33,8 +33,9 @@
   </div>
   <div>
     {#if !greek && word.morph.startsWith('A')}<p class="aramaic"><button class="link" onclick={() => openTopic('aramaic')}>Aramaic word</button></p>{/if}
-    {#if showEnglish(word.arabic)}<p class="meaning">{word.gloss}</p>{/if}
-    {#if translations.arabic && word.arabic}<p lang="ar" class="arabic">{word.arabic}</p>{/if}
+    {#if showEnglish(arabicUnder(word))}<p class="meaning">{word.gloss}</p>{/if}
+    {#if showArabic() && arabicUnder(word)}<p lang="ar" class="arabic">{arabicUnder(word)}</p>{/if}
+    {#if showArabic() && vanDyck(word) && vanDyck(word) !== arabicUnder(word)}<p class="muted small">Van Dyck: <span lang="ar">{vanDyck(word)}</span></p>{/if}
   </div>
   <div class="row"><Listen recording={word.audio} label="Hear the word" /></div>
 
@@ -49,9 +50,9 @@
     </div>
   {/if}
 
-  <p>Dictionary form: <span lang={language(lemma.id)} class="form">{lemma.lemma}</span> {#if showEnglish(word.arabic)}{lemma.glosses.join('; ')}{/if}</p>
-  {#if showEnglish(word.arabic)}{#key word}<Meanings {lemma} here={word.sense} />{/key}{/if}
-  {#if translations.arabic}<RelatedArabic {lemma} />{/if}
+  <p>Dictionary form: <span lang={language(lemma.id)} class="form">{lemma.lemma}</span> {#if showEnglish(arabicUnder(word))}{lemma.glosses.join('; ')}{/if}</p>
+  {#if showEnglish(arabicUnder(word))}{#key word}<Meanings {lemma} here={word.sense} />{/key}{/if}
+  {#if showArabic()}<RelatedArabic {lemma} />{/if}
   {#if lemma.hebrew.length}
     <div>
       <h3>The Hebrew behind it <button class="link small" onclick={() => openTopic('g-hebrew')}>Why?</button></h3>

@@ -3,7 +3,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::{Grade, Progress, Result, Status, Store, Topic, content};
+use crate::{Grade, Message, Progress, Result, Status, Store, Topic, content};
 
 /// Everything the screens can ask for. `content` and `chapter` are the fixed text; the rest is progress.
 #[derive(Deserialize)]
@@ -59,6 +59,8 @@ enum Request {
     Import {
         file: String,
     },
+    /// Keeps feedback for the makers of the app until the `Outbox` sends it.
+    KeepMessage(Message),
 }
 
 pub fn dispatch(store: &mut Store, request: Value) -> Result<Value> {
@@ -99,6 +101,7 @@ pub fn dispatch(store: &mut Store, request: Value) -> Result<Value> {
         }
         Request::Export => json!(store.export(now)?),
         Request::CheckImport { file } => json!(Progress::parse(&file)?.summary()),
+        Request::KeepMessage(message) => json!(store.keep_message(&message, now)?),
         Request::Import { file } => json!(store.import(&Progress::parse(&file)?, now)?),
     })
 }

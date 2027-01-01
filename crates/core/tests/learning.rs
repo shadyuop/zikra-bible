@@ -1,6 +1,6 @@
 use serde_json::json;
 use study_core::{
-    Grade, Kind, Media, Progress, Status, Store, Testament, Topic, content, dispatch,
+    Grade, Kind, Media, Outbox, Progress, Status, Store, Testament, Topic, content, dispatch,
 };
 
 const DAY: i64 = 86_400;
@@ -99,6 +99,32 @@ fn the_bible_is_complete_and_consistent() {
 }
 
 #[test]
+fn each_hebrew_word_has_arabic() {
+    let c = content();
+    let verse = c.verse("Gen.1.2").unwrap();
+    let literal: Vec<_> = verse
+        .words
+        .iter()
+        .take(2)
+        .map(|w| w.literal.as_deref())
+        .collect();
+    assert_eq!(literal, [Some("وَالأَرْضُ"), Some("كَانَتْ")]);
+    for book in &c.books[..39] {
+        for number in 1..=book.chapters.len() as u32 {
+            for verse in c.chapter(&book.id, number).unwrap().verses {
+                assert!(
+                    verse.words.iter().all(|w| w.literal.is_some()),
+                    "{}",
+                    verse.id
+                );
+            }
+        }
+    }
+    let samuel = c.verse("1Sa.10.24").unwrap();
+    assert_eq!(samuel.words[1].literal.as_deref(), Some("صَمُوئِيلُ"));
+}
+
+#[test]
 fn verses_are_found_by_reference() {
     let c = content();
     assert_eq!(c.title("1Sa.17.4").unwrap(), "1 Samuel 17:4");
@@ -108,6 +134,23 @@ fn verses_are_found_by_reference() {
     assert!(psalm.text().starts_with("מִזְמ֥וֹר") && psalm.arabic.starts_with("مَزْمُورٌ"));
     assert_eq!(c.book(" psalms ").unwrap().id, "Psa");
     assert_eq!(c.book("المزامير").unwrap().id, "Psa");
+    // The other Arabic translations stand at the same verses, though one counts as Hebrew Bibles do.
+    assert!(psalm.mushtaraka.starts_with("مزمورٌ") && psalm.hayat.starts_with("مَزْمُورٌ"));
+    let malachi = c.verse("Mal.4.5").unwrap();
+    assert!(malachi.mushtaraka.contains("إيليَّا") && malachi.hayat.contains("إِيلِيَّا"));
+    for book in &c.books {
+        for number in 1..=book.chapters.len() as u32 {
+            let chapter = c.chapter(&book.id, number).unwrap();
+            assert!(
+                chapter
+                    .verses
+                    .iter()
+                    .all(|v| !v.mushtaraka.is_empty() && !v.hayat.is_empty()),
+                "{} {number}",
+                book.id
+            );
+        }
+    }
     for wrong in [
         "Gen.1.32", "Gen.51.1", "Gen.0.1", "Gen.1.0", "Mat.1.26", "gen.1.1", "Gen.1", "", "Gen.1.x",
     ] {
@@ -452,6 +495,11 @@ fn media_requests_cannot_reach_other_files() {
     let listed = &content().chapter("Gen", 1).unwrap().media()[0];
     std::fs::write(dir.path().join("media").join(listed), "kept").unwrap();
     assert_eq!(media.read(listed).unwrap(), b"kept");
+    assert_eq!(media.read_part(listed, 1, 2).unwrap(), b"ep");
+    assert_eq!(media.read_part(listed, 2, 90).unwrap(), b"pt");
+    assert!(
+        media.read_part(listed, 2, 1).is_err() && media.read_part("../study.db", 0, 3).is_err()
+    );
 }
 
 /// cargo test -p study-core downloads -- --ignored
@@ -465,6 +513,17 @@ fn media_downloads_are_checked_and_kept() {
         assert!(media.read(file).unwrap().len() > 10_000);
         assert!(dir.path().join("media").join(file).exists());
     }
+    // A Greek reading holds a whole chapter. One verse of it doesn't wait for the rest.
+    let chapter = &content().verse("Luk.1.7").unwrap().readings[0].file;
+    assert_eq!(media.read_part(chapter, 0, 2).unwrap(), b"ID3");
+    assert_eq!(
+        media
+            .read_part(chapter, 1_000_000, 1_099_999)
+            .unwrap()
+            .len(),
+        100_000
+    );
+    assert!(!dir.path().join("media").join(chapter).exists());
 }
 
 #[test]
@@ -560,4 +619,67 @@ fn a_damaged_progress_file_is_refused_and_a_failed_import_changes_nothing() {
             .is_err()
     );
     assert_eq!(s.export(1).unwrap(), file);
+}
+
+/// A feedback form on this computer that gives these statuses in turn, and returns what it was sent.
+fn form(statuses: Vec<&'static str>) -> (String, std::thread::JoinHandle<Vec<String>>) {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/formResponse", listener.local_addr().unwrap());
+    let thread = std::thread::spawn(move || {
+        let answer = |status: &str| {
+            let (mut stream, _) = listener.accept().unwrap();
+            let (mut got, mut buffer) = (String::new(), [0; 4096]);
+            loop {
+                let n = stream.read(&mut buffer).unwrap();
+                got += std::str::from_utf8(&buffer[..n]).unwrap();
+                let Some((head, body)) = got.split_once("\r\n\r\n") else {
+                    continue;
+                };
+                let length = head.to_lowercase();
+                let length = length.split_once("content-length: ").unwrap().1;
+                if body.len() == length.lines().next().unwrap().parse::<usize>().unwrap() {
+                    break;
+                }
+            }
+            write!(
+                stream,
+                "HTTP/1.1 {status}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            )
+            .unwrap();
+            got.split_once("\r\n\r\n").unwrap().1.to_string()
+        };
+        statuses.into_iter().map(answer).collect()
+    });
+    (url, thread)
+}
+
+#[test]
+fn feedback_waits_until_the_form_takes_it() {
+    let (_dir, mut s) = store();
+    let mut keep = |text: &str| {
+        let request = json!({"cmd": "keep_message", "text": text, "name": "", "version": "1", "device": "Mac"});
+        dispatch(&mut s, request)
+    };
+    assert!(keep("  ").is_err());
+    keep("أول & رسالة").unwrap();
+    keep("second").unwrap();
+    let s = std::sync::Mutex::new(s);
+
+    // Nothing answers, as without internet.
+    assert_eq!(Outbox::new("http://127.0.0.1:9/").send(&s).unwrap(), 2);
+
+    // The form refuses the first and takes the second, then takes the first.
+    let (url, sent) = form(vec!["400 Bad Request", "200 OK", "200 OK"]);
+    let outbox = Outbox::new(url);
+    assert_eq!(outbox.send(&s).unwrap(), 1);
+    assert_eq!(
+        s.lock().unwrap().waiting_messages().unwrap()[0].1.text,
+        "أول & رسالة"
+    );
+    assert_eq!(outbox.send(&s).unwrap(), 0);
+    assert_eq!(outbox.send(&s).unwrap(), 0);
+    let sent = sent.join().unwrap();
+    assert!(sent[1].contains("entry.2066948191=second"));
+    assert!(sent[2].contains("%26") && sent[2].contains("entry.657288317=Mac"));
 }

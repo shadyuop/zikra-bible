@@ -1,12 +1,13 @@
 import { align, RATE } from './align';
-import { cut } from './mp3';
+import { layout, range, START, trim, type Layout } from './mp3';
 import { mediaUrl, type Recording, type Verse, type Word } from './api';
 import { study } from './study.svelte';
 
 const MISSING = 'This recording isn’t on your computer yet. Connect to the internet and try again.';
 
-async function load(file: string): Promise<ArrayBuffer> {
-  const response = await fetch(mediaUrl(file)).catch(() => undefined);
+/** A file, or only its bytes `from` to `to`. */
+async function load(file: string, bytes?: [from: number, to: number]): Promise<ArrayBuffer> {
+  const response = await fetch(mediaUrl(file) + (bytes ? `?bytes=${bytes.join('-')}` : '')).catch(() => undefined);
   if (!response?.ok) throw new Error(MISSING);
   return response.arrayBuffer();
 }
@@ -73,24 +74,41 @@ async function samples(data: ArrayBuffer, rate: number): Promise<Float32Array> {
   return buffer.getChannelData(0);
 }
 
-/** The last file read. The Greek readings hold a whole chapter each, so the next verse needs the same one. */
-let last: { file: string; data: Promise<ArrayBuffer> } | undefined;
-
-function readingFile(file: string): Promise<ArrayBuffer> {
-  if (last?.file !== file) {
-    const data = load(file);
-    last = { file, data };
-    data.catch(() => (last = undefined)); // So that the next try downloads it again.
-  }
-  return last!.data;
+/** A verse's reading, and how many seconds into it the verse starts. */
+interface Piece {
+  data: ArrayBuffer;
+  skip: number;
 }
 
-/** A verse's part of its file, at a chosen rate. */
-async function part(data: ArrayBuffer, { start = 0, end }: Recording, rate: number): Promise<Float32Array> {
-  if (end === undefined) return samples(data, rate);
-  const piece = cut(data, start, end);
-  const sound = await samples(piece.data, rate);
-  return sound.subarray(Math.round(piece.skip * rate), Math.round((piece.skip + end - start) * rate));
+const layouts = new Map<string, Promise<Layout>>();
+
+function layoutOf(file: string): Promise<Layout> {
+  let found = layouts.get(file);
+  if (!found) {
+    found = load(file, [0, START]).then(layout);
+    layouts.set(file, found);
+    found.catch(() => layouts.delete(file)); // So that the next try asks again.
+  }
+  return found;
+}
+
+/** Asks for the start of a chapter's reading before it is needed, so that its first verse is heard sooner. */
+export function expect(verse: Verse) {
+  for (const { file, end } of verse.readings) if (end !== undefined) layoutOf(file).catch(() => {});
+}
+
+/** The Greek readings hold a whole chapter each, about ten megabytes, so only the verse's part is read. */
+async function piece({ file, start = 0, end }: Recording): Promise<Piece> {
+  if (end === undefined) return { data: await load(file), skip: 0 };
+  const found = await layoutOf(file);
+  const bytes = range(found, start, end);
+  return trim(await load(file, bytes), bytes[0], found, start);
+}
+
+/** A verse's part of its reading, at a chosen rate. */
+async function part({ data, skip }: Piece, { start = 0, end }: Recording, rate: number): Promise<Float32Array> {
+  const sound = await samples(data, rate);
+  return end === undefined ? sound : sound.subarray(Math.round(skip * rate), Math.round((skip + end - start) * rate));
 }
 
 /** Each word's own recording. Words share files, so each file is read once. */
@@ -247,11 +265,11 @@ class Reading {
       this.starts = starts;
       return;
     }
-    const files = await Promise.all(verse.readings.map((r) => readingFile(r.file)));
+    const files = await Promise.all(verse.readings.map(piece));
     if (this.verse !== verse.id || !this.playing || this.audio.src) return;
     const one = files.length === 1 && verse.readings[0]!.end === undefined;
     const blob = one
-      ? new Blob([files[0]!], { type: 'audio/mpeg' })
+      ? new Blob([files[0]!.data], { type: 'audio/mpeg' })
       : wav(join(await Promise.all(files.map((f, i) => part(f, verse.readings[i]!, 44_100)))), 44_100);
     if (this.verse !== verse.id) return;
     this.audio.src = URL.createObjectURL(blob);
@@ -259,7 +277,7 @@ class Reading {
     this.find(verse, files).catch(() => {});
   }
 
-  private async find(verse: Verse, files: ArrayBuffer[]) {
+  private async find(verse: Verse, files: Piece[]) {
     const [parts, words] = await Promise.all([
       Promise.all(files.map((f, i) => part(f, verse.readings[i]!, RATE))),
       wordSamples(verse.words, RATE),

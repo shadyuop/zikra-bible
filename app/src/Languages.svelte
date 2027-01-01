@@ -6,7 +6,9 @@
   let box = $state<HTMLElement>();
 
   const choices: [Translation, string, string, string][] = [
-    ['arabic', 'العربية', 'ar', 'Arabic, Van Dyck'],
+    ['arabic', 'فان دايك', 'ar', 'Arabic, Van Dyck'],
+    ['mushtaraka', 'المشتركة', 'ar', 'Arabic, Good News 2025'],
+    ['hayat', 'كتاب الحياة', 'ar', 'Arabic, Biblica'],
     ['english', 'English', 'en', 'World English Bible'],
     ['coptic', 'Ϯⲙⲉⲧⲣⲉⲙⲛ̀ⲭⲏⲙⲓ', 'cop', 'Coptic, whole verses of the New Testament'],
   ];

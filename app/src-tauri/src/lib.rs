@@ -12,7 +12,8 @@ use std::{
 
 use serde_json::Value;
 use study_core::{
-    Answer, Media, Store, content, default_db_path, dispatch, media_type, now, question,
+    Answer, FEEDBACK_FORM, Media, Outbox, Store, content, default_db_path, dispatch, media_type,
+    now, part, question,
 };
 use tauri::{AppHandle, Manager, State, http::Response};
 use tauri_plugin_dialog::DialogExt;
@@ -24,9 +25,6 @@ const ASSISTANTS: [&str; 3] = [
     "https://chatgpt.com/",
     "https://gemini.google.com/app",
 ];
-
-/// The feedback form, which the learner fills in themselves.
-const FORMS: &str = "https://docs.google.com/forms/";
 
 type Shared = Mutex<Store>;
 
@@ -98,9 +96,15 @@ fn prepare_chapter(book: &str, number: u32, media: State<Arc<Media>>) -> Result<
     Ok(())
 }
 
+/// Sends the feedback that is waiting and returns how many messages still wait.
+#[tauri::command(async)]
+fn send_messages(store: State<Shared>, outbox: State<Outbox>) -> Result<usize, String> {
+    outbox.send(&store).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn open_page(url: &str, app: AppHandle) -> Result<(), String> {
-    if !ASSISTANTS.contains(&url) && !url.starts_with(FORMS) {
+    if !ASSISTANTS.contains(&url) {
         return Err("unknown page".into());
     }
     app.opener()
@@ -121,6 +125,7 @@ fn open_progress(app: &AppHandle) -> study_core::Result<()> {
     let path = db_path(app)?;
     app.manage(Mutex::new(Store::open(&path)?));
     app.manage(Arc::new(Media::beside(&path)?));
+    app.manage(Outbox::new(FEEDBACK_FORM));
     Ok(())
 }
 
@@ -136,15 +141,22 @@ pub fn run() {
         .register_asynchronous_uri_scheme_protocol("media", |context, request, responder| {
             let media = context.app_handle().state::<Arc<Media>>().inner().clone();
             let file = request.uri().path().trim_start_matches('/').to_string();
+            let part = request.uri().query().and_then(part);
             thread::spawn(move || {
                 let response = Response::builder().header("Access-Control-Allow-Origin", "*");
-                let response = match media.read(&file) {
+                let response = match part.map_or_else(
+                    || media.read(&file),
+                    |(from, to)| media.read_part(&file, from, to),
+                ) {
                     Ok(bytes) => response
                         .header("Content-Type", media_type(&file))
                         .body(bytes),
                     Err(e) => response.status(404).body(e.to_string().into_bytes()),
                 };
                 responder.respond(response.expect("the headers are fixed and valid"));
+                if part.is_some() {
+                    let _ = media.keep(&file); // For listening offline. Without internet, next time.
+                }
             });
         })
         .invoke_handler(tauri::generate_handler![
@@ -154,6 +166,7 @@ pub fn run() {
             open_memory_folder,
             prepare_chapter,
             save_progress,
+            send_messages,
             update::find_update,
             update::install_update
         ])

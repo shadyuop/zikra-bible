@@ -9,7 +9,7 @@
   import WordDetails from './WordDetails.svelte';
   import ReadVerse from './ReadVerse.svelte';
   import { language, mediaUrl } from './api';
-  import { howRead, reading, speeds } from './player.svelte';
+  import { expect, howRead, reading, speeds } from './player.svelte';
   import { study } from './study.svelte';
   import { swipe } from './swipe';
   import { view } from './view.svelte';
@@ -35,6 +35,7 @@
   const pictured = $derived(!view.reading || (view.scene && !!scene));
 
   const heard = $derived(howRead(verse));
+  $effect(() => expect(verse));
   const playing = $derived(reading.playing && reading.verse === verse.id);
   const wholeChapter = $derived(verse.readings.some((r) => r.end !== undefined));
   const loading = $derived(playing && reading.loading);
@@ -136,7 +137,7 @@
       {/if}
       </div>
       {#if loading && wholeChapter}
-        <p class="voice muted small" role="status">The first time, this chapter’s reading is downloaded to your computer. It can take a few minutes. <button class="link small" onclick={() => reading.byWords(verse)}>Hear it word by word meanwhile</button></p>
+        <p class="voice muted small" role="status">Downloading this verse’s reading. The whole chapter is then saved for listening offline. <button class="link small" onclick={() => reading.byWords(verse)}>Hear it word by word meanwhile</button></p>
       {/if}
       {#if heard === 'words'}
         <p class="voice muted small">

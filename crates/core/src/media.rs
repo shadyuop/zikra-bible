@@ -3,7 +3,7 @@
 use std::{
     collections::{HashMap, HashSet},
     fs,
-    io::Read,
+    io::{Read, Seek, SeekFrom},
     path::{Path, PathBuf},
     sync::{
         Condvar, LazyLock, Mutex,
@@ -22,6 +22,8 @@ use crate::{Chapter, Result};
 const SITE: &str = "https://hinneh.us";
 const MAX_BYTES: u64 = 20_000_000;
 const DOWNLOADS_AT_ONCE: usize = 4;
+/// The Internet Archive picks a server for each request, and sometimes one of them doesn't answer.
+const TRIES: usize = 3;
 
 /// File name here: (path at Hinneh or a whole address, SHA-256 or for the Internet Archive SHA-1).
 static FILES: LazyLock<HashMap<String, (String, String)>> = LazyLock::new(|| {
@@ -63,7 +65,7 @@ impl Media {
         fs::create_dir_all(&dir)?;
         let agent = ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(900)))
-            .timeout_connect(Some(Duration::from_secs(20)))
+            .timeout_connect(Some(Duration::from_secs(5)))
             .user_agent("bible-languages-study")
             .build()
             .into();
@@ -95,19 +97,68 @@ impl Media {
         result
     }
 
+    /// The bytes `from` to `to` of a file, without waiting for the rest. They can't be checked against its
+    /// checksum, so they are only answered, never kept. `keep` downloads the whole file.
+    pub fn read_part(&self, file: &str, from: u64, to: u64) -> Result<Vec<u8>> {
+        let (site_path, _) = FILES.get(file).ok_or("unknown picture or recording")?;
+        if to < from || to - from > MAX_BYTES {
+            return Err("unusable range".into());
+        }
+        let length = to - from + 1;
+        if let Ok(mut whole) = fs::File::open(self.dir.join(file)) {
+            let mut bytes = Vec::new();
+            whole.seek(SeekFrom::Start(from))?;
+            whole.take(length).read_to_end(&mut bytes)?;
+            return Ok(bytes);
+        }
+        self.fetch(site_path, Some((from, to)))
+    }
+
+    /// Downloads a file if it isn't here yet.
+    pub fn keep(&self, file: &str) -> Result<()> {
+        if !self.dir.join(file).exists() {
+            self.read(file)?;
+        }
+        Ok(())
+    }
+
+    fn fetch(&self, site_path: &str, part: Option<(u64, u64)>) -> Result<Vec<u8>> {
+        let address = if site_path.starts_with("https://") {
+            site_path.to_string()
+        } else {
+            format!("{SITE}{site_path}")
+        };
+        let once = || -> std::result::Result<Vec<u8>, ureq::Error> {
+            let mut request = self.agent.get(&address);
+            if let Some((from, to)) = part {
+                request = request.header("Range", format!("bytes={from}-{to}"));
+            }
+            let mut response = request.call()?;
+            // A server may answer a request for a part with the whole file.
+            let whole = part.filter(|_| response.status() != 206);
+            let mut bytes = response
+                .body_mut()
+                .with_config()
+                .limit(MAX_BYTES)
+                .read_to_vec()?;
+            if let Some((from, to)) = whole {
+                bytes.truncate(to as usize + 1);
+                bytes.drain(..bytes.len().min(from as usize));
+            }
+            Ok(bytes)
+        };
+        let mut result = once();
+        for _ in 1..TRIES {
+            match result {
+                Ok(_) | Err(ureq::Error::StatusCode(..500) | ureq::Error::HostNotFound) => break,
+                Err(_) => result = once(),
+            }
+        }
+        Ok(result?)
+    }
+
     fn download(&self, site_path: &str, sha: &str, file: &str) -> Result<Vec<u8>> {
-        let bytes = self
-            .agent
-            .get(if site_path.starts_with("https://") {
-                site_path.to_string()
-            } else {
-                format!("{SITE}{site_path}")
-            })
-            .call()?
-            .body_mut()
-            .with_config()
-            .limit(MAX_BYTES)
-            .read_to_vec()?;
+        let bytes = self.fetch(site_path, None)?;
         let found = if sha.len() == 40 {
             hex(&Sha1::digest(&bytes))
         } else {
@@ -158,6 +209,12 @@ impl Media {
 
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// The range in a request such as `bytes=100-200`.
+pub fn part(query: &str) -> Option<(u64, u64)> {
+    let (from, to) = query.strip_prefix("bytes=")?.split_once('-')?;
+    Some((from.parse().ok()?, to.parse().ok()?))
 }
 
 /// The content type for a file's extension.

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { translations } from './view.svelte';
+  import { showArabic } from './view.svelte';
   import { study } from './study.svelte';
   import { language, type Lemma } from './api';
 
@@ -23,7 +23,7 @@
           {#if i !== here}
             <p class="example">
               <span lang={language(lemma.id)}>{sense.example.text}</span>
-              {#if translations.arabic && sense.example.arabic}<span lang="ar">{sense.example.arabic}</span>{/if}
+              {#if showArabic() && sense.example.arabic}<span lang="ar">{sense.example.arabic}</span>{/if}
               <button class="link small" onclick={() => study.visit(sense.example.verse)}>{study.title(sense.example.verse)}</button>
             </p>
           {/if}

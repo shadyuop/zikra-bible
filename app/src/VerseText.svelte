@@ -5,9 +5,9 @@
   import { phone } from './phone';
   import { isPlaying, reading, toggle as playOrStop } from './player.svelte';
   import { study } from './study.svelte';
-  import { showEnglish, toggle, translations, view, type View } from './view.svelte';
+  import { showEnglish, toggle, showArabic, view, type View } from './view.svelte';
   import { caseOf, jobs } from './greek';
-  import { language, type Kind, type Verse, type Word } from './api';
+  import { arabicUnder, language, type Kind, type Verse, type Word } from './api';
 
   let { verse, selected, select }: { verse: Verse; selected: number | undefined; select: (n: number) => void } = $props();
 
@@ -62,8 +62,8 @@
           {#if view.sounds}<span class="under" dir="ltr">{word.translit}</span>{/if}
           {#if view.pictures}<Picture picture={word.icon} size={phone.current ? 46 : 52} />{/if}
           {#if view.arabic}
-            {#if translations.arabic && word.arabic}<span class="under arabic" lang="ar">{word.arabic}</span>{/if}
-            {#if showEnglish(word.arabic)}<span class="under" lang="en" dir="ltr">{word.gloss}</span>{/if}
+            {#if showArabic() && arabicUnder(word)}<span class="under arabic" lang="ar">{arabicUnder(word)}</span>{/if}
+            {#if showEnglish(arabicUnder(word))}<span class="under" lang="en" dir="ltr">{word.gloss}</span>{/if}
           {/if}
           {#if study.isNew(word.lemma_id)}<span class="dot new" title="New word"></span>
           {:else if status === 'learning'}<span class="dot" title="Learning"></span>{/if}

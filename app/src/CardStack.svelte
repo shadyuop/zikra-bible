@@ -5,7 +5,7 @@
   import RelatedArabic from './RelatedArabic.svelte';
   import { call, language, type Grade, type Lemma } from './api';
   import { shuffled } from './sets';
-  import { showEnglish, translations } from './view.svelte';
+  import { showEnglish, showArabic } from './view.svelte';
   import { study } from './study.svelte';
 
   /** With `look`, the cards are only looked through and no answer is recorded. */
@@ -98,8 +98,8 @@
       {#if flipped}
         {#if lemma.icon}<Picture picture={lemma.icon} size={112} />{/if}
         {#if showEnglish(lemma.example.arabic)}<p class="meaning">{lemma.glosses.join('; ')}</p>{/if}
-        {#if translations.arabic && lemma.example.arabic}<p>Van Dyck: <span lang="ar" class="example">{lemma.example.arabic}</span></p>{/if}
-        {#if translations.arabic}<RelatedArabic {lemma} />{/if}
+        {#if showArabic() && lemma.example.arabic}<p>Van Dyck: <span lang="ar" class="example">{lemma.example.arabic}</span></p>{/if}
+        {#if showArabic()}<RelatedArabic {lemma} />{/if}
         <p class="muted">In {study.title(lemma.example.verse)}: <span lang={language(lemma.id)} class="example">{lemma.example.text}</span></p>
         <Listen recording={lemma.example.audio} label="Hear it in that verse" />
       {:else if study.status(lemma.id) === 'new'}

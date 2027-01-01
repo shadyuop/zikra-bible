@@ -479,9 +479,19 @@ def old_testament(media, en):
         for ref, size in parts.items():
             sources[ref].append((hebrew_ref, size))
     chapters = {}
+    literal = {}  # data/arabic_words/RULES.md describes it. Only some books have it.
+    for path in glob.glob("data/arabic_words/*.txt"):
+        for line in open(path, encoding="utf-8"):
+            ref, entries = line.rstrip("\n").split("\t")
+            literal[ref] = entries.split("|")
+    assert literal.keys() <= verses.keys()
     for ref, words in verses.items():
         for n, word in enumerate(words, 1):
             word["n"] = n
+        if ref in literal:
+            assert len(literal[ref]) == len(words), ref
+            for word, entry in zip(words, literal[ref]):
+                word["literal"] = entry
         book, chapter, number = ref.split(".")
         # Verse 1 of a psalm can hold a title too: the picture and the verse itself come last.
         scene = sources[ref][-1][0] if book == "Psa" else max(sources[ref], key=lambda s: s[1])[0]

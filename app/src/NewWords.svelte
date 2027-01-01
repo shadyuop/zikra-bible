@@ -3,7 +3,7 @@
   import { phone } from './phone';
   import Picture from './Picture.svelte';
   import RelatedArabic from './RelatedArabic.svelte';
-  import { showEnglish, translations } from './view.svelte';
+  import { showEnglish, showArabic } from './view.svelte';
   import { study, testaments, total } from './study.svelte';
   import { language, type Status, type Verse } from './api';
 
@@ -43,7 +43,7 @@
         </div>
       </div>
       <div class="stack about">
-        {#if translations.arabic && inVerse.arabic}<p class="here-arabic"><span class="muted small">Van Dyck here</span><span lang="ar" class="arabic">{inVerse.arabic}</span></p>{/if}
+        {#if showArabic() && inVerse.arabic}<p class="here-arabic"><span class="muted small">Van Dyck here</span><span lang="ar" class="arabic">{inVerse.arabic}</span></p>{/if}
         {#if showEnglish(inVerse.arabic)}<p class="meaning">{lemma.glosses.join('; ')}</p>{/if}
         <div class="row here">
           <span class="muted">In this verse: <span lang={language(lemma.id)} class="form">{inVerse.text}</span> {inVerse.translit}</span>
@@ -53,7 +53,7 @@
           <p>Meaning here: <strong>{lemma.senses[inVerse.sense]!.meaning}</strong></p>
           <p class="muted">It can also mean: {lemma.senses.filter((_, i) => i !== inVerse.sense).slice(0, 4).map((s) => s.meaning).join('; ')}</p>
         {/if}
-        {#if translations.arabic}<RelatedArabic {lemma} />{/if}
+        {#if showArabic()}<RelatedArabic {lemma} />{/if}
         <p class="muted small">{uses(lemma.counts[study.chapter!.book] ?? 0)} in {study.book(study.chapter!.book).name}, {uses(total(lemma))} in the {testaments[study.testament]}</p>
       </div>
     </div>

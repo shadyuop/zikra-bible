@@ -1,17 +1,20 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
-  import { language, type Verse } from './api';
+  import { arabicUnder, language, type Verse } from './api';
   import { isPlaying, reading } from './player.svelte';
-  import { showEnglish, toggle, translations, view } from './view.svelte';
+  import { showArabic, showEnglish, toggle, translations, view } from './view.svelte';
 
   /** The verse to read, with its translations and nothing to study. */
   let { verse, selected, select }: { verse: Verse; selected: number | undefined; select: (n: number) => void } = $props();
 
   const original = $derived(language(verse.words[0]!.lemma_id));
   const spoken = $derived(reading.verse === verse.id ? reading.word : undefined);
+  const several = $derived(translations.mushtaraka || translations.hayat);
   const shown = $derived(
     [
-      { on: translations.arabic, lang: 'ar', name: 'العربية', text: verse.arabic, none: 'The Van Dyck leaves this verse out.' },
+      { on: translations.arabic, lang: 'ar', name: several ? 'فان دايك' : 'العربية', text: verse.arabic, none: 'The Van Dyck leaves this verse out.' },
+      { on: translations.mushtaraka, lang: 'ar', name: 'المشتركة', text: verse.mushtaraka, none: '' },
+      { on: translations.hayat, lang: 'ar', name: 'كتاب الحياة', text: verse.hayat, none: '' },
       { on: translations.english, lang: 'en', name: 'English', text: verse.english, none: 'The World English Bible leaves this verse out.' },
       {
         on: translations.coptic, lang: 'cop', name: 'Ϯⲙⲉⲧⲣⲉⲙⲛ̀ⲭⲏⲙⲓ', text: verse.coptic,
@@ -27,14 +30,14 @@
       class={['plain', { spoken: spoken === i || isPlaying(word.audio) }]}
       aria-pressed={selected === word.n} onclick={() => select(word.n)}
     >{word.text}{#if view.under}
-        {#if translations.arabic && word.arabic}<span class="under" lang="ar">{word.arabic.replace(/[\s،؛؟.:!«»]+$/, '')}</span>{/if}
-        {#if showEnglish(word.arabic)}<span class="under" lang="en" dir="ltr">{word.gloss}</span>{/if}
+        {#if showArabic() && arabicUnder(word)}<span class="under" lang="ar">{arabicUnder(word)}</span>{/if}
+        {#if showEnglish(arabicUnder(word))}<span class="under" lang="en" dir="ltr">{word.gloss}</span>{/if}
       {/if}</button>{' '}
   {/each}
 </p>
 
 <div class={['translations', { beside: view.beside }]}>
-  {#each shown as { lang, name, text, none } (lang)}
+  {#each shown as { lang, name, text, none } (name)}
     <section>
       <h3 class="muted" {lang}>{name}</h3>
       {#if text}<p {lang}>{text}</p>{:else}<p class="muted small">{none}</p>{/if}
@@ -78,6 +81,8 @@
     .glossed { gap: 0.5rem 0.25rem; }
     .beside { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: 1rem 1.1rem; }
     .beside:has(section:nth-child(3)) section:has([lang='ar']) { grid-column: 1 / -1; }
+    /* English or Coptic shares a line only with the other. */
+    .beside:has(section:nth-child(3)):not(:has(h3[lang='en']):has(h3[lang='cop'])) section { grid-column: 1 / -1; }
     .beside p[lang='ar'] { font-size: 1.25rem; line-height: 1.8; }
     .beside p[lang='en'] { font-size: 1.02rem; line-height: 1.6; }
     .beside p[lang='cop'] { font-size: 1.08rem; line-height: 1.7; }

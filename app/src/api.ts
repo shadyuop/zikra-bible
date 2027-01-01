@@ -6,6 +6,12 @@ export type Assistant = 'claude' | 'chatgpt' | 'gemini';
 
 export type Testament = 'old' | 'new';
 
+/** The Arabic under a word: what it says, or the Van Dyck's word where that hasn't been written yet. */
+export const arabicUnder = (word: Word) => word.literal ?? vanDyck(word);
+
+/** The Van Dyck's word, without the punctuation after it. */
+export const vanDyck = (word: Word) => word.arabic?.replace(/[\s،؛؟.:!«»]+$/, '');
+
 /** The language of a dictionary word, from its id such as "G3056". */
 export const language = (lemma_id: string) => (lemma_id.startsWith('G') ? 'grc' : 'he');
 
@@ -41,7 +47,10 @@ export interface Word {
   /** Which of the dictionary word's `senses` it has here. */
   sense: number | null;
   morph: string;
+  /** The Van Dyck's words for it. */
   arabic: string | null;
+  /** What it says in Arabic, closer to the original than the Van Dyck: "-" for a mark of the object. Only some books have it. */
+  literal?: string;
   audio: Recording | null;
   icon: Picture | null;
   modern: Modern | null;
@@ -52,6 +61,9 @@ export interface Verse {
   id: string;
   number: number;
   arabic: string;
+  /** Other Arabic translations, in whole verses. */
+  mushtaraka: string;
+  hayat: string;
   /** The World English Bible. Empty if it leaves the verse out. */
   english: string;
   /** The Bohairic New Testament. Empty in the Old Testament. */
@@ -173,6 +185,10 @@ type Requests = {
   check_import: [{ file: string }, Saved];
   /** Returns the progress it replaced, as a file. */
   import: [{ file: string }, string];
+  /** Keeps feedback for the makers of the app until it can be sent. */
+  keep_message: [{ text: string; name: string; version: string; device: string }, null];
+  /** Sends the feedback that is waiting. Returns how many messages still wait. */
+  send_messages: [object, number];
 };
 
 const inApp = isTauri();
@@ -180,7 +196,7 @@ export const isDesktopApp = inApp && !/Android|iPhone|iPad/.test(navigator.userA
 
 export async function call<C extends keyof Requests>(cmd: C, args: Requests[C][0]): Promise<Requests[C][1]> {
   const request = { cmd, ...args };
-  if (inApp) return invoke('call', { request });
+  if (inApp) return cmd === 'send_messages' ? invoke(cmd) : invoke('call', { request });
   const response = await fetch('/api', { method: 'POST', body: JSON.stringify(request) });
   if (!response.ok) throw new Error(await response.text());
   return response.json();
