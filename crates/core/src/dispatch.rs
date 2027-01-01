@@ -41,6 +41,10 @@ enum Request {
         verse: String,
         text: String,
     },
+    TakeReply {
+        verse: String,
+        reply: String,
+    },
     Memory,
     SaveMemory {
         topic: Topic,
@@ -82,7 +86,8 @@ pub fn dispatch(store: &mut Store, request: Value) -> Result<Value> {
         }
         Request::SaveAttempt { verse, text } => json!(store.save_attempt(&verse, &text, now)?),
         Request::LatestAttempt { verse } => json!(store.latest_attempt(&verse)?),
-        Request::Question { verse, text } => json!(crate::question(store, &verse, &text)?),
+        Request::Question { verse, text } => json!(store.copy_question(&verse, &text)?),
+        Request::TakeReply { verse, reply } => json!(store.take_reply(&verse, &reply, now)?),
         Request::Memory => json!(store.memory.notes()?),
         Request::SaveMemory {
             topic,

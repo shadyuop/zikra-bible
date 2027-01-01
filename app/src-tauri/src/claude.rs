@@ -124,7 +124,7 @@ mod tests {
         let store = study_core::Store::open(Path::new(&path)).unwrap();
         let shown = store.memory.notes().unwrap();
         let verse = store.current_verse().unwrap();
-        let prompt = study_core::question_with_memory(&store, &verse, "").unwrap();
+        let prompt = study_core::question(&store, &verse, "").unwrap();
         let reply = ask(&find().unwrap(), &prompt).await.unwrap();
         let answer = store.memory.take_updates(&shown, &reply);
         println!("{answer:#?}\n{}", answer.text);

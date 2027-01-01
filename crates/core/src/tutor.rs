@@ -90,24 +90,21 @@ pub fn learner_notes(store: &Store) -> Result<String> {
     Ok(out)
 }
 
-/// A complete question that can be pasted into any assistant.
+/// How an assistant without a connection to the app sends back changed notes. In a code block, chat apps
+/// show the tags and copy them with the reply.
+const NOTE_FORMAT: &str = "\
+To update a note, end your reply with a code block that has its complete new text, like this. \
+Leave it out when nothing changed, and don't mention it in your reply.
+```
+<memory topic=\"weaknesses\">
+- ...
+</memory>
+```";
+
+/// A complete question for any assistant. `Store::take_reply` saves what comes back.
 pub fn question(store: &Store, verse: &str, question: &str) -> Result<String> {
-    build(store, verse, question, "")
-}
-
-/// The same question for Claude inside the app, which can also save what it learns about the learner.
-pub fn question_with_memory(store: &Store, verse: &str, question: &str) -> Result<String> {
-    let how = format!(
-        "\n{MEMORY_RULES}\nTo update a note, end your reply with its complete new text, like this. \
-Leave this out when nothing changed, and don't mention it in your reply.\n\
-<memory topic=\"weaknesses\">\n- ...\n</memory>\n"
-    );
-    build(store, verse, question, &how)
-}
-
-fn build(store: &Store, verse: &str, question: &str, memory_rules: &str) -> Result<String> {
     let mut out = format!(
-        "{TUTOR_RULES}\n{memory_rules}\n{}\n{}\n",
+        "{TUTOR_RULES}\n\n{MEMORY_RULES}\n{NOTE_FORMAT}\n\n{}\n{}\n",
         learner_notes(store)?,
         verse_notes(store, verse)?
     );

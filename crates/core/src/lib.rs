@@ -16,9 +16,7 @@ pub use memory::{Answer, Memory, Note, Topic};
 pub use schedule::{Card, Grade};
 pub use store::{Attempt, DueWord, Feedback, Stats, Status, Store, default_db_path};
 pub use transfer::{Progress, Summary};
-pub use tutor::{
-    MEMORY_RULES, TUTOR_RULES, learner_notes, question, question_with_memory, verse_notes,
-};
+pub use tutor::{MEMORY_RULES, TUTOR_RULES, learner_notes, question, verse_notes};
 
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 pub type Result<T> = std::result::Result<T, Error>;

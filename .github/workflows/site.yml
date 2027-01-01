@@ -4,7 +4,7 @@ name: Site
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/site.yml"]
+    paths: ["site/**", ".github/workflows/site.yml", "tools/update_list.py"]
   release:
     types: [published]
   workflow_dispatch:
@@ -40,6 +40,11 @@ jobs:
           tag="$(gh release list --exclude-drafts -L 1 --json tagName -q '.[0].tagName')"
           gh release view "$tag" --json tagName,assets -q '{tag: .tagName, files: [.assets[] | {name, url, size}]}' > site/release.json
           cat site/release.json
+          # The app looks for newer versions in update.json. A release without signatures gives no automatic update.
+          mkdir signatures
+          gh release download "$tag" -p '*.sig' -D signatures || echo "No signatures in $tag"
+          mkdir -p site/public
+          python3 tools/update_list.py site/release.json signatures site/public/update.json
         env:
           GH_TOKEN: ${{ github.token }}
       - run: bun install --frozen-lockfile && bun run build

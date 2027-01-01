@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { askClaude, call, canAskHere, message, openAssistant, type Assistant, type Attempt, type Verse } from './api';
+  import { askClaude, call, canAskHere, message, openAssistant, type Answer, type Assistant, type Attempt, type Verse } from './api';
   import { study } from './study.svelte';
   import Translations from './Translations.svelte';
 
@@ -13,6 +13,8 @@
   let asking = $state(false);
   let answer = $state('');
   let notice = $state('');
+  let pasting = $state(false);
+  let pasted = $state('');
 
   const names: Record<Assistant, string> = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini' };
   const unsaved = $derived(text.trim() !== (attempt?.text ?? ''));
@@ -40,15 +42,39 @@
     if (unsaved && text.trim()) await save();
   }
 
+  function show(reply: Answer, saved = '') {
+    answer = reply.text;
+    const notes = reply.updated.length ? `Notes updated: ${reply.updated.join(', ')}. See them under Memory.` : '';
+    notice = [saved, notes, reply.problem].filter(Boolean).join(' ');
+  }
+
+  /** Fills in what was copied. If the phone doesn't allow that, the learner pastes it themselves. */
+  async function paste() {
+    answer = notice = '';
+    pasting = true;
+    pasted = await navigator.clipboard.readText().catch(() => '');
+  }
+
+  async function saveReply() {
+    try {
+      const reply = await call('take_reply', { verse: verse.id, reply: pasted });
+      attempt = await call('latest_attempt', { verse: verse.id });
+      const kept = attempt?.feedback.some((f) => f.text === reply.text);
+      show(reply, !reply.text ? '' : kept ? 'The reply is saved under your translation.' : 'The reply isn’t kept, because this verse has no translation yet.');
+      if (kept) answer = ''; // It is already on screen, above.
+      pasting = false;
+      pasted = '';
+    } catch (e) {
+      notice = message(e);
+    }
+  }
+
   async function ask() {
     asking = true;
     answer = notice = '';
     try {
       await saveBeforeAsking();
-      const reply = await askClaude(verse.id, question);
-      answer = reply.text;
-      const saved = reply.updated.length ? `Claude updated its notes: ${reply.updated.join(', ')}. See them under Memory.` : '';
-      notice = [saved, reply.problem].filter(Boolean).join(' ');
+      show(await askClaude(verse.id, question));
     } catch (e) {
       notice = message(e);
     }
@@ -61,7 +87,7 @@
       await saveBeforeAsking();
       await navigator.clipboard.writeText(await call('question', { verse: verse.id, text: question }));
       await openAssistant(assistant);
-      notice = `Copied. Paste it into ${names[assistant]} and send it.`;
+      notice = `Copied. Paste it into ${names[assistant]} and send it. Then copy the reply and come back here.`;
     } catch (e) {
       notice = message(e);
     }
@@ -82,7 +108,7 @@
   {#if showReference}<Translations {verse} />{/if}
   {#each attempt?.feedback ?? [] as f}
     <div class="feedback">
-      <h3>Feedback saved by Claude</h3>
+      <h3>Feedback on your translation</h3>
       <p dir="auto">{f.text}</p>
     </div>
   {/each}
@@ -102,7 +128,18 @@
       {#each Object.entries(names) as [id, name] (id)}<option value={id}>{name}</option>{/each}
     </select>
     <button onclick={copyAndOpen}>Copy and open {names[assistant]}</button>
+    {#if !pasting}<button onclick={paste}>Paste the reply</button>{/if}
   </div>
+  {#if pasting}
+    <label class="stack">
+      <span>The reply</span>
+      <textarea rows="6" dir="auto" bind:value={pasted} placeholder="Hold here and choose Paste"></textarea>
+    </label>
+    <div class="row">
+      <button class="primary" disabled={!pasted.trim()} onclick={saveReply}>Save the reply</button>
+      <button onclick={() => { pasting = false; pasted = notice = ''; }}>Cancel</button>
+    </div>
+  {/if}
   <div aria-live="polite">
     {#if answer}<p class="answer" dir="auto">{answer}</p>{/if}
     {#if notice}<p class={{ muted: !!answer }}>{notice}</p>{/if}

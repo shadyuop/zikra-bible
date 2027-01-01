@@ -12,6 +12,12 @@
     "windows": [{ "title": "Zikra Bible", "width": 1280, "height": 880, "minWidth": 380, "minHeight": 520 }],
     "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; media-src blob:; img-src 'self' media: http://media.localhost; connect-src 'self' ipc: http://ipc.localhost media: http://media.localhost" }
   },
+  "plugins": {
+    "updater": {
+      "endpoints": ["https://shadyuop.github.io/zikra-bible/update.json"],
+      "pubkey": ""
+    }
+  },
   "bundle": {
     "active": true,
     "targets": ["app"],

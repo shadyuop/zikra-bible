@@ -165,6 +165,8 @@ type Requests = {
   save_attempt: [{ verse: string; text: string }, Attempt];
   latest_attempt: [{ verse: string }, Attempt | null];
   question: [{ verse: string; text: string }, string];
+  /** Saves a reply the learner pasted from another app. */
+  take_reply: [{ verse: string; reply: string }, Answer];
   memory: [object, Note[]];
   save_memory: [{ topic: Topic; original: string; text: string }, Note[]];
   export: [object, string];
@@ -222,10 +224,19 @@ const assistantUrls: Record<Assistant, string> = {
   gemini: 'https://gemini.google.com/app',
 };
 
-export async function openAssistant(assistant: Assistant): Promise<void> {
-  if (inApp) await invoke('open_assistant', { url: assistantUrls[assistant] });
-  else window.open(assistantUrls[assistant], '_blank', 'noopener');
+/** Opens a page in the browser. The app only allows the assistants and the feedback form. */
+export async function openPage(url: string): Promise<void> {
+  if (inApp) await invoke('open_page', { url });
+  else window.open(url, '_blank', 'noopener');
 }
+
+export const openAssistant = (assistant: Assistant) => openPage(assistantUrls[assistant]);
+
+/** The number of a newer version on GitHub, if there is one. */
+export const findUpdate = async () => (inApp ? ((await invoke<string | null>('find_update')) ?? undefined) : undefined);
+
+/** On a computer this restarts the app. On Android it downloads the file in the browser. */
+export const installUpdate = () => invoke<void>('install_update');
 
 export function message(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

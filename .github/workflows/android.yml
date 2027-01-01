@@ -2,8 +2,7 @@
 name: Android
 
 on:
-  push:
-    branches: [android]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -30,20 +29,30 @@ jobs:
           bun run tauri android init --ci
           bun run tauri icon src-tauri/icons/icon.png
           bun run tauri android build --ci --apk --split-per-abi --target aarch64 --target x86_64
-      # A new key each time: enough to try the app, but one build can't be installed over another.
-      - name: Sign for trying
+      # With the project's own key, each version can be installed over the one before. Without it, such as in a copy
+      # of the project, a new key is made that is enough to try the app.
+      - name: Sign
+        env:
+          KEY_FILE: ${{ secrets.ANDROID_KEY_FILE }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
-          keytool -genkeypair -keystore trial.jks -storepass android -alias trial -keyalg RSA -validity 10000 -dname CN=Trial
+          if [ -n "$KEY_FILE" ]; then
+            base64 -d <<< "$KEY_FILE" > key.jks
+          else
+            export KEY_PASSWORD=android
+            keytool -genkeypair -keystore key.jks -storepass:env KEY_PASSWORD -alias trial -keyalg RSA -validity 10000 -dname CN=Trial
+          fi
           mkdir apk
           for abi in arm64 x86_64; do
             "$tools/zipalign" -P 16 4 app/src-tauri/gen/android/app/build/outputs/apk/$abi/release/*.apk aligned.apk
             "$tools/zipalign" -c -P 16 4 aligned.apk
-            "$tools/apksigner" sign --ks trial.jks --ks-pass pass:android --out apk/Zikra-Bible-$abi.apk aligned.apk
+            "$tools/apksigner" sign --ks key.jks --ks-pass env:KEY_PASSWORD --out apk/Zikra-Bible-$abi.apk aligned.apk
             "$tools/aapt2" dump badging apk/Zikra-Bible-$abi.apk | grep -E "^package|dkVersion|permission|native-code|application-label:"
+            "$tools/apksigner" verify --print-certs apk/Zikra-Bible-$abi.apk | grep SHA-256
             rm aligned.apk
           done
-          rm apk/*.idsig
+          rm key.jks apk/*.idsig
           ls -l apk
       - uses: actions/upload-artifact@v7
         with:

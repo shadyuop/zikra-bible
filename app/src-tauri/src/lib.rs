@@ -1,6 +1,7 @@
 //! The app around the screens, on computers and phones.
 
 mod claude;
+mod update;
 
 use std::{
     io::Write,
@@ -11,7 +12,7 @@ use std::{
 
 use serde_json::Value;
 use study_core::{
-    Answer, Media, Store, content, default_db_path, dispatch, media_type, now, question_with_memory,
+    Answer, Media, Store, content, default_db_path, dispatch, media_type, now, question,
 };
 use tauri::{AppHandle, Manager, State, http::Response};
 use tauri_plugin_dialog::DialogExt;
@@ -23,6 +24,9 @@ const ASSISTANTS: [&str; 3] = [
     "https://chatgpt.com/",
     "https://gemini.google.com/app",
 ];
+
+/// The feedback form, which the learner fills in themselves.
+const FORMS: &str = "https://docs.google.com/forms/";
 
 type Shared = Mutex<Store>;
 
@@ -45,7 +49,7 @@ async fn ask_claude(
     store: State<'_, Shared>,
 ) -> Result<Answer, String> {
     let (shown, prompt) = with_store(&store, |s| {
-        Ok((s.memory.notes()?, question_with_memory(s, &verse, &text)?))
+        Ok((s.memory.notes()?, question(s, &verse, &text)?))
     })?;
     let reply = claude::ask(&claude::find()?, &prompt).await?;
     with_store(&store, |s| Ok(s.memory.take_updates(&shown, &reply)))
@@ -95,9 +99,9 @@ fn prepare_chapter(book: &str, number: u32, media: State<Arc<Media>>) -> Result<
 }
 
 #[tauri::command]
-fn open_assistant(url: &str, app: AppHandle) -> Result<(), String> {
-    if !ASSISTANTS.contains(&url) {
-        return Err("unknown assistant".into());
+fn open_page(url: &str, app: AppHandle) -> Result<(), String> {
+    if !ASSISTANTS.contains(&url) && !url.starts_with(FORMS) {
+        return Err("unknown page".into());
     }
     app.opener()
         .open_url(url, None::<&str>)
@@ -122,8 +126,10 @@ fn open_progress(app: &AppHandle) -> study_core::Result<()> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .plugin(tauri_plugin_dialog::init())
+    let app = tauri::Builder::default();
+    #[cfg(desktop)]
+    let app = app.plugin(tauri_plugin_updater::Builder::new().build());
+    app.plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| open_progress(app.handle()).map_err(|e| e as _))
@@ -144,10 +150,12 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             call,
             ask_claude,
-            open_assistant,
+            open_page,
             open_memory_folder,
             prepare_chapter,
-            save_progress
+            save_progress,
+            update::find_update,
+            update::install_update
         ])
         .run(tauri::generate_context!())
         .expect("the app starts");

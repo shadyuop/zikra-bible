@@ -9,7 +9,7 @@ use rusqlite::{Connection, OptionalExtension, Row, params};
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    Lemma, Memory, Result, content,
+    Answer, Lemma, Memory, Note, Result, TUTOR_RULES, content,
     schedule::{Card, Grade},
 };
 
@@ -316,23 +316,30 @@ impl Store {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    pub fn current_verse(&self) -> Result<String> {
-        let saved: Option<String> = self
+    fn setting(&self, key: &str) -> Result<Option<String>> {
+        Ok(self
             .db
-            .query_row("SELECT value FROM settings WHERE key = 'verse'", [], |r| {
+            .query_row("SELECT value FROM settings WHERE key = ?1", [key], |r| {
                 r.get(0)
             })
-            .optional()?;
-        Ok(saved.unwrap_or_else(|| "Gen.1.1".into()))
+            .optional()?)
+    }
+
+    fn set_setting(&self, key: &str, value: &str) -> Result<()> {
+        self.db.execute(
+            "INSERT OR REPLACE INTO settings (key, value) VALUES (?1, ?2)",
+            [key, value],
+        )?;
+        Ok(())
+    }
+
+    pub fn current_verse(&self) -> Result<String> {
+        Ok(self.setting("verse")?.unwrap_or_else(|| "Gen.1.1".into()))
     }
 
     pub fn set_current_verse(&self, verse: &str) -> Result<()> {
         content().title(verse)?;
-        self.db.execute(
-            "INSERT OR REPLACE INTO settings (key, value) VALUES ('verse', ?1)",
-            [verse],
-        )?;
-        Ok(())
+        self.set_setting("verse", verse)
     }
 
     pub fn save_attempt(&self, verse: &str, text: &str, now: i64) -> Result<Attempt> {
@@ -376,6 +383,47 @@ impl Store {
             })?
             .collect::<rusqlite::Result<_>>()?;
         Ok(Some(attempt))
+    }
+
+    /// A question to copy into an assistant. Remembers the notes in it, because the reply may come much later.
+    pub fn copy_question(&self, verse: &str, question: &str) -> Result<String> {
+        let text = crate::question(self, verse, question)?;
+        self.set_setting(
+            "shown_notes",
+            &serde_json::to_string(&self.memory.notes()?)?,
+        )?;
+        Ok(text)
+    }
+
+    /// Saves a reply the learner pasted: changed notes to memory, and the rest under their translation, if there is one.
+    pub fn take_reply(&self, verse: &str, reply: &str, now: i64) -> Result<Answer> {
+        if reply.trim().is_empty() {
+            return Err("Paste the reply first.".into());
+        }
+        if reply.contains(TUTOR_RULES.lines().next().unwrap_or_default()) {
+            return Err("This is the question, not the reply. Copy the assistant’s answer, then paste it here.".into());
+        }
+        let mut shown: Vec<Note> = match self.setting("shown_notes")? {
+            Some(notes) => serde_json::from_str(&notes)?,
+            None => self.memory.notes()?,
+        };
+        let answer = self.memory.take_updates(&shown, reply);
+        // The conversation may go on, and its next reply builds on what this one changed.
+        for note in self.memory.notes()? {
+            if answer.updated.contains(&note.topic)
+                && let Some(old) = shown.iter_mut().find(|n| n.topic == note.topic)
+            {
+                *old = note;
+            }
+        }
+        self.set_setting("shown_notes", &serde_json::to_string(&shown)?)?;
+        if let Some(attempt) = self.latest_attempt(verse)?
+            && !answer.text.is_empty()
+            && !attempt.feedback.iter().any(|f| f.text == answer.text)
+        {
+            self.add_feedback(attempt.id, &answer.text, now)?;
+        }
+        Ok(answer)
     }
 
     pub fn add_feedback(&self, attempt_id: i64, text: &str, now: i64) -> Result<()> {

@@ -6,13 +6,17 @@ An app for computers and Android phones, for learning Biblical Hebrew and New Te
 
 **See it: https://shadyuop.github.io/zikra-bible/**
 
+Created by Shady Sa3id Samuel (شادي سعيد رياض صموئيل).
+
 ## Download the alpha
 
 Get it from [Releases](https://github.com/shadyuop/zikra-bible/releases). The Hebrew Old Testament came in alpha 1, and the Greek New Testament in alpha 2. The app is not signed yet, so your computer warns you the first time.
 
 - **Windows 10 or 11**: run the `.exe` file. If Windows says it protected your PC, choose **More info**, then **Run anyway**. If Smart App Control is on, Windows blocks the app completely.
 - **Mac**: open the `.dmg` file and drag Zikra Bible to Applications. The first time you open it, macOS blocks it: go to **System Settings → Privacy & Security** and choose **Open Anyway**.
-- **Android**: open the `.apk` file on your phone and allow installing from that app. Play Protect may warn you, because the app isn't from Google Play. A later version can't be installed over this one yet, so move your progress with **Memory → Export**.
+- **Android**: open the `.apk` file on your phone and allow installing from that app. Play Protect may warn you, because the app isn't from Google Play. To move from alpha 2, first save your progress with **Memory → Export**, then remove alpha 2, install the new version and import the file. Later versions install over the one before.
+
+From alpha 3, the app checks the project's website for a newer release when it opens, and offers it when there is one. On a computer it replaces itself and opens again; on Android it downloads the new file. Only this check is automatic: nothing is installed until you choose **Update**.
 
 Pictures and recordings download the first time you open a chapter, so you need the internet then.
 
@@ -46,8 +50,8 @@ export PATH="$HOME/.cargo/bin:$HOME/.bun/bin:$PATH"
 - Publish a version to try:
 
   1. Commit your changes.
-  2. Run `python3 tools/release.py 0.1.0-alpha.3`. It sets the number everywhere, tests, and pushes a tag. GitHub builds the Mac and Windows installers in about 20 minutes and makes a draft that only you can see.
-  3. Read the draft under [Releases](https://github.com/shadyuop/zikra-bible/releases) and choose **Publish release**.
+  2. Run `python3 tools/release.py 0.1.0-alpha.3`. It sets the number everywhere, tests, and pushes a tag. GitHub builds the Mac, Windows and Android files in about 20 minutes and makes a draft that only you can see.
+  3. Read the draft under [Releases](https://github.com/shadyuop/zikra-bible/releases) and choose **Publish release**. The website then offers its files, and the app offers it as an update.
 
   The numbers go `0.1.0-alpha.1`, `alpha.2`, … while big parts are missing, then `beta.1`, … while only mistakes are being fixed, then `0.1.0`. The app shows its number at the bottom of every screen. The installers are not signed, so both systems warn before the first start.
 

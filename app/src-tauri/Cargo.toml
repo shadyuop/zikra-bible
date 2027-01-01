@@ -9,6 +9,8 @@ name = "study_app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [dependencies]
+semver = "1"
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 study-core = { path = "../../crates/core" }
 tauri = { version = "2", features = [] }
@@ -16,6 +18,11 @@ tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
 tauri-plugin-opener = "2"
 tokio = { version = "1", features = ["io-util", "process", "time"] }
+ureq = "3.6.1"
+
+# Only computers can replace the app from inside it.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-updater = "2"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

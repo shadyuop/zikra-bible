@@ -1,9 +1,10 @@
-# Tests every push on Mac and Windows. A tag such as v0.1.0-alpha.1 also makes a draft release with installers.
+# Tests every change to the app on Mac, Windows and Android. A tag such as v0.1.0-alpha.1 also makes a draft release.
 name: Build
 
 on:
   push:
     branches: [main]
+    paths-ignore: ["site/**", "docs/**", "*.md", ".github/workflows/site.yml"]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -17,13 +18,15 @@ jobs:
       matrix:
         include:
           - os: macos-latest
-            args: --target universal-apple-darwin --bundles dmg
+            args: --target universal-apple-darwin --bundles app,dmg
             targets: aarch64-apple-darwin x86_64-apple-darwin
-            files: target/universal-apple-darwin/release/bundle/dmg/*.dmg
+            files: |
+              target/universal-apple-darwin/release/bundle/dmg/*.dmg
+              target/universal-apple-darwin/release/bundle/macos/*.app.tar.gz*
           - os: windows-latest
             args: --target x86_64-pc-windows-msvc --bundles nsis
             targets: x86_64-pc-windows-msvc
-            files: target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+            files: target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe*
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -40,8 +43,15 @@ jobs:
       - run: bun run build
         working-directory: app
       - run: cargo test --workspace
-      - run: bun run tauri build ${{ matrix.args }}
+      # With the project's key, this also makes the signed files that the app updates itself from.
+      - name: Build the installers
         working-directory: app
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          signed=false; if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then signed=true; fi
+          bun run tauri build ${{ matrix.args }} --config "{\"bundle\":{\"createUpdaterArtifacts\":$signed}}"
       # Installs the app as a learner would, opens it, and keeps a picture of its window.
       - name: Try the Windows installer
         if: runner.os == 'Windows'
@@ -71,9 +81,15 @@ jobs:
           path: ${{ matrix.files }}
           if-no-files-found: error
 
+  android:
+    uses: ./.github/workflows/android.yml
+    permissions:
+      contents: read
+    secrets: inherit
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v8
@@ -81,11 +97,20 @@ jobs:
           path: installers
           pattern: "*-latest"
           merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+          path: apk
       # "v0.1.0-alpha.2" is titled "Zikra Bible 0.1.0 alpha 2". Alphas and betas are marked as not finished.
       - run: |
+          # Artifacts keep their folders when one system sends files from two.
+          mkdir files
+          find installers -type f -exec mv {} files/ \;
+          mv apk/Zikra-Bible-arm64.apk "files/Zikra Bible_${GITHUB_REF_NAME#v}_android.apk"
+          ls -l files
           title=$(sed -E 's/^v//; s/-([a-z]+)\./ \1 /' <<< "$GITHUB_REF_NAME")
           case "$GITHUB_REF_NAME" in *-*) early=--prerelease ;; *) early= ;; esac
-          gh release create "$GITHUB_REF_NAME" installers/* --draft $early --title "Zikra Bible $title" --generate-notes
+          gh release create "$GITHUB_REF_NAME" files/* --draft $early --title "Zikra Bible $title" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

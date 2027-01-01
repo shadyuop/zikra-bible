@@ -33,7 +33,7 @@
 </script>
 
 <div class="stack">
-  <p>Claude reads these notes before it answers you, and updates them when it learns something new about your Hebrew or Greek. You can change them too.</p>
+  <p>These notes go with every question you ask Claude, ChatGPT or Gemini. When you paste the reply back, the app updates them with anything new about your Hebrew or Greek. You can change them too.</p>
   {#each saved as note (note.topic)}
     <section class="panel stack">
       <label class="stack">

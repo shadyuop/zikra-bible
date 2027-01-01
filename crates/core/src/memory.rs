@@ -35,7 +35,7 @@ pub struct Note {
     pub text: String,
 }
 
-/// Claude's reply once its memory updates are taken out and saved.
+/// An assistant's reply once its memory updates are taken out and saved.
 #[derive(Debug, PartialEq, Serialize)]
 pub struct Answer {
     pub text: String,
@@ -81,6 +81,9 @@ impl Memory {
     /// Replaces a note, unless it no longer says `original`. The version before is kept beside it.
     pub fn save(&self, topic: Topic, original: &str, text: &str) -> Result<()> {
         let (now, text, name) = (self.read(topic)?, text.trim(), topic.name());
+        if now == text {
+            return Ok(());
+        }
         if now != original.trim() {
             return Err(
                 format!("The {name} note changed in the meantime, so it wasn't replaced. Check it under Memory.").into(),
@@ -91,9 +94,6 @@ impl Memory {
                 "The {name} note is too long. Keep it under {MAX_CHARS} characters."
             )
             .into());
-        }
-        if now == text {
-            return Ok(());
         }
         fs::write(
             self.dir.join(format!("{name}.previous.md")),
@@ -107,7 +107,7 @@ impl Memory {
     }
 
     /// Takes `<memory topic="...">` blocks out of a reply and saves them.
-    /// `before` is what Claude was shown, so edits made while it was thinking are kept.
+    /// `before` is what the assistant was shown, so edits made since then are kept.
     pub fn take_updates(&self, before: &[Note], reply: &str) -> Answer {
         let mut answer = Answer {
             text: String::new(),
@@ -116,21 +116,23 @@ impl Memory {
         };
         let mut rest = reply;
         while let Some((text, block)) = rest.split_once("<memory topic=\"") {
-            answer.text.push_str(text);
+            answer.text.push_str(without_open_fence(text));
             let parsed = block.split_once("</memory>").and_then(|(block, after)| {
-                rest = after;
+                rest = without_close_fence(after);
                 block.split_once("\">")
             });
             let Some((name, text)) = parsed else {
                 answer.problem =
-                    Some("Claude's memory update was incomplete, so it wasn't saved.".into());
+                    Some("The update to your notes was incomplete, so it wasn't saved.".into());
                 if !block.contains("</memory>") {
                     rest = "";
                 }
                 continue;
             };
             let Some(note) = before.iter().find(|n| n.topic.name() == name) else {
-                answer.problem = Some(format!("Claude tried to update an unknown note: {name}."));
+                answer.problem = Some(format!(
+                    "The reply tried to update an unknown note: {name}."
+                ));
                 continue;
             };
             if note.text == text.trim() {
@@ -145,4 +147,17 @@ impl Memory {
         answer.text = answer.text.trim().to_string();
         answer
     }
+}
+
+/// The update comes in a code block, whose "```" lines aren't part of the answer.
+fn without_open_fence(text: &str) -> &str {
+    match text.trim_end().rsplit_once('\n') {
+        Some((before, last)) if last.trim_start().starts_with("```") => before,
+        None if text.trim_start().starts_with("```") => "",
+        _ => text,
+    }
+}
+
+fn without_close_fence(text: &str) -> &str {
+    text.trim_start().strip_prefix("```").unwrap_or(text)
 }

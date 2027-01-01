@@ -174,7 +174,9 @@
   /* In a short window the new word comes first, so that its two choices need no scrolling. */
   @media (min-width: 44.01rem) and (max-width: 60rem) and (max-height: 58rem) { .previewing .scene { order: 1; } }
   @media (max-width: 44rem) {
-    .layout { gap: 0.9rem; padding-bottom: var(--player); }
+    .layout { gap: 0.9rem; }
+    /* The end of the page stays clear of the player. */
+    :global(main:has(.layout)) { margin-bottom: var(--player); }
     .scene { margin: -1rem -1rem 0; border: 0; border-radius: 0; background: none; }
     .picture { aspect-ratio: 16 / 10; }
     .picture > p { display: none; }

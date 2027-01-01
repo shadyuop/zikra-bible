@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Credits from './Credits.svelte';
+  import About from './About.svelte';
   import Grammar from './Grammar.svelte';
   import Memory from './Memory.svelte';
   import Read from './Read.svelte';
@@ -8,7 +8,9 @@
   import Languages from './Languages.svelte';
   import Icon, { type IconName } from './Icon.svelte';
   import PlacePicker from './PlacePicker.svelte';
+  import NewVersion from './NewVersion.svelte';
   import { study } from './study.svelte';
+  import { update } from './update.svelte';
 
   type Screen = 'read' | 'cards' | 'words' | 'grammar' | 'memory';
   let screen = $state<Screen>('read');
@@ -24,6 +26,7 @@
   ]);
 
   study.load();
+  update.lookQuietly();
 
   // Reviews fall due while the app is open.
   $effect(() => {
@@ -51,6 +54,7 @@
 </header>
 
 <main>
+  <NewVersion />
   {#if study.error}
     <p class="error" role="alert">{study.error}</p>
   {/if}
@@ -66,7 +70,7 @@
     {:else}
       <Grammar {topic} />
     {/if}
-    <Credits />
+    <About />
   {:else if !study.error}
     <p class="muted">Loading the Bible…</p>
   {/if}

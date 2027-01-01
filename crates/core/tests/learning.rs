@@ -1,7 +1,6 @@
 use serde_json::json;
 use study_core::{
     Grade, Kind, Media, Progress, Status, Store, Testament, Topic, content, dispatch,
-    question_with_memory,
 };
 
 const DAY: i64 = 86_400;
@@ -302,7 +301,7 @@ fn claude_reads_and_updates_the_notes_about_the_learner() {
     s.memory
         .save(Topic::Grammar, "", "- mixes up wayyiqtol")
         .unwrap();
-    let prompt = question_with_memory(&s, "Gen.1.2", "").unwrap();
+    let prompt = study_core::question(&s, "Gen.1.2", "").unwrap();
     assert!(prompt.contains("- mixes up wayyiqtol"));
     assert!(prompt.contains(&format!("{} (1×)", content().lemma("H8064").unwrap().lemma)));
 
@@ -350,6 +349,52 @@ fn memory_updates_never_lose_the_answer_or_the_learners_edits() {
             .save(Topic::Grammar, "", &"x".repeat(6001))
             .is_err()
     );
+}
+
+#[test]
+fn a_pasted_reply_is_saved_with_the_translation_and_the_notes() {
+    let (_dir, s) = store();
+    let verse = "Jhn.1.1";
+    s.memory
+        .save(Topic::Weaknesses, "", "- the article")
+        .unwrap();
+    s.save_attempt(verse, "في البدء كان الكلمة", 1).unwrap();
+    let question = s.copy_question(verse, "").unwrap();
+    assert!(
+        s.take_reply(verse, &question, 2).is_err(),
+        "the question itself"
+    );
+    assert!(s.take_reply(verse, "  ", 2).is_err());
+    assert_eq!(s.memory.notes().unwrap()[1].text, "- the article");
+
+    let reply = |note: &str| {
+        format!(
+            "أحسنت!\n\n```xml\n<memory topic=\"weaknesses\">\n{note}\n</memory>\n<memory topic=\"grammar\">\n- λόγος\n</memory>\n```\n"
+        )
+    };
+    let first = s.take_reply(verse, &reply("- word order"), 2).unwrap();
+    assert_eq!((first.text.as_str(), first.problem), ("أحسنت!", None));
+    assert_eq!(s.memory.notes().unwrap()[1].text, "- word order");
+    // The same reply again adds nothing, and the conversation can go on.
+    s.take_reply(verse, &reply("- word order"), 3).unwrap();
+    let next = s.take_reply(verse, &reply("- cases"), 4).unwrap();
+    assert_eq!(next.updated, [Topic::Weaknesses]);
+    let saved = s.latest_attempt(verse).unwrap().unwrap().feedback;
+    assert_eq!(saved.len(), 1);
+
+    // What the learner wrote since then is kept.
+    s.memory.save(Topic::Weaknesses, "- cases", "mine").unwrap();
+    let late = s.take_reply(verse, &reply("- late"), 5).unwrap();
+    assert!(late.problem.is_some());
+    assert_eq!(s.memory.notes().unwrap()[1].text, "mine");
+    // Without a translation, the answer is still shown.
+    let alone = s.take_reply("Jhn.1.2", "Use the article.", 6).unwrap();
+    assert_eq!(alone.text, "Use the article.");
+
+    // Separate blocks, and code that belongs to the answer.
+    let blocks = "```\nλόγος\n```\nGood.\n```\n<memory topic=\"strengths\">- a</memory>\n```\n```\n<memory topic=\"grammar\">- b</memory>\n```";
+    let answer = s.take_reply(verse, blocks, 7).unwrap();
+    assert_eq!(answer.text, "```\nλόγος\n```\nGood.");
 }
 
 #[test]

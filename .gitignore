@@ -1,6 +1,7 @@
 target/
 node_modules/
 app/dist/
+site/public/update.json
 app/src-tauri/gen/
 reference/
 .DS_Store

@@ -3,7 +3,7 @@
 
 Numbers go alpha.1, alpha.2, … while big parts are still missing, then beta.1, … while only mistakes are being fixed,
 then 0.1.0 itself. Commit your changes first. This sets the number, tests, and pushes a tag. GitHub then builds the
-Mac and Windows installers and makes a draft release, which nobody sees until you publish it.
+Mac, Windows and Android files and makes a draft release, which nobody sees until you publish it.
 """
 import os
 import pathlib
