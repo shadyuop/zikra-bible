@@ -25,7 +25,7 @@ def find(text, last=False):
     (SCREENS / "last.xml").write_text(xml, encoding="utf-8")
     nodes = re.findall(r"<node [^>]*>", xml)
     for node in reversed(nodes) if last else nodes:
-        label = " ".join(re.findall(r'(?:text|content-desc)="([^"]*)"', node))
+        label = " ".join(re.findall(r'(?:text|content-desc)="([^"]*)"', node)).strip()
         if re.search(text, label):
             x1, y1, x2, y2 = map(int, re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', node).groups())
             if x2 > x1 and y2 > y1:
@@ -65,13 +65,11 @@ def main():
     tap("^Cards")
     picture("3-cards")
     tap("^Memory")
-    for _ in range(6):
-        if find("^Export"):
-            break
+    for _ in range(5):  # To the end, so that the tabs don't cover the button.
         adb("shell", "input", "swipe", "500", "1500", "500", "500", "300")
         time.sleep(1)
     picture("4-memory")
-    tap("^Export")
+    tap("^Export$")
     picture("5-export")
     tap("(?i)^save")
     wait("Your progress is saved")
