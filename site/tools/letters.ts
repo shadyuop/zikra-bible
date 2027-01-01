@@ -16,6 +16,7 @@ const words: [name: string, script: Script, text: string][] = [
   ['bereshit', 'hebrew', 'בְּרֵאשִׁית'],
   ['arche', 'greek', 'Ἐν ἀρχῇ'],
   ['badi', 'arabic', 'فِي الْبَدْءِ'],
+  ['zikra', 'arabic', 'ذِكرى'],
   ['hen', 'coptic', 'ϧⲉⲛ ⲧ̀ⲁⲣⲭⲏ'],
   ['resh', 'hebrew', 'ר'], ['alef', 'hebrew', 'א'], ['shin', 'hebrew', 'שׁ'],
   ['ra', 'arabic', 'ر'], ['hamza', 'arabic', 'أ'], ['sin', 'arabic', 'س'],

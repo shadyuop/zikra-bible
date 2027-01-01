@@ -41,17 +41,24 @@ function solid(name: Letter, material: THREE.Material): THREE.Mesh {
   return mesh;
 }
 
-/** Pictures 0 to 75 open the scroll, 76 to 159 lay it down and raise the light, and 160 to 243 bring out the glass. */
-const FRAMES = 244;
-/** Which picture belongs to each moment. At the end they run backwards, and everything returns into the scroll. */
+/** Pictures 0 to 75 open the scroll, 76 to 159 raise the light, 160 to 247 turn the scroll into a codex as day comes, and 248 to 335 bring out the glass. */
+const FRAMES = 336;
+/** The codex lies open here, and the film waits while John is written in it. */
+const OPEN = 206;
+/** Which picture belongs to each moment. At the end they run backwards, and the glass returns into the book. */
 const FILM: [time: number, picture: number][] = [
-  [0.08, 0], [0.92, 60], [1.5, 75], [1.56, 76], [2.02, 136], [3.9, 159], [3.95, 160], [4.42, 224], [5.95, 243],
-  [6.02, 224], [6.24, 160], [6.28, 136], [6.52, 76], [6.56, 60], [6.9, 0],
+  [0.08, 0], [0.92, 60], [1.5, 75], [1.56, 76], [2.02, 136], [2.84, 159], [2.88, 160], [3.34, OPEN], [3.78, OPEN], [4.05, 247], [4.07, 248],
+  [4.48, 312], [5.9, 335], [6.0, 312], [6.36, 248], [6.38, 247], [6.62, 228], [7, 212],
 ];
 /** The corners of the parchment when it has opened, from 0 to 1: top left, top right, bottom right, bottom left. */
 const PARCHMENT = [[0.545, 0.305], [0.803, 0.312], [0.785, 0.728], [0.52, 0.708]] as const;
+/** The edges of the codex's left and right page, each from its outer or inner side in reading order: points along the top, then along the bottom. */
+const PAGES = [
+  [[[0.268, 0.476], [0.335, 0.449], [0.415, 0.433], [0.462, 0.455], [0.488, 0.5]], [[0.268, 0.688], [0.34, 0.662], [0.43, 0.648], [0.49, 0.682], [0.532, 0.728]]],
+  [[[0.496, 0.495], [0.53, 0.45], [0.568, 0.431], [0.65, 0.442], [0.722, 0.455]], [[0.55, 0.735], [0.592, 0.69], [0.64, 0.664], [0.73, 0.664], [0.818, 0.683]]],
+] as const;
 /** The middle of the open scroll, and of the light above it once it lies on the table. */
-const MIDDLE = { x: 2.72, y: -0.1 }, ABOVE = { x: 2.05, y: 0.95 };
+const MIDDLE = { x: 2.72, y: -0.1 }, ABOVE = { x: 2.05, y: 0.95 }, DAY = { x: 0.95, y: 0.7 };
 
 const backdrop = {
   vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }',
@@ -60,23 +67,23 @@ const backdrop = {
     uniform sampler2D map, next;
     uniform float between;
     uniform vec4 box; // Where the picture is on the screen: left, bottom, width, height.
-    uniform float mirror, dim, time, fade, quiet;
+    uniform float mirror, dim, time, fade, day, gap;
     float random(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     void main() {
       vec2 p = (at - box.xy) / box.zw;
       vec2 q = vec2(mirror > 0.5 ? 1.0 - p.x : p.x, p.y);
       q = clamp(q, 0.002, 0.998);
       vec3 colour = mix(texture2D(map, q).rgb, texture2D(next, q).rgb, between);
-      vec3 night = vec3(0.012, 0.018, 0.035);
+      vec3 night = mix(vec3(0.012, 0.018, 0.035), vec3(0.925, 0.893, 0.84), day);
       float inside = smoothstep(0.0, 0.16, p.y) * smoothstep(1.0, 0.88, p.y);
-      colour = mix(night, colour, mix(1.0, inside, fade) * step(0.0, p.y) * step(p.y, 1.0));
+      colour = mix(night, colour, mix(1.0, inside, fade) * mix(1.0, smoothstep(1.0, 0.72, p.y), gap) * step(0.0, p.y) * step(p.y, 1.0));
       // Where the picture ends inside the window, it fades into the night.
-      float sides = mix(1.0, smoothstep(0.0, 0.12, p.x), step(0.001, box.x)) * mix(1.0, smoothstep(1.0, 0.9, p.x), step(box.x + box.z, 0.999));
+      float sides = mix(1.0, smoothstep(0.0, 0.12, p.x), smoothstep(0.0, 0.04, box.x)) * mix(1.0, smoothstep(1.0, 0.9, p.x), smoothstep(1.0, 0.96, box.x + box.z));
       colour = mix(night, colour, sides);
       colour *= dim;
-      // A quiet place for the words: the glass fades out before it reaches them.
+      // A quiet place for the words by day, where a window stands behind them.
       float aside = mirror > 0.5 ? 1.0 - at.x : at.x;
-      colour = mix(colour, night, quiet * smoothstep(0.54, 0.4, aside) * smoothstep(0.3, 0.42, at.y));
+      colour = mix(colour, night, 0.8 * day * (1.0 - fade) * smoothstep(0.52, 0.32, aside));
       colour += (random(at * 900.0 + fract(time)) - 0.5) * 0.012; // Hides bands of colour.
       gl_FragColor = vec4(colour, 1.0);
     }`,
@@ -146,7 +153,7 @@ export class Scene {
   private readonly front = new THREE.Group();
   private readonly backdrop = new THREE.ShaderMaterial({
     ...backdrop, depthTest: false, depthWrite: false, toneMapped: false,
-    uniforms: { map: { value: null }, next: { value: null }, between: { value: 0 }, box: { value: new THREE.Vector4() }, mirror: { value: 0 }, dim: { value: 1 }, time: { value: 0 }, fade: { value: 0 }, quiet: { value: 0 } },
+    uniforms: { map: { value: null }, next: { value: null }, between: { value: 0 }, box: { value: new THREE.Vector4() }, mirror: { value: 0 }, dim: { value: 1 }, time: { value: 0 }, fade: { value: 0 }, day: { value: 0 }, gap: { value: 0 } },
   });
   /** The picture of this moment and the one after it, which are blended. */
   private readonly video = [new THREE.Texture(), new THREE.Texture()];
@@ -167,6 +174,9 @@ export class Scene {
   side: 1 | -1 = 1;
   private pointer = new THREE.Vector2();
   private lean = new THREE.Vector2();
+  /** How fast the reader scrolls, from -1 to 1. What floats leans with it. */
+  private rush = 0;
+  private last = 0;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -181,8 +191,8 @@ export class Scene {
     back.frustumCulled = false;
     back.renderOrder = -10;
 
-    this.inks = ([['he', 'genesis']] as const).map(([language, verse]) => {
-      const uniforms = { map: { value: ink(language, verse) }, reveal: { value: 0 }, rtl: { value: language === 'he' ? 1 : 0 }, strength: { value: 1 } };
+    this.inks = ([['he', 'genesis', 0], ['grc', 'john', 0], ['grc', 'john', 1]] as const).map(([language, verse, page]) => {
+      const uniforms = { map: { value: ink(language, verse, page) }, reveal: { value: 0 }, rtl: { value: language === 'he' ? 1 : 0 }, strength: { value: 1 } };
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ ...writing, uniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
       mesh.renderOrder = -5;
       return { mesh, uniforms };
@@ -240,16 +250,23 @@ export class Scene {
 
   /** Draws the cards' faces in the page's language, and puts the writing on the right side's parchment. */
   async dress(arabic: boolean) {
-    for (const { mesh } of this.inks) {
-      const at = PARCHMENT.map(([x, y]) => [(x - 0.5) * 16 * this.side, (0.5 - y) * 9] as const);
-      const [a, b, c, d] = this.side === 1 ? at : [at[1], at[0], at[3], at[2]];
-      const geometry = new THREE.BufferGeometry();
-      geometry.setAttribute('position', new THREE.Float32BufferAttribute([a, b, c, d].flatMap((p) => [p![0], p![1], 0]), 3));
-      geometry.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
-      geometry.setIndex([0, 3, 1, 1, 3, 2]);
+    const [topLeft, topRight, bottomRight, bottomLeft] = PARCHMENT;
+    const parchment = [[topLeft, topRight], [bottomLeft, bottomRight]], pages = this.side === 1 ? PAGES : [...PAGES].reverse();
+    [parchment, ...pages].forEach((edges, n) => {
+      // On the mirrored side the film is turned over, but the writing isn't.
+      const [top, bottom] = edges.map((edge) => {
+        const line = edge.map(([x, y]) => new THREE.Vector3((x! - 0.5) * 16 * this.side, (0.5 - y!) * 9, 0));
+        return new THREE.CatmullRomCurve3(this.side === 1 ? line : line.reverse());
+      }) as [THREE.CatmullRomCurve3, THREE.CatmullRomCurve3];
+      const geometry = new THREE.PlaneGeometry(1, 1, 24, 8), at = geometry.getAttribute('position'), uv = geometry.getAttribute('uv');
+      for (let i = 0; i < at.count; i++) {
+        const { x, y } = top.getPoint(uv.getX(i)).lerp(bottom.getPoint(uv.getX(i)), 1 - uv.getY(i));
+        at.setXYZ(i, x, y, 0);
+      }
+      const mesh = this.inks[n]!.mesh;
       mesh.geometry.dispose();
       mesh.geometry = geometry;
-    }
+    });
     await Promise.all(words.map(async (word, i) => {
       const drawn = await card(word, arabic), { front, back } = this.cards[i]!;
       front.map?.dispose();
@@ -269,42 +286,58 @@ export class Scene {
 
     const film = this.show(along(t, FILM));
     const open = clamp(film / 50), risen = clamp((film - 76) / 50);
+    const day = between(film, 164, 182), codex = between(film, 168, 204);
+    this.rush = mix(this.rush, clamp((t - this.last) * 30, -1, 1) * float, 0.12);
+    this.last = t;
+    this.lean.lerp(this.pointer, 0.06);
 
-    // Where the picture is: over the whole window on a wide screen, and the scroll alone above the words on a tall one.
-    const zoom = track(t, [[0, 1], [1.1, 1], [2, 1.05], [3, 1.02], [4.2, 1.07], [6, 1.02], [7, 1.06]]);
-    const width = (wide ? Math.min(Math.max(W, (H * 16) / 9), ((H * 16) / 9) * 1.14) : Math.min(W / 0.56, H * 1.04)) * zoom, height = (width * 9) / 16;
-    const focus = 0.5 + (this.side * MIDDLE.x) / 16;
-    const spare = W - width;
-    const left = wide ? (this.side === 1 ? Math.max(spare, W * 0.69 - width * focus) : Math.min(0, W * 0.31 - width * focus)) : W / 2 - width * focus;
-    const top = wide ? (H - height) * 0.5 : H * 0.3 - height / 2;
+    // Where the picture is: over the whole window on a wide screen, and alone above the words on a tall one. It never stands quite still.
+    const zoom = track(t, [[0, 1.02], [1.1, 1.03], [2, 1.09], [3, 1.03], [7, 1.03]]) + Math.sin(seconds * 0.22 * float) * 0.008 * float;
+    const full = wide ? Math.min(Math.max(W, (H * 16) / 9), ((H * 16) / 9) * 1.14) : Math.min(W / 0.56, H * 1.04);
+    const width = full * mix(1, wide ? 0.8 : 0.78, codex) * zoom, height = (width * 9) / 16;
+    const focus = 0.5 + (this.side * (wide ? MIDDLE.x : mix(MIDDLE.x, 0.72, codex))) / 16;
+    const night = this.side === 1 ? Math.max(W - width, W * 0.69 - width * focus) : Math.min(0, W * 0.31 - width * focus);
+    const bright = this.side === 1 ? W * 1.04 - width : W * -0.04;
+    const left = (wide ? mix(night, bright, codex) : W / 2 - width * focus) - this.lean.x * W * 0.012 * float;
+    const top = (wide ? Math.max(mix((H - height) * 0.5, H - height * 0.985, codex), H - height) : H * 0.3 - height / 2) - this.lean.y * H * 0.008 * float;
     this.camera.position.set(0, 0, this.distance);
     this.camera.setViewOffset(width, height, -left, -top, W, H);
 
-    const busy = between(t, 1.75, 2.1) * (1 - between(t, 5.9, 6.05)), glass = between(film, 190, 224);
+    const busy = between(t, 1.75, 2.1) * (1 - day);
     const u = this.backdrop.uniforms;
     u.box!.value.set(left / W, 1 - (top + height) / H, width / W, height / H);
     u.mirror!.value = this.side === 1 ? 0 : 1;
     u.dim!.value = mix(1, 0.78, busy);
     u.time!.value = seconds * float;
     u.fade!.value = wide ? 0 : 1;
-    u.quiet!.value = wide ? between(film, 176, 204) : 0;
+    u.day!.value = day;
+    u.gap!.value = wide ? clamp(top / H / 0.01) : 0;
 
-    const [genesis] = this.inks;
-    genesis!.uniforms.reveal!.value = between(t, 0.98, 1.36);
-    genesis!.uniforms.strength!.value = 1 - between(t, 1.5, 1.56);
-    genesis!.mesh.visible = t > 0.98 && t < 1.56;
+    // Genesis is written on the scroll, and John in the codex.
+    const write = (i: number, from: number, to: number, gone: number) => {
+      const { uniforms, mesh } = this.inks[i]!;
+      uniforms.reveal!.value = between(t, from, to);
+      uniforms.strength!.value = 1 - between(t, gone - 0.05, gone);
+      mesh.visible = t > from && t < gone;
+    };
+    write(0, 0.98, 1.36, 1.56);
+    write(1, 3.34, 3.56, 3.78);
+    write(2, 3.44, 3.66, 3.78);
 
-    const middle = { x: mix(MIDDLE.x, ABOVE.x, ease(risen)) * this.side, y: mix(MIDDLE.y, ABOVE.y, ease(risen)) };
+    this.gold.color.set('#eba93a').lerp(new THREE.Color('#b06a10'), day);
+    this.gold.emissiveIntensity = mix(0.38, 0.12, day);
+    this.blue.color.set('#86aef5').lerp(new THREE.Color('#2a5cc0'), day);
+
+    const middle = { x: mix(mix(MIDDLE.x, ABOVE.x, ease(risen)), DAY.x, codex) * this.side, y: mix(mix(MIDDLE.y, ABOVE.y, ease(risen)), DAY.y, codex) };
     this.glow.position.set(middle.x, middle.y, 0);
     this.glow.scale.setScalar(mix(5, 10, open));
-    this.glow.material.opacity = open * (0.1 + 0.03 * Math.sin(seconds * 1.1 * float)) * (1 - glass * 0.5);
+    this.glow.material.opacity = open * (0.1 + 0.03 * Math.sin(seconds * 1.1 * float)) * (1 - day);
 
-    this.lean.lerp(this.pointer, 0.06);
     this.front.position.set(middle.x, middle.y, 0);
-    this.front.rotation.set(this.lean.y * 0.12 * float, this.lean.x * 0.2 * float, 0);
+    this.front.rotation.set(this.lean.y * 0.12 * float - this.rush * 0.3, this.lean.x * 0.2 * float, 0);
     this.key.position.x = (3 + this.lean.x * 6 * float) * this.side;
 
-    this.moveDust(seconds * float, 0.2 + 0.5 * open, middle);
+    this.moveDust(seconds * float, (0.2 + 0.5 * open) * (1 - day * 0.5), middle);
     this.moveWords(t, seconds * float);
     this.moveCards(t, seconds * float);
     this.moveScreens(t, seconds * float);
@@ -361,7 +394,7 @@ export class Scene {
 
     // Its root, letter for letter.
     const columns: [Letter, Letter][] = [['resh', 'ra'], ['alef', 'hamza'], ['shin', 'sin']];
-    const leave = between(t, 2.92, 3.08);
+    const leave = between(t, 2.84, 3.0);
     columns.forEach(([hebrew, arabic], i) => {
       const x = (1 - i) * 1.95, top = between(t, 2.18 + i * 0.05, 2.48 + i * 0.05) * (1 - leave), low = between(t, 2.32 + i * 0.07, 2.62 + i * 0.07) * (1 - leave);
       this.place(hebrew, top, x, 1.55 + bob, 1.6, 1.8, sway, [(1 - i) * 0.9, 0.3]);
@@ -374,17 +407,21 @@ export class Scene {
     });
 
     // John: the same beginning, in every language of the app.
-    const gone = between(t, 3.86, 4.02);
-    const line = (name: Letter, start: number, y: number, size: number, turn: number) => this.place(name, between(t, start, start + 0.24) * (1 - gone), 0, y + bob, 1.6, size, turn, [0, -2.5]);
-    line('arche', 3.12, 1.4, 1.15, sway);
-    line('badi', 3.2, 0.0, 1.1, -sway);
-    line('hen', 3.28, -1.4, 0.85, sway);
+    const gone = between(t, 3.76, 3.92);
+    const rise = (name: Letter, start: number, x: number, y: number, size: number, turn: number) =>
+      this.place(name, between(t, start, start + 0.24) * (1 - gone), x, y + bob, 1, size, turn, [0, -1.2]);
+    rise('arche', 3.36, -0.2, 2.45, 1.25, sway);
+    rise('badi', 3.44, 1.55, 1.0, 1.0, -sway);
+    rise('hen', 3.5, -1.9, 1.0, 0.72, sway);
+
+    // The name of the app stands over the book at the end.
+    this.place('zikra', between(t, 6.4, 6.68), 0.3, 1.5 + bob, 1, 2.3, sway, [0.3, -1.6]);
   }
 
   private moveCards(t: number, seconds: number) {
     const turn = (t - 4.5) * 7.4;
     this.cards.forEach(({ group }, i) => {
-      const out = between(t, 4.34 + i * 0.02, 4.52 + i * 0.02) * (1 - between(t, 4.98 + i * 0.01, 5.12 + i * 0.01));
+      const out = between(t, 4.4 + i * 0.02, 4.58 + i * 0.02) * (1 - between(t, 4.98 + i * 0.01, 5.12 + i * 0.01));
       // They pass along an arc, and each turns over as it reaches the middle.
       const place = i - turn - 0.4, angle = place * 0.78;
       group.visible = out > 0.01 && Math.abs(angle) < 2.2;

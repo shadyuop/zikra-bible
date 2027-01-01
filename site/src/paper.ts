@@ -22,15 +22,16 @@ const styles = {
 };
 export type Language = keyof typeof styles;
 
-/** Verses as they stand on the parchment: dark ink on nothing, with the first word larger. */
-export function ink(language: Language, verse: keyof typeof verses): THREE.CanvasTexture {
+/** Verses as they stand on a page: dark ink on nothing, with the first word larger. The second page goes on where the first ended. */
+export function ink(language: Language, verse: keyof typeof verses, page = 0): THREE.CanvasTexture {
   return texture(1280, 1120, (c, w, h) => {
-    const { font, size: normal, line, rtl } = styles[language], size = normal * 1.5;
+    const { font, size: normal, line, rtl } = styles[language], size = normal * (verse === 'john' ? 1.95 : 1.5);
     const [left, right] = [70, w - 70];
     c.direction = rtl ? 'rtl' : 'ltr';
     c.textAlign = rtl ? 'right' : 'left';
     c.fillStyle = '#2a1708';
-    let y = 190, x = rtl ? right : left;
+    const top = verse === 'john' ? 220 : 190;
+    let y = top, x = rtl ? right : left, at = 0;
     verses[verse].text.join(' ').split(' ').forEach((word, i) => {
       const scale = i === 0 ? 1.45 : 1;
       c.font = `${size * scale}px ${font}`;
@@ -39,8 +40,9 @@ export function ink(language: Language, verse: keyof typeof verses): THREE.Canva
         y += size * line * 1.02;
         x = rtl ? right : left;
       }
+      if (y >= h - 130 && at < page) [at, y] = [at + 1, top];
       c.globalAlpha = 0.8 + Math.random() * 0.2; // A pen doesn't write evenly.
-      if (y < h - 70) c.fillText(word, x, y);
+      if (at === page && y < h - 70) c.fillText(word, x, y);
       x += (wide + size * 0.3) * (rtl ? -1 : 1);
     });
   });
