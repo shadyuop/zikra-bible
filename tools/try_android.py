@@ -99,11 +99,12 @@ def main():
     adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
     wait("5 new words|4 new words", 60)
     picture("6-opened-again")
-    # Hebrew pages turn to the right.
-    tap("^Reading$")
+    # Without new words, the verse itself is there at once. Hebrew pages turn to the right.
+    tap("^New words$")
+    wait("^Pictures$")
     swipe("right")
     wait("^Genesis 1:2")
-    picture("9-reading")
+    picture("9-verse")
     swipe("left")
     tap("^Genesis 1:1")
     tap("^New Testament")
@@ -118,8 +119,9 @@ def main():
     wait("^John 1:2")
     swipe("right")
     wait("^John 1:1")
-    picture("10-reading-greek")
-    tap("^Learning$")
+    picture("10-greek-verse")
+    tap("^New words$")
+    wait("^Learn this word$")
     picture("8-greek")
 
 
