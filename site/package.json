@@ -1,0 +1,26 @@
+{
+  "name": "zikra-bible-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "letters": "bun tools/letters.ts",
+    "frames": "bun tools/frames.ts",
+    "build": "tsc --noEmit && vite build"
+  },
+  "dependencies": {
+    "@fontsource-variable/alexandria": "^6.0.3",
+    "@fontsource/amiri": "^6.0.2",
+    "@fontsource/gentium-plus": "^6.0.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.188.0",
+    "harfbuzzjs": "^1.6.4",
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wawoff2": "^2.0.1"
+  }
+}
