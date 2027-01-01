@@ -7,16 +7,14 @@ export interface View {
   sounds: boolean;
   /** Colours Greek words by case instead of word class. */
   cases: boolean;
-  /** Shows each verse to read, without its new words. */
-  reading: boolean;
-  /** While reading: the verse's picture, each word's meaning under it, and translations next to each other. */
-  scene: boolean;
-  under: boolean;
+  /** Teaches a verse's new words before the verse, marks them in it, and asks for the learner's translation. */
+  newWords: boolean;
+  /** Translations next to each other, not one under another. */
   beside: boolean;
 }
 
 const KEY = 'view';
-const defaults: View = { pictures: true, colours: true, arabic: false, sounds: false, cases: false, reading: false, scene: true, under: true, beside: true };
+const defaults: View = { pictures: true, colours: true, arabic: false, sounds: false, cases: false, newWords: true, beside: true };
 
 function saved(): Partial<View> {
   try {

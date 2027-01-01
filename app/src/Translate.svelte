@@ -1,13 +1,20 @@
+<script lang="ts" module>
+  /** Translations not saved yet, by verse, so that leaving a verse doesn't lose them. */
+  const drafts = new Map<string, string>();
+</script>
+
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { askClaude, call, canAskHere, message, openAssistant, type Answer, type Assistant, type Attempt, type Verse } from './api';
   import { study } from './study.svelte';
+  import { view } from './view.svelte';
   import Translations from './Translations.svelte';
 
   let { verse }: { verse: Verse } = $props();
 
-  let text = $state('');
-  let attempt = $state.raw<Attempt | null>(null);
+  let text = $state(untrack(() => drafts.get(verse.id)) ?? '');
   let showReference = $state(false);
+  let attempt = $state.raw<Attempt | null>(null);
   let question = $state('');
   let assistant = $state<Assistant>('claude');
   let asking = $state(false);
@@ -17,11 +24,18 @@
   let pasted = $state('');
 
   const names: Record<Assistant, string> = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini' };
+  /** An empty question asks about the learner's translation, which is hidden without the new words. */
+  const unasked = $derived(!view.newWords && !question.trim());
   const unsaved = $derived(text.trim() !== (attempt?.text ?? ''));
 
   study.run(async () => {
     attempt = await call('latest_attempt', { verse: verse.id });
-    text = attempt?.text ?? '';
+    text ||= attempt?.text ?? '';
+  });
+
+  $effect(() => {
+    if (unsaved && text.trim()) drafts.set(verse.id, text);
+    else drafts.delete(verse.id);
   });
 
   // Claude can save feedback from its own window while this screen is open.
@@ -94,40 +108,44 @@
   }
 </script>
 
-<section class="panel stack">
-  <label class="stack">
-    <h2>Your translation</h2>
-    <textarea rows="3" dir="auto" bind:value={text} placeholder="Arabic or English"></textarea>
-  </label>
-  <div class="row">
-    <button class="primary" disabled={!unsaved || !text.trim()} onclick={() => study.run(save)}>
-      {attempt && !unsaved ? 'Saved' : 'Save translation'}
-    </button>
-    <button onclick={() => (showReference = !showReference)}>{showReference ? 'Hide' : 'Show'} translations</button>
-  </div>
-  {#if showReference}<Translations {verse} />{/if}
-  {#each attempt?.feedback ?? [] as f}
-    <div class="feedback">
-      <h3>Feedback on your translation</h3>
-      <p dir="auto">{f.text}</p>
+{#if view.newWords}
+  <section class="panel stack">
+    <label class="stack">
+      <h2>Your translation</h2>
+      <textarea rows="3" dir="auto" bind:value={text} placeholder="Arabic or English"></textarea>
+    </label>
+    <div class="row">
+      <button class="primary" disabled={!unsaved || !text.trim()} onclick={() => study.run(save)}>
+        {attempt && !unsaved ? 'Saved' : 'Save translation'}
+      </button>
+      <button onclick={() => (showReference = !showReference)}>{showReference ? 'Hide' : 'Show'} translations</button>
     </div>
-  {/each}
-</section>
+    {#if showReference}<Translations {verse} />{/if}
+    {#each attempt?.feedback ?? [] as f}
+      <div class="feedback">
+        <h3>Feedback on your translation</h3>
+        <p dir="auto">{f.text}</p>
+      </div>
+    {/each}
+  </section>
+{:else}
+  <section class="panel stack" aria-label="Translations"><Translations {verse} /></section>
+{/if}
 
 <section class="panel stack">
   <label class="stack">
     <h2>Ask for help</h2>
-    <textarea rows="2" dir="auto" bind:value={question} placeholder="Leave empty to have your translation checked"></textarea>
+    <textarea rows="2" dir="auto" bind:value={question} placeholder={view.newWords ? 'Leave empty to have your translation checked' : 'Ask about this verse'}></textarea>
   </label>
   <div class="row">
     {#if canAskHere}
-      <button class="primary" disabled={asking} onclick={ask}>{asking ? 'Claude is thinking…' : 'Ask Claude here'}</button>
+      <button class="primary" disabled={asking || unasked} onclick={ask}>{asking ? 'Claude is thinking…' : 'Ask Claude here'}</button>
       <span class="muted">or</span>
     {/if}
     <select aria-label="Assistant" bind:value={assistant}>
       {#each Object.entries(names) as [id, name] (id)}<option value={id}>{name}</option>{/each}
     </select>
-    <button onclick={copyAndOpen}>Copy and open {names[assistant]}</button>
+    <button disabled={unasked} onclick={copyAndOpen}>Copy and open {names[assistant]}</button>
     {#if !pasting}<button onclick={paste}>Paste the reply</button>{/if}
   </div>
   {#if pasting}

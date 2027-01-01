@@ -5,7 +5,7 @@
   import Read from './Read.svelte';
   import Cards from './Cards.svelte';
   import Words from './Words.svelte';
-  import Mode from './Mode.svelte';
+  import NewWordsSwitch from './NewWordsSwitch.svelte';
   import Languages from './Languages.svelte';
   import Icon, { type IconName } from './Icon.svelte';
   import PlacePicker from './PlacePicker.svelte';
@@ -56,7 +56,7 @@
   <h1 class="hidden">Zikra Bible</h1>
   {#if study.progress && study.content}<PlacePicker chosen={() => (screen = 'read')} />{/if}
   {#if study.content}<Languages />{/if}
-  {#if study.content && screen === 'read'}<Mode />{/if}
+  {#if study.content && screen === 'read'}<NewWordsSwitch />{/if}
   <nav aria-label="Screens">
     {#each tabs as [id, label, icon] (id)}
       <button aria-current={screen === id ? 'page' : undefined} onclick={() => (screen = id)}>
@@ -111,7 +111,8 @@
   main { max-width: 78rem; margin: 0 auto; padding: 1.25rem 1.5rem 2rem; }
   .error { margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 10px; background: var(--warn-bg); }
   @media (max-width: 44rem) {
-    header { justify-content: center; padding: calc(0.4rem + env(safe-area-inset-top)) 1rem 0.4rem; }
+    /* The right side is kept for the translations button. */
+    header { justify-content: center; gap: 0 0.25rem; padding: calc(0.4rem + env(safe-area-inset-top)) 3.25rem 0.4rem 0.5rem; }
     main { padding: 1rem 1rem calc(var(--tabs) + 1.5rem); }
     nav {
       position: fixed;

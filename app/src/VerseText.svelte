@@ -65,7 +65,8 @@
             {#if showArabic() && arabicUnder(word)}<span class="under arabic" lang="ar">{arabicUnder(word)}</span>{/if}
             {#if showEnglish(arabicUnder(word))}<span class="under" lang="en" dir="ltr">{word.gloss}</span>{/if}
           {/if}
-          {#if study.isNew(word.lemma_id)}<span class="dot new" title="New word"></span>
+          {#if !view.newWords}<!-- Only the verse. -->
+          {:else if study.isNew(word.lemma_id)}<span class="dot new" title="New word"></span>
           {:else if status === 'learning'}<span class="dot" title="Learning"></span>{/if}
         </button>
         {#if word.audio && !phone.current}
@@ -77,8 +78,9 @@
     {/each}
   </div>
 
-  {#if phone.current}
-    <details><summary class="muted small">What the colours and dots mean</summary>{@render legendItems()}</details>
+  {#if !view.colours && !byCase && !view.newWords}<!-- Nothing to explain. -->
+  {:else if phone.current}
+    <details><summary class="muted small">What the colours {view.newWords ? 'and dots ' : ''}mean</summary>{@render legendItems()}</details>
   {:else}
     {@render legendItems()}
   {/if}
@@ -94,8 +96,10 @@
         </span>
       {/each}
     {/if}
-    <span><b class="dot new"></b>New word</span>
-    <span><b class="dot"></b>Learning</span>
+    {#if view.newWords}
+      <span><b class="dot new"></b>New word</span>
+      <span><b class="dot"></b>Learning</span>
+    {/if}
   </div>
 {/snippet}
 

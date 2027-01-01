@@ -2,7 +2,7 @@
 
 Learn the Bible in its original languages. *Zikra* is Arabic for "remembrance", from the same root as Hebrew זָכַר, "to remember".
 
-An app for computers and Android phones, for learning Biblical Hebrew and New Testament Greek by translating the Bible, with help from Arabic. **Learning** teaches a verse's new words before you translate it; **Reading** shows only the verse, with each word's meaning under it, its picture, and translations side by side. On a touch screen, swipe to turn to another verse: to the right in Hebrew, to the left in Greek. It covers the Old Testament in Hebrew and Aramaic, and the New Testament in Greek (Scrivener's Received Text, which the Van Dyck is close to).
+An app for computers and Android phones, for learning Biblical Hebrew and New Testament Greek by translating the Bible, with help from Arabic. With **New words** on, it teaches a verse's new words before you translate it; off, it goes straight from verse to verse. On a touch screen, swipe to turn to another verse: to the right in Hebrew, to the left in Greek. It covers the Old Testament in Hebrew and Aramaic, and the New Testament in Greek (Scrivener's Received Text, which the Van Dyck is close to).
 
 **See it: https://shadyuop.github.io/zikra-bible/**
 
