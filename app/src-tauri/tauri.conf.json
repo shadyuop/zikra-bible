@@ -15,7 +15,7 @@
   "plugins": {
     "updater": {
       "endpoints": ["https://shadyuop.github.io/zikra-bible/update.json"],
-      "pubkey": ""
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDMwOUY0RjBCOEJCMjdBQjQKUldTMGVyS0xDMCtmTUVvc3BoQVQrdkNEcFBxek8xVjFDUmdGQ25uUHcza1k5Zk9rSmY0UWw0cjgK"
     }
   },
   "bundle": {
