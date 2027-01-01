@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { giveFeedback, hasFeedback } from './feedback';
+  import { giveFeedback } from './feedback';
   import { study } from './study.svelte';
   import { spoken, update } from './update.svelte';
 </script>
@@ -9,7 +9,7 @@
   <p>Created by Shady Sa3id Samuel</p>
   <p lang="ar"><bdi>إعداد شادي سعيد رياض صموئيل</bdi></p>
   <div class="row">
-    {#if hasFeedback}<button onclick={() => study.run(giveFeedback)}>Send feedback</button>{/if}
+    <button onclick={() => study.run(giveFeedback)}>Send feedback</button>
     <button disabled={update.busy} onclick={update.look}>Check for updates</button>
     <span role="status">{#if !update.version}{update.notice}{/if}</span>
   </div>
