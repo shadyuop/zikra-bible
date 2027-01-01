@@ -17,6 +17,7 @@
     list: 'M9 7h11M9 12h11M9 17h11M4.5 7v.1M4.5 12v.1M4.5 17v.1',
     grammar: 'M12 5v4M12 9H6v4M12 9h6v4M4 13h4v5H4ZM16 13h4v5h-4Z',
     languages: 'M4 6h9M8.5 4v2M11.5 6c-.7 3.6-3.3 6.3-7 8M6 9c1.2 2.2 3 3.9 5.5 5M12.5 20l4-10 4 10M14 16.5h5',
+    columns: 'M4 5h16v14H4ZM12 5v14',
     memory: 'M6 4h12v16l-6-4-6 4Z',
   };
   export type IconName = keyof typeof shapes;

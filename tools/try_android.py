@@ -39,6 +39,10 @@ def wait(text, seconds=60, last=False):
     while time.time() < end:
         if place := find(text, last):
             return place
+        # The emulator's own home screen can freeze before its messages are turned off. Ours must not be excused.
+        if find("^Pixel Launcher isn.t responding") and (button := find("^Wait$")):
+            print("The emulator's home screen froze; told it to wait.")
+            adb("shell", "input", "tap", *map(str, button))
         time.sleep(2)
     picture("missing")
     sys.exit(f"“{text}” never appeared.")
@@ -46,6 +50,14 @@ def wait(text, seconds=60, last=False):
 
 def tap(text, last=False):
     adb("shell", "input", "tap", *map(str, wait(text, last=last)))
+    time.sleep(2)
+
+
+def swipe(to):
+    """One finger across the verse, clear of the edges that the phone keeps for going back."""
+    left, right = "250", "850"
+    start, end = (left, right) if to == "right" else (right, left)
+    adb("shell", "input", "swipe", start, "1150", end, "1150", "200")
     time.sleep(2)
 
 
@@ -87,6 +99,12 @@ def main():
     adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
     wait("5 new words|4 new words", 60)
     picture("6-opened-again")
+    # Hebrew pages turn to the right.
+    tap("^Reading$")
+    swipe("right")
+    wait("^Genesis 1:2")
+    picture("9-reading")
+    swipe("left")
     tap("^Genesis 1:1")
     tap("^New Testament")
     tap("^John")
@@ -95,6 +113,13 @@ def main():
     tap("^Verse 1$")
     wait("^John 1:1")
     time.sleep(12)
+    # Greek pages turn to the left.
+    swipe("left")
+    wait("^John 1:2")
+    swipe("right")
+    wait("^John 1:1")
+    picture("10-reading-greek")
+    tap("^Learning$")
     picture("8-greek")
 
 

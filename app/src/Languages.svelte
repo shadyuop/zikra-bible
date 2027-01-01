@@ -41,5 +41,5 @@
   label span { display: grid; }
   input { width: 1.25rem; height: 1.25rem; accent-color: var(--accent); }
   strong { font-size: 1.1rem; direction: ltr; text-align: left; }
-  @media (max-width: 44rem) { .languages { position: absolute; right: 0.5rem; bottom: 0.4rem; } .menu { right: 0.25rem; } }
+  @media (max-width: 44rem) { .languages { position: absolute; right: 0.5rem; top: calc(0.4rem + env(safe-area-inset-top)); } .menu { right: 0.25rem; } }
 </style>

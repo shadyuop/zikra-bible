@@ -5,6 +5,7 @@
   import Read from './Read.svelte';
   import Cards from './Cards.svelte';
   import Words from './Words.svelte';
+  import Mode from './Mode.svelte';
   import Languages from './Languages.svelte';
   import Icon, { type IconName } from './Icon.svelte';
   import PlacePicker from './PlacePicker.svelte';
@@ -44,6 +45,7 @@
   <h1 class="hidden">Zikra Bible</h1>
   {#if study.progress && study.content}<PlacePicker chosen={() => (screen = 'read')} />{/if}
   {#if study.content}<Languages />{/if}
+  {#if study.content && screen === 'read'}<Mode />{/if}
   <nav aria-label="Screens">
     {#each tabs as [id, label, icon] (id)}
       <button aria-current={screen === id ? 'page' : undefined} onclick={() => (screen = id)}>

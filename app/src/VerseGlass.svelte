@@ -57,7 +57,7 @@
   p { position: relative; font-size: 1.75rem; line-height: 1.6; text-align: center; }
   .long { font-size: 1.35rem; }
   /* The longest verses would push the new word off a phone's screen. */
-  @media (max-width: 44rem) { p { max-height: min(30dvh, 100dvh - 31rem); overflow-y: auto; font-size: 1.6rem; line-height: 1.5; } .long { font-size: 1.3rem; } }
+  @media (max-width: 44rem) { p { max-height: min(30dvh, 100dvh - 34rem); overflow-y: auto; font-size: 1.6rem; line-height: 1.5; } .long { font-size: 1.3rem; } }
   p button { min-height: 0; padding: 0 0.2rem; border: 0; border-radius: 8px; background: none; color: inherit; line-height: inherit; }
   p button:disabled { opacity: 1; }
   p button.learning { background: var(--gold); color: #2b1f00; }

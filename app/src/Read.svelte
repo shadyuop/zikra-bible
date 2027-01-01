@@ -7,9 +7,12 @@
   import VerseGlass from './VerseGlass.svelte';
   import VerseText from './VerseText.svelte';
   import WordDetails from './WordDetails.svelte';
-  import { mediaUrl } from './api';
+  import ReadVerse from './ReadVerse.svelte';
+  import { language, mediaUrl } from './api';
   import { howRead, reading, speeds } from './player.svelte';
   import { study } from './study.svelte';
+  import { swipe } from './swipe';
+  import { view } from './view.svelte';
 
   let { openTopic }: { openTopic: (id: string) => void } = $props();
 
@@ -20,7 +23,7 @@
 
   // Each verse starts with its new words, if it has any.
   let skipped = $state('');
-  const previewing = $derived(newWords > 0 && skipped !== verse.id);
+  const previewing = $derived(!view.reading && newWords > 0 && skipped !== verse.id);
 
   /** The word that NewWords shows now. */
   const learning = $derived(verse.words.find((w) => study.isNew(w.lemma_id))?.lemma_id);
@@ -28,6 +31,8 @@
   let selected = $state<{ verse: string; n: number }>();
   const word = $derived(selected?.verse === verse.id ? verse.words.find((w) => w.n === selected!.n) : undefined);
   let missingScene = $state('');
+  const scene = $derived(missingScene === verse.id ? null : verse.scene);
+  const pictured = $derived(!view.reading || (view.scene && !!scene));
 
   const heard = $derived(howRead(verse));
   const playing = $derived(reading.playing && reading.verse === verse.id);
@@ -43,11 +48,24 @@
     return () => reading.stop();
   });
 
+  async function move(step: 1 | -1) {
+    const verse = step === 1 ? next : previous;
+    if (!verse) return;
+    await study.goTo(verse);
+    scrollTo(0, 0);
+  }
+
+  /** As a page turns: to the right in Hebrew, to the left in Greek. */
+  function swiped(to: 'left' | 'right') {
+    const forward = language(verse.words[0]!.lemma_id) === 'he' ? 'right' : 'left';
+    move(to === forward ? 1 : -1);
+  }
+
   function onkeydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement;
     if (event.metaKey || event.ctrlKey || event.altKey || target.closest('input, textarea, select')) return;
-    if (event.key === 'ArrowLeft' && previous) study.goTo(previous);
-    else if (event.key === 'ArrowRight' && next) study.goTo(next);
+    if (event.key === 'ArrowLeft' && previous) move(-1);
+    else if (event.key === 'ArrowRight' && next) move(1);
     else if (event.key === ' ' && heard !== 'none' && !target.closest('button, summary')) reading.toggle(verse);
     else return;
     event.preventDefault();
@@ -56,12 +74,16 @@
 
 <svelte:window {onkeydown} />
 
-<div class={['layout', { previewing }]}>
+<div class={['layout', { previewing, 'reader-page': view.reading }]} {@attach swipe(swiped)}>
   <div class="stack main">
     {#if study.cameFrom}
       <div><button class="with-icon" onclick={() => study.goTo(study.cameFrom!)}><Icon name="previous" size={18} />Back to {study.title(study.cameFrom)}</button></div>
     {/if}
-    {#if previewing}
+    {#if view.reading}
+      <section class="panel reading" aria-label={study.title(verse.id)}>
+        <ReadVerse {verse} selected={word?.n} select={(n) => (selected = { verse: verse.id, n })} />
+      </section>
+    {:else if previewing}
       <NewWords {verse} done={() => (skipped = verse.id)} />
     {:else}
       <section class="panel verse" aria-label={study.title(verse.id)}>
@@ -76,20 +98,20 @@
 
   <aside class="stack">
     <section class="scene" aria-label="Picture and recording">
-      <div class="picture">
-        {#if verse.scene && missingScene !== verse.id}
-          <img src={mediaUrl(verse.scene.file)} alt={verse.scene.alt} width="1200" height="900" onerror={() => (missingScene = verse.id)} />
+      {#if pictured}<div class="picture">
+        {#if scene}
+          <img src={mediaUrl(scene.file)} alt={scene.alt} width="1200" height="900" onerror={() => (missingScene = verse.id)} />
         {/if}
         {#if previewing}<VerseGlass {verse} {learning} />{:else}<p>{study.title(verse.id)}</p>{/if}
-      </div>
+      </div>{/if}
       <div class="player">
       <div class="controls">
-        <button class="icon" aria-label="Previous verse" disabled={!previous} onclick={() => study.goTo(previous!)}><Icon name="previous" /></button>
+        <button class="icon" aria-label="Previous verse" disabled={!previous} onclick={() => move(-1)}><Icon name="previous" /></button>
         <button class="primary with-icon listen" disabled={heard === 'none'} onclick={() => reading.toggle(verse)}>
           <Icon name={playing ? 'pause' : 'play'} size={18} />
           {heard === 'none' ? 'No recording' : loading ? 'Loading…' : playing ? 'Pause' : 'Listen'}
         </button>
-        <button class="icon" aria-label="Next verse" disabled={!next} onclick={() => study.goTo(next!)}><Icon name="next" /></button>
+        <button class="icon" aria-label="Next verse" disabled={!next} onclick={() => move(1)}><Icon name="next" /></button>
         {#if phone.current && heard !== 'none'}
           <button class="speed" aria-label="Reading speed: {speedName}. Change" onclick={nextSpeed}>{speedName}<small>{reading.speed}×</small></button>
         {/if}
@@ -136,8 +158,10 @@
 </div>
 
 <style>
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 1.25rem; align-items: start; }
+  /* Up and down stay with the browser; sideways turns to another verse. */
+  .layout { touch-action: pan-y pinch-zoom; display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 1.25rem; align-items: start; }
   .verse { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.25rem; min-height: 21rem; padding: 1.25rem 1.5rem 1.25rem 1rem; }
+  .reading { display: grid; gap: 1.1rem; align-content: start; }
   .scene { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
   .picture { position: relative; aspect-ratio: 4 / 3; background: linear-gradient(#23345c, #5b6f9a); }
   .picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -169,7 +193,7 @@
     .layout, aside, .main { display: flex; flex-direction: column; align-items: stretch; }
     aside, .main { display: contents; }
     .scene { order: -2; }
-    .verse { order: -1; }
+    .verse, .reading { order: -1; }
   }
   /* In a short window the new word comes first, so that its two choices need no scrolling. */
   @media (min-width: 44.01rem) and (max-width: 60rem) and (max-height: 58rem) { .previewing .scene { order: 1; } }
@@ -179,6 +203,7 @@
     :global(main:has(.layout)) { margin-bottom: var(--player); }
     .scene { margin: -1rem -1rem 0; border: 0; border-radius: 0; background: none; }
     .picture { aspect-ratio: 16 / 10; }
+    .reader-page .picture { aspect-ratio: 2.3; }
     .picture > p { display: none; }
     .voice { padding: 0.6rem 1rem 0; }
     .verse { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; min-height: 0; padding: 0.9rem; }
