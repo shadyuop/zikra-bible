@@ -19,7 +19,7 @@ for (const link of all<HTMLAnchorElement>('[data-file]')) {
   const file = __RELEASE__?.files.find((f) => f.name.endsWith(endings[link.dataset.file!]!));
   if (file) {
     link.href = file.url;
-    for (const size of link.querySelectorAll('.size')) size.textContent = `${Math.round(file.size / 1e6)} MB`;
+    for (const size of link.querySelectorAll('.size')) size.textContent = `${Math.round(file.size / 1e6)} MB`, size.before('· ');
   } else if (link.dataset.file === 'android') link.hidden = true;
 }
 all('.soon').forEach((e) => (e.hidden = !document.querySelector<HTMLElement>('[data-file=android]')!.hidden));
@@ -67,13 +67,20 @@ async function start() {
     }
     captions.forEach((caption, i) => {
       const part = time - i;
+      const last = i === sections.length - 1;
       const shown = (i === 0 ? 1 : between(part, 0.1, 0.26)) * (1 - between(part, i === 0 ? 0.5 : 0.82, i === 0 ? 0.72 : 0.96));
-      caption.style.opacity = String(i === sections.length - 1 && part > 0.5 ? 1 : shown);
+      caption.style.opacity = String(last && part > 0.5 ? 1 : shown);
+      if (!still) caption.style.translate = `0 ${(i === 0 ? 0 : (1 - between(part, 0.1, 0.3)) * 3) - (last ? 0 : between(part, i === 0 ? 0.45 : 0.78, 1) * 4)}rem`;
       caption.style.visibility = shown < 0.01 && part < 0.5 || part > 1 ? 'hidden' : '';
     });
     scene.draw(time, now / 1000, still);
   };
   redraw = () => { time = storyTime(sections); draw(performance.now()); };
+  const download = document.querySelector('.download')!;
+  // Day comes with the codex, and night again at the end.
+  const light = () => root.classList.toggle('day', storyTime(sections) > 3.02 && download.getBoundingClientRect().top > 70);
+  addEventListener('scroll', light, { passive: true });
+  light();
   const frame = (now: number) => {
     // Nothing to draw while the features cover the scroll.
     if (canvas.getBoundingClientRect().height && !root.classList.contains('covered')) draw(now);

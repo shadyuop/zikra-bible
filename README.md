@@ -2,7 +2,7 @@
 
 Learn the Bible in its original languages. *Zikra* is Arabic for "remembrance", from the same root as Hebrew זָכַר, "to remember".
 
-A desktop app for learning Biblical Hebrew and New Testament Greek by translating the Bible, with help from Arabic. It covers the Old Testament in Hebrew and Aramaic, and the New Testament in Greek (Scrivener's Received Text, which the Van Dyck is close to).
+An app for computers and Android phones, for learning Biblical Hebrew and New Testament Greek by translating the Bible, with help from Arabic. It covers the Old Testament in Hebrew and Aramaic, and the New Testament in Greek (Scrivener's Received Text, which the Van Dyck is close to).
 
 **See it: https://shadyuop.github.io/zikra-bible/**
 
@@ -12,6 +12,7 @@ Get it from [Releases](https://github.com/shadyuop/zikra-bible/releases). The He
 
 - **Windows 10 or 11**: run the `.exe` file. If Windows says it protected your PC, choose **More info**, then **Run anyway**. If Smart App Control is on, Windows blocks the app completely.
 - **Mac**: open the `.dmg` file and drag Zikra Bible to Applications. The first time you open it, macOS blocks it: go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+- **Android**: open the `.apk` file on your phone and allow installing from that app. Play Protect may warn you, because the app isn't from Google Play. A later version can't be installed over this one yet, so move your progress with **Memory → Export**.
 
 Pictures and recordings download the first time you open a chapter, so you need the internet then.
 
