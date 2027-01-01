@@ -37,7 +37,7 @@
     animation: rise 0.22s ease-out;
   }
   dialog::backdrop { background: rgb(8 14 30 / 0.45); }
-  .content { padding-bottom: env(safe-area-inset-bottom); }
+  .content { padding-bottom: var(--bottom); }
   .bar { position: sticky; top: 0; z-index: 1; display: grid; justify-items: center; background: var(--surface); }
   .bar button { width: 5rem; border-color: transparent; background: none; color: var(--muted); }
   .content :global(.panel) { padding-top: 0; border: 0; }

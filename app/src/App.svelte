@@ -104,7 +104,7 @@
       grid-template-columns: repeat(5, 1fr);
       gap: 0;
       height: var(--tabs);
-      padding: 0.25rem 0.25rem env(safe-area-inset-bottom);
+      padding: 0.25rem 0.25rem var(--bottom);
       border-top: 1px solid var(--line);
       background: var(--surface);
     }

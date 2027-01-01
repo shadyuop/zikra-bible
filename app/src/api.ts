@@ -173,11 +173,12 @@ type Requests = {
   import: [{ file: string }, string];
 };
 
-export const isDesktopApp = isTauri();
+const inApp = isTauri();
+export const isDesktopApp = inApp && !/Android|iPhone|iPad/.test(navigator.userAgent);
 
 export async function call<C extends keyof Requests>(cmd: C, args: Requests[C][0]): Promise<Requests[C][1]> {
   const request = { cmd, ...args };
-  if (isDesktopApp) return invoke('call', { request });
+  if (inApp) return invoke('call', { request });
   const response = await fetch('/api', { method: 'POST', body: JSON.stringify(request) });
   if (!response.ok) throw new Error(await response.text());
   return response.json();
@@ -194,7 +195,7 @@ export async function saveProgress(): Promise<boolean> {
   const day = new Date();
   const two = (n: number) => String(n).padStart(2, '0');
   const name = `zikra-bible-${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}.json`;
-  if (isDesktopApp) return invoke('save_progress', { name });
+  if (inApp) return invoke('save_progress', { name });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([await call('export', {})], { type: 'application/json' }));
   link.download = name;
@@ -206,14 +207,14 @@ export async function saveProgress(): Promise<boolean> {
 export const openMemoryFolder = () => invoke<void>('open_memory_folder');
 
 /** Pictures and recordings are downloaded the first time and then kept on this computer. */
-export const mediaUrl = (file: string) => (isDesktopApp ? convertFileSrc(file, 'media') : `/media/${file}`);
+export const mediaUrl = (file: string) => (inApp ? convertFileSrc(file, 'media') : `/media/${file}`);
 
 /** Asking through Claude Code on this computer is off in published versions: Anthropic's terms don't clearly allow it. */
 export const canAskHere = import.meta.env.VITE_ASK_CLAUDE === '1' && isDesktopApp;
 
 /** Downloads a whole chapter in the background, so that it also works offline. */
 export const prepareChapter = (book: string, number: number) =>
-  isDesktopApp ? invoke<void>('prepare_chapter', { book, number }) : Promise.resolve();
+  inApp ? invoke<void>('prepare_chapter', { book, number }) : Promise.resolve();
 
 const assistantUrls: Record<Assistant, string> = {
   claude: 'https://claude.ai/new',
@@ -222,7 +223,7 @@ const assistantUrls: Record<Assistant, string> = {
 };
 
 export async function openAssistant(assistant: Assistant): Promise<void> {
-  if (isDesktopApp) await invoke('open_assistant', { url: assistantUrls[assistant] });
+  if (inApp) await invoke('open_assistant', { url: assistantUrls[assistant] });
   else window.open(assistantUrls[assistant], '_blank', 'noopener');
 }
 
