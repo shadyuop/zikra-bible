@@ -6,6 +6,7 @@
     "dev": "vite",
     "letters": "bun tools/letters.ts",
     "frames": "bun tools/frames.ts",
+    "book": "bun tools/book.ts",
     "build": "tsc --noEmit && vite build"
   },
   "dependencies": {
