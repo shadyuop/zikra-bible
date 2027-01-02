@@ -15,6 +15,8 @@ const shots = [
   { file: '4-codex', moving: 8.2, quick: 82, slow: 6 },
   { file: '5-pages', moving: 6.4, quick: 64, slow: 24 },
 ];
+/** The page shows every second picture, and none after this one. */
+const step = 2, last = 324;
 const length = 9.95, out = 'public/scroll', work = await mkdtemp(join(tmpdir(), 'frames-'));
 await $`swiftc -O tools/frames.swift -o ${join(work, 'frames')}`.quiet();
 await rm(out, { recursive: true, force: true });
@@ -30,6 +32,7 @@ await Promise.all(shots.map(async ({ file, moving, quick, slow }) => {
   await mkdir(folder);
   await $`${join(work, 'frames')} video/${file}.mp4 ${folder} ${times}`;
   for (const [i, name] of (await readdir(folder)).sort().entries()) {
+    if ((first + i) % step || first + i > last) continue;
     await sharp(join(folder, name)).resize(1600).webp({ quality: 70, effort: 4 }).toFile(join(out, `${String(first + i).padStart(3, '0')}.webp`));
   }
 }));

@@ -53,14 +53,14 @@ async function start() {
   const { Scene } = await import('./scene');
   const canvas = document.querySelector('canvas')!, scene = new Scene(canvas);
   side = (s) => (scene.side = s);
-  dress = (arabic) => scene.dress(arabic);
+  dress = async (arabic) => { await scene.dress(arabic); scene.warm(); };
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let time = storyTime(sections), before = 0, width = 0, height = 0;
 
   const draw = (now: number) => {
     const target = storyTime(sections), passed = Math.min((now - before) / 1000, 0.1);
     before = now;
-    time = still ? target : time + (target - time) * (1 - Math.exp(-passed * 7));
+    time = still ? target : time + (target - time) * (1 - Math.exp(-passed * 14));
     if (canvas.clientWidth !== width || canvas.clientHeight !== height) {
       [width, height] = [canvas.clientWidth, canvas.clientHeight];
       scene.resize(width, height);
@@ -88,7 +88,7 @@ async function start() {
   };
   new IntersectionObserver(([e]) => root.classList.toggle('covered', !e!.isIntersecting)).observe(document.querySelector('.story')!);
   speak(first);
-  await scene.load(() => redraw());
+  await scene.load();
   draw(performance.now());
   root.classList.add('ready');
   requestAnimationFrame(frame);

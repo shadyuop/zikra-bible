@@ -1,5 +1,5 @@
 /**
- * The story: a scroll opens, its words rise out of it, and then the app does.
+ * The story: a scroll opens, its words rise out of it, and it becomes a codex.
  *
  * The scroll is a video, kept as numbered pictures so that it follows the reader's scrolling in both directions. The
  * 3D camera sees the same space as the video: the picture is 16 units wide and 9 high, with its middle at 0, 0, 0.
@@ -41,14 +41,16 @@ function solid(name: Letter, material: THREE.Material): THREE.Mesh {
   return mesh;
 }
 
-/** Pictures 0 to 75 open the scroll, 76 to 159 raise the light, 160 to 247 turn the scroll into a codex as day comes, and 248 to 335 bring out the glass. */
-const FRAMES = 336;
+/** Pictures 0 to 75 open the scroll, 76 to 159 raise the light, 160 to 247 turn the scroll into a codex as day comes, and 248 to 324 bring out the glass. Only every second one is kept, and the picture between is a blend. */
+const LAST = 324, STEP = 2;
+/** How many pictures on each side of this moment are kept unpacked, ready to show. */
+const NEAR = 10;
 /** The codex lies open here, and the film waits while John is written in it. */
 const OPEN = 206;
 /** Which picture belongs to each moment. At the end they run backwards, and the glass returns into the book. */
 const FILM: [time: number, picture: number][] = [
   [0.08, 0], [0.92, 60], [1.5, 75], [1.56, 76], [2.02, 136], [2.84, 159], [2.88, 160], [3.34, OPEN], [3.78, OPEN], [4.05, 247], [4.07, 248],
-  [4.48, 312], [5.9, 335], [6.0, 312], [6.36, 248], [6.38, 247], [6.62, 228], [7, 212],
+  [4.48, 312], [4.9, LAST], [5.0, 312], [5.36, 248], [5.38, 247], [5.62, 228], [6, 212],
 ];
 /** The corners of the parchment when it has opened, from 0 to 1: top left, top right, bottom right, bottom left. */
 const PARCHMENT = [[0.545, 0.305], [0.803, 0.312], [0.785, 0.728], [0.52, 0.708]] as const;
@@ -71,7 +73,7 @@ const backdrop = {
     float random(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     void main() {
       vec2 p = (at - box.xy) / box.zw;
-      vec2 q = vec2(mirror > 0.5 ? 1.0 - p.x : p.x, p.y);
+      vec2 q = vec2(mirror > 0.5 ? 1.0 - p.x : p.x, 1.0 - p.y); // The pictures are stored from the top down.
       q = clamp(q, 0.002, 0.998);
       vec3 colour = mix(texture2D(map, q).rgb, texture2D(next, q).rgb, between);
       vec3 night = mix(vec3(0.012, 0.018, 0.035), vec3(0.925, 0.893, 0.84), day);
@@ -121,30 +123,6 @@ function glowTexture() {
   return new THREE.CanvasTexture(canvas);
 }
 
-/** A picture of the app on a thin sheet of glass with round corners. */
-function screen(file: string, width: number, height: number, radius: number) {
-  const shape = new THREE.Shape();
-  const [x, y] = [-width / 2, -height / 2];
-  shape.moveTo(x + radius, y);
-  shape.lineTo(x + width - radius, y); shape.absarc(x + width - radius, y + radius, radius, -Math.PI / 2, 0);
-  shape.lineTo(x + width, y + height - radius); shape.absarc(x + width - radius, y + height - radius, radius, 0, Math.PI / 2);
-  shape.lineTo(x + radius, y + height); shape.absarc(x + radius, y + height - radius, radius, Math.PI / 2, Math.PI);
-  shape.lineTo(x, y + radius); shape.absarc(x + radius, y + radius, radius, Math.PI, Math.PI * 1.5);
-  const face = new THREE.ShapeGeometry(shape, 16), at = face.getAttribute('position'), uv = face.getAttribute('uv');
-  for (let i = 0; i < at.count; i++) uv.setXY(i, (at.getX(i) - x) / width, (at.getY(i) - y) / height);
-  const map = new THREE.TextureLoader().load(file);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
-  const group = new THREE.Group();
-  const edge = new THREE.ExtrudeGeometry(shape, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.05, bevelSegments: 4, curveSegments: 16 });
-  edge.translate(0, 0, -0.085);
-  const body = new THREE.Mesh(edge, new THREE.MeshStandardMaterial({ color: '#c99a45', metalness: 1, roughness: 0.28 }));
-  const front = new THREE.Mesh(face, new THREE.MeshBasicMaterial({ map, toneMapped: false, color: '#f2f2f2' }));
-  front.position.z = 0.002;
-  group.add(body, front);
-  return group;
-}
-
 export class Scene {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
@@ -158,7 +136,10 @@ export class Scene {
   /** The picture of this moment and the one after it, which are blended. */
   private readonly video = [new THREE.Texture(), new THREE.Texture()];
   private readonly drawn = [-1, -1];
-  private readonly frames: (HTMLImageElement | undefined)[] = new Array(FRAMES);
+  /** The pictures as files, and the few of them that are unpacked. */
+  private readonly files = new Map<number, Blob>();
+  private readonly frames = new Map<number, ImageBitmap>();
+  private readonly unpacking = new Set<number>();
   private readonly inks: { mesh: THREE.Mesh; uniforms: Record<string, THREE.IUniform> }[];
   private readonly glow: THREE.Sprite;
   private readonly key = new THREE.DirectionalLight('#fff0d2', 1.5);
@@ -169,7 +150,6 @@ export class Scene {
   private readonly words: Record<Letter, THREE.Mesh>;
   private readonly links: THREE.Mesh[] = [];
   private readonly cards: { group: THREE.Group; front: THREE.MeshBasicMaterial; back: THREE.MeshBasicMaterial }[] = [];
-  private readonly screens: THREE.Group[];
   /** Where the scroll is: 1 is right. The writing is on the other side. */
   side: 1 | -1 = 1;
   private pointer = new THREE.Vector2();
@@ -179,14 +159,14 @@ export class Scene {
   private last = 0;
 
   constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1;
     const room = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = room.fromScene(new RoomEnvironment(), 0.03).texture;
     this.scene.environmentIntensity = 0.55;
 
-    for (const video of this.video) video.generateMipmaps = false, video.minFilter = THREE.LinearFilter;
+    for (const video of this.video) video.generateMipmaps = false, video.flipY = false, video.minFilter = THREE.LinearFilter;
     const back = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.backdrop);
     back.frustumCulled = false;
     back.renderOrder = -10;
@@ -224,28 +204,54 @@ export class Scene {
       group.add(new THREE.Mesh(shape, this.gold), one, other);
       this.cards.push({ group, front: face, back: rear });
     }
-    this.screens = [screen('./app/read.jpg', 6.4, 4, 0.14), screen('./app/word.jpg', 1.8, 4, 0.24), screen('./app/cards.jpg', 1.7, 1.7 * (1500 / 693), 0.23)];
-
     this.key.position.set(3, 5, 8);
-    this.front.add(...Object.values(this.words), ...this.links, ...this.cards.map((c) => c.group), ...this.screens);
+    this.front.add(...Object.values(this.words), ...this.links, ...this.cards.map((c) => c.group));
     this.scene.add(back, ...this.inks.map((i) => i.mesh), this.glow, this.key, this.dust, this.front);
     addEventListener('pointermove', (e) => this.pointer.set(e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5));
   }
 
-  /** The first and last pictures come first, then the ones between them, ever closer together. */
-  async load(ready: () => void) {
-    const order = [0, FRAMES - 1];
-    for (let step = 16; step >= 1; step /= 2) for (let i = 0; i < FRAMES; i += step) if (!order.includes(i)) order.push(i);
-    const get = (i: number) => new Promise<void>((resolve) => {
-      const img = new Image();
-      img.onload = async () => { await img.decode().catch(() => {}); this.frames[i] = img; if (Math.abs(i - this.wanted) < 17) ready(); resolve(); };
-      img.onerror = () => resolve();
-      img.src = `./scroll/${String(i).padStart(3, '0')}.webp`;
-    });
+  /** Fetches the first picture, and then the others behind the reader's back, ever closer together. */
+  async load() {
+    const order = [0];
+    for (let step = 32; step >= STEP; step /= 2) for (let i = 0; i <= LAST; i += step) if (!order.includes(i)) order.push(i);
+    const get = async (i: number) => {
+      const answer = await fetch(`./scroll/${String(i).padStart(3, '0')}.webp`).catch(() => null);
+      if (answer?.ok) this.files.set(i, await answer.blob());
+    };
     await get(0);
+    await this.unpack(0);
     const rest = order.slice(1);
     void Promise.all(Array.from({ length: 6 }, async () => { for (let i = rest.shift(); i !== undefined; i = rest.shift()) await get(i); }));
   }
+  /** Turns a file into a picture, away from the page's own thread, so that scrolling never waits for it. */
+  private async unpack(i: number) {
+    this.unpacking.add(i);
+    const picture = await createImageBitmap(this.files.get(i)!).catch(() => null);
+    this.unpacking.delete(i);
+    if (picture) this.frames.set(i, picture);
+    else this.files.delete(i);
+  }
+  /** Unpacks the pictures around this moment, the nearest first, and lets the far ones go. */
+  private prepare() {
+    const middle = Math.round(this.wanted / STEP) * STEP, far = NEAR * STEP;
+    for (let away = 0; away <= far && this.unpacking.size < 4; away += STEP) {
+      for (const i of [middle + away * this.way, middle - away * this.way]) {
+        if (this.files.has(i) && !this.frames.has(i) && !this.unpacking.has(i) && this.unpacking.size < 4) void this.unpack(i);
+      }
+    }
+    if (this.frames.size <= NEAR * 2 + 1) return;
+    for (const [i, picture] of this.frames) {
+      if (Math.abs(i - middle) > far + STEP * 2 && !this.drawn.includes(i)) picture.close(), this.frames.delete(i);
+    }
+  }
+  /** Gets everything onto the graphics card before it is needed, so that nothing stops the page when it first appears. */
+  warm() {
+    this.renderer.compile(this.scene, this.camera);
+    for (const { front, back } of this.cards) for (const { map } of [front, back]) if (map) this.renderer.initTexture(map);
+    for (const { uniforms } of this.inks) this.renderer.initTexture(uniforms.map!.value as THREE.Texture);
+  }
+  /** Which way the film is running: 1 is forwards. */
+  private way: 1 | -1 = 1;
   private wanted = 0;
 
   /** Draws the cards' faces in the page's language, and puts the writing on the right side's parchment. */
@@ -277,7 +283,7 @@ export class Scene {
   }
 
   resize(width: number, height: number) {
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     this.renderer.setSize(width, height, false);
   }
 
@@ -292,7 +298,7 @@ export class Scene {
     this.lean.lerp(this.pointer, 0.06);
 
     // Where the picture is: over the whole window on a wide screen, and alone above the words on a tall one. It never stands quite still.
-    const zoom = track(t, [[0, 1.02], [1.1, 1.03], [2, 1.09], [3, 1.03], [7, 1.03]]) + Math.sin(seconds * 0.22 * float) * 0.008 * float;
+    const zoom = track(t, [[0, 1.02], [1.1, 1.03], [2, 1.09], [3, 1.03], [6, 1.03]]) + Math.sin(seconds * 0.22 * float) * 0.008 * float;
     const full = wide ? Math.min(Math.max(W, (H * 16) / 9), ((H * 16) / 9) * 1.14) : Math.min(W / 0.56, H * 1.04);
     const width = full * mix(1, wide ? 0.8 : 0.78, codex) * zoom, height = (width * 9) / 16;
     const focus = 0.5 + (this.side * (wide ? MIDDLE.x : mix(MIDDLE.x, 0.72, codex))) / 16;
@@ -340,28 +346,30 @@ export class Scene {
     this.moveDust(seconds * float, (0.2 + 0.5 * open) * (1 - day * 0.5), middle);
     this.moveWords(t, seconds * float);
     this.moveCards(t, seconds * float);
-    this.moveScreens(t, seconds * float);
     this.renderer.render(this.scene, this.camera);
   }
 
   /** Shows the picture of this moment, blended with the next, and returns its number. */
   private show(film: number): number {
-    this.wanted = Math.round(film);
+    if (Math.abs(film - this.wanted) > 0.01) this.way = film > this.wanted ? 1 : -1;
+    this.wanted = film;
+    this.prepare();
     const near = (wanted: number) => {
-      for (let away = 0; away < FRAMES; away++) for (const i of [wanted - away, wanted + away]) if (this.frames[i]) return i;
-      return -1;
+      let best = -1;
+      for (const i of this.frames.keys()) if (best < 0 || Math.abs(i - wanted) < Math.abs(best - wanted)) best = i;
+      return best;
     };
-    const pair = [near(Math.floor(film)), near(Math.min(Math.floor(film) + 1, FRAMES - 1))];
+    const from = Math.floor(film / STEP) * STEP, pair = [near(from), near(Math.min(from + STEP, LAST))];
     if (pair[0] === this.drawn[1] && pair[1] !== pair[0]) this.video.reverse(), this.drawn.reverse();
     pair.forEach((i, n) => {
       if (i < 0 || i === this.drawn[n]) return;
-      this.video[n]!.image = this.frames[i]!;
+      this.video[n]!.image = this.frames.get(i)!;
       this.video[n]!.needsUpdate = true;
       this.drawn[n] = i;
     });
     const u = this.backdrop.uniforms;
     [u.map!.value, u.next!.value] = this.video;
-    u.between!.value = film - Math.floor(film);
+    u.between!.value = (film - from) / STEP;
     return film;
   }
 
@@ -415,13 +423,13 @@ export class Scene {
     rise('hen', 3.5, -1.9, 1.0, 0.72, sway);
 
     // The name of the app stands over the book at the end.
-    this.place('zikra', between(t, 6.4, 6.68), 0.3, 1.5 + bob, 1, 2.3, sway, [0.3, -1.6]);
+    this.place('zikra', between(t, 5.4, 5.68), 0.3, 1.5 + bob, 1, 2.3, sway, [0.3, -1.6]);
   }
 
   private moveCards(t: number, seconds: number) {
     const turn = (t - 4.5) * 7.4;
     this.cards.forEach(({ group }, i) => {
-      const out = between(t, 4.4 + i * 0.02, 4.58 + i * 0.02) * (1 - between(t, 4.98 + i * 0.01, 5.12 + i * 0.01));
+      const out = between(t, 4.4 + i * 0.02, 4.58 + i * 0.02) * (1 - between(t, 4.9 + i * 0.01, 5.04 + i * 0.01));
       // They pass along an arc, and each turns over as it reaches the middle.
       const place = i - turn - 0.4, angle = place * 0.78;
       group.visible = out > 0.01 && Math.abs(angle) < 2.2;
@@ -430,19 +438,6 @@ export class Scene {
       group.position.set(mix(x * 0.8, x, out), Math.sin(seconds * 0.8 + i) * 0.07, mix(-0.5, z, out));
       group.rotation.set(0, Math.PI * ease(0.5 - place * 1.5) + angle * 0.5 * this.side + (1 - out) * 1.5, 0);
       group.scale.setScalar(Math.max(mix(0.7, 1, out) * out * edge * 0.94, 0.001));
-    });
-  }
-
-  private moveScreens(t: number, seconds: number) {
-    const gone = between(t, 5.86, 6.04), s = this.side;
-    const places = [[0, 0.35, 0.6, 0.12], [2.5, -0.55, 2.4, -0.28], [-2.3, -0.75, 2.5, 0.3]] as const;
-    this.screens.forEach((group, i) => {
-      const [x, y, z, turn] = places[i]!, out = between(t, 5.06 + i * 0.1, 5.4 + i * 0.1) * (1 - gone);
-      group.visible = out > 0.01;
-      if (!group.visible) return;
-      group.position.set(mix(0, x * s, out), mix(-2, y + Math.sin(seconds * 0.7 + i * 2) * 0.06, out), mix(-0.6, z, out));
-      group.rotation.set(mix(-0.5, 0, out), (turn + Math.sin(seconds * 0.5 + i) * 0.03) * s + (1 - out) * 1.2 * s, 0);
-      group.scale.setScalar(Math.max(mix(0.06, 1, out), 0.001));
     });
   }
 }
