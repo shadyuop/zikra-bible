@@ -18,6 +18,8 @@
     columns: 'M4 5h16v14H4ZM12 5v14',
     grammar: 'M12 5v4M12 9H6v4M12 9h6v4M4 13h4v5H4ZM16 13h4v5h-4Z',
     languages: 'M4 6h9M8.5 4v2M11.5 6c-.7 3.6-3.3 6.3-7 8M6 9c1.2 2.2 3 3.9 5.5 5M12.5 20l4-10 4 10M14 16.5h5',
+    edit: 'M4.5 19.5l1-4.5L16 4.5l3.5 3.5L9 18.5ZM13.5 7l3.5 3.5',
+    settings: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 5.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM12 5.5V3M12 21v-2.5M5.5 12H3M21 12h-2.5M7.4 7.4 5.6 5.6M18.4 18.4l-1.8-1.8M7.4 16.6l-1.8 1.8M18.4 5.6l-1.8 1.8',
     memory: 'M6 4h12v16l-6-4-6 4Z',
   };
   export type IconName = keyof typeof shapes;

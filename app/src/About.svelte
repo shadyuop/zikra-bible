@@ -6,7 +6,8 @@
 </script>
 
 <footer>
-  <p><strong>Zikra Bible {spoken(__APP_VERSION__)}</strong></p>
+  <p><strong>Sirag Bible {spoken(__APP_VERSION__)}</strong></p>
+  <p>Sirag, <span lang="ar">سِراج</span>, is Arabic for lamp: “Your word is a lamp to my feet, and a light for my path.” Psalm 119:105</p>
   <p>Created by Shady Sa3id Samuel</p>
   <p lang="ar"><bdi>إعداد شادي سعيد رياض صموئيل</bdi></p>
   <div class="row">

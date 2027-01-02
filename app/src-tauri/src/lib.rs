@@ -73,7 +73,7 @@ async fn save_progress(
         .dialog()
         .file()
         .set_file_name(name)
-        .add_filter("Zikra Bible", &["json"]);
+        .add_filter("Sirag Bible", &["json"]);
     let Some(path) = dialog.blocking_save_file() else {
         return Ok(false);
     };
@@ -131,6 +131,8 @@ fn open_progress(app: &AppHandle) -> study_core::Result<()> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(target_os = "macos")]
+    update::take_new_name();
     let app = tauri::Builder::default();
     #[cfg(desktop)]
     let app = app.plugin(tauri_plugin_updater::Builder::new().build());

@@ -4,11 +4,14 @@
 </script>
 
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import { untrack } from 'svelte';
   import { askClaude, call, canAskHere, message, openAssistant, type Answer, type Assistant, type Attempt, type Verse } from './api';
   import { study } from './study.svelte';
   import Icon from './Icon.svelte';
-  import { toggle, view } from './view.svelte';
+  import { isLast, toggle, toggleTranslation, translations, view } from './view.svelte';
+  import EditMenu from './EditMenu.svelte';
+  import VersionList from './VersionList.svelte';
   import Translations from './Translations.svelte';
 
   let { verse }: { verse: Verse } = $props();
@@ -118,6 +121,7 @@
         {attempt && !unsaved ? 'Saved' : 'Save translation'}
       </button>
       <button onclick={() => (showReference = !showReference)}>{showReference ? 'Hide' : 'Show'} translations</button>
+      {#if showReference}{@render versions()}{/if}
     </div>
     {#if showReference}<Translations {verse} />{/if}
     {#each attempt?.feedback ?? [] as f}
@@ -128,8 +132,8 @@
     {/each}
   </section>
 {:else}
-    <section class="panel stack translation">
-    {@render head('Translation')}
+  <section class="panel stack translation">
+    {@render head('Translation', versions)}
     <Translations {verse} />
   </section>
 {/if}
@@ -166,9 +170,15 @@
   </div>
 </section>
 
-{#snippet head(title: string)}
+{#snippet versions()}
+  <EditMenu label="Choose translations" title="Translations" about="These are used in the whole app.">
+    <VersionList on={translations} toggle={toggleTranslation} locked={(id) => isLast(translations, id)} />
+  </EditMenu>
+{/snippet}
+
+{#snippet head(title: string, edit?: Snippet)}
   <div class="head">
-    <h2>{title}</h2>
+    <div class="title"><h2>{title}</h2>{@render edit?.()}</div>
     <button aria-label={view.split ? 'Put this under the verse' : 'Put this beside the verse'} onclick={() => toggle('split')}>
       <Icon name={view.split ? 'rows' : 'columns'} size={18} />{view.split ? 'Under' : 'Beside'}
     </button>
@@ -177,7 +187,8 @@
 
 <style>
   .head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 0.75rem; }
-  .head button { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.3rem; padding: 0 0.8rem; color: var(--muted); font-size: 0.88rem; }
+  .title { display: flex; align-items: center; gap: 0.5rem; }
+  .head > button { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.3rem; padding: 0 0.8rem; color: var(--muted); font-size: 0.88rem; }
   .translation { align-content: start; }
   .feedback { padding: 0.75rem 0.9rem; border-radius: 6px; background: var(--bg); }
   .feedback p, .answer { white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -2,10 +2,11 @@
   import Listen from './Listen.svelte';
   import Icon from './Icon.svelte';
   import Picture from './Picture.svelte';
+  import LearnedMeaning from './LearnedMeaning.svelte';
   import RelatedArabic from './RelatedArabic.svelte';
   import { call, language, type Grade, type Lemma } from './api';
   import { shuffled } from './sets';
-  import { showEnglish, showArabic } from './view.svelte';
+  import { learnsInArabic } from './view.svelte';
   import { study } from './study.svelte';
 
   /** With `look`, the cards are only looked through and no answer is recorded. */
@@ -97,9 +98,8 @@
       <p class="word" lang={language(lemma.id)}>{lemma.lemma}</p>
       {#if flipped}
         {#if lemma.icon}<Picture picture={lemma.icon} size={112} />{/if}
-        {#if showEnglish(lemma.example.arabic)}<p class="meaning">{lemma.glosses.join('; ')}</p>{/if}
-        {#if showArabic() && lemma.example.arabic}<p>Van Dyck: <span lang="ar" class="example">{lemma.example.arabic}</span></p>{/if}
-        {#if showArabic()}<RelatedArabic {lemma} />{/if}
+        <div class="meaning"><LearnedMeaning word={lemma.example} glosses={lemma.glosses} /></div>
+        {#if learnsInArabic()}<RelatedArabic {lemma} />{/if}
         <p class="muted">In {study.title(lemma.example.verse)}: <span lang={language(lemma.id)} class="example">{lemma.example.text}</span></p>
         <Listen recording={lemma.example.audio} label="Hear it in that verse" />
       {:else if study.status(lemma.id) === 'new'}
@@ -135,7 +135,7 @@
   .bar span { display: block; height: 100%; background: var(--accent); }
   .card { justify-items: center; align-content: center; flex: 1; min-height: 16rem; text-align: center; }
   .word { font-size: 4rem; line-height: 1.6; overflow-wrap: anywhere; }
-  .meaning { font-size: 1.35rem; font-weight: 600; }
+  .meaning { display: grid; gap: 0.2rem; justify-items: center; font-size: 1.3rem; }
   .example { font-size: 1.3rem; }
   .actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.5rem; }
   .actions button { min-height: 3.2rem; }

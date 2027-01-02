@@ -122,6 +122,17 @@ fn each_hebrew_word_has_arabic() {
     }
     let samuel = c.verse("1Sa.10.24").unwrap();
     assert_eq!(samuel.words[1].literal.as_deref(), Some("صَمُوئِيلُ"));
+    // The word lists and cards show it too.
+    for lemma in c.lemmas.values().filter(|l| l.id.starts_with('H')) {
+        let examples = lemma.senses.iter().map(|s| &s.example);
+        assert!(
+            examples
+                .chain([&lemma.example])
+                .all(|e| e.literal.is_some()),
+            "{}",
+            lemma.id
+        );
+    }
 }
 
 #[test]

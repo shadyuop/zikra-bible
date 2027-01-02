@@ -1,13 +1,16 @@
 <script lang="ts">
   import WordText from './WordText.svelte';
+  import Choices from './Choices.svelte';
+  import MeaningList from './MeaningList.svelte';
+  import { hold } from './hold';
   import Icon, { type IconName } from './Icon.svelte';
   import Picture from './Picture.svelte';
   import { phone } from './phone';
-  import { isPlaying, reading, toggle as playOrStop } from './player.svelte';
+  import { isPlaying, reading, say, toggle as playOrStop } from './player.svelte';
   import { study } from './study.svelte';
-  import { showEnglish, toggle, showArabic, view, type View } from './view.svelte';
+  import { toggle, toggleUnderWords, underWord, underWords, view, type View } from './view.svelte';
   import { caseOf, jobs } from './greek';
-  import { arabicUnder, language, type Kind, type Verse, type Word } from './api';
+  import { language, OBJECT_MARK, type Kind, type Verse, type Word } from './api';
 
   let { verse, selected, select }: { verse: Verse; selected: number | undefined; select: (n: number) => void } = $props();
 
@@ -16,6 +19,7 @@
     ['pictures', 'Pictures', 'picture'],
     ['colours', 'Colours', 'colours'],
     ['arabic', 'Meaning', 'languages'],
+    ['hear', 'Sound', 'sound'],
     ['sounds', 'Pronounce', 'letters'],
     ...(greek ? [['cases', 'Cases', 'grammar'] as [keyof View, string, IconName]] : []),
   ]);
@@ -36,6 +40,14 @@
     (byCase ? jobs.map(([id, label, arabic]): [string[], string, string] => [[id], label, arabic]) : classes)
       .filter(([kinds]) => kinds.some((k) => used.has(k))),
   );
+  let choosing = $state(false);
+
+  function choose(word: Word) {
+    select(word.n);
+    // Without internet some words have no recording yet. Only the buttons for hearing say so.
+    if (view.hear && word.audio) say(word.audio).catch(() => {});
+  }
+
   let pointed = $state.raw<string[]>();
   /** The word the reader has reached. */
   const spoken = $derived(reading.verse === verse.id ? reading.word : undefined);
@@ -43,7 +55,24 @@
 
 <div class="options" role="group" aria-label="Show with each word">
   {#each options as [option, label, icon] (option)}
-    <button aria-pressed={view[option]} onclick={() => toggle(option)}><Icon name={icon} size={22} />{label}</button>
+    {#if option === 'arabic'}
+      <div class="more">
+        <button
+          aria-pressed={view.arabic} title={phone.current ? 'Hold to choose what it shows' : undefined}
+          onclick={() => toggle('arabic')} {@attach hold(() => (choosing = true))}
+        ><Icon name={icon} size={22} />{label}</button>
+        {#if !phone.current}
+          <button class="pencil" aria-label="Choose what Meaning shows" title="Choose what Meaning shows" aria-expanded={choosing} onclick={() => (choosing = !choosing)}><Icon name="edit" size={13} /></button>
+        {/if}
+        {#if choosing}
+          <Choices title="Meaning under the words" about="In one or more of these." close={() => (choosing = false)}>
+            <MeaningList on={underWords()} toggle={(id) => { toggleUnderWords(id); if (!view.arabic) toggle('arabic'); }} />
+          </Choices>
+        {/if}
+      </div>
+    {:else}
+      <button aria-pressed={view[option]} title={option === 'hear' ? 'Hear each word you choose' : undefined} onclick={() => toggle(option)}><Icon name={icon} size={22} />{label}</button>
+    {/if}
   {/each}
 </div>
 
@@ -57,13 +86,16 @@
           faded: pointed && !marks(word).some((m) => pointed!.includes(m)),
         }]}
       >
-        <button class="open plain" aria-pressed={selected === word.n} onclick={() => select(word.n)}>
+        <button class="open plain" aria-pressed={selected === word.n} onclick={() => choose(word)}>
           <span class="hebrew"><WordText {word} /></span>
           {#if view.sounds}<span class="under" dir="ltr">{word.translit}</span>{/if}
           {#if view.pictures}<Picture picture={word.icon} size={phone.current ? 46 : 52} />{/if}
           {#if view.arabic}
-            {#if showArabic() && arabicUnder(word)}<span class="under arabic" lang="ar">{arabicUnder(word)}</span>{/if}
-            {#if showEnglish(arabicUnder(word))}<span class="under" lang="en" dir="ltr">{word.gloss}</span>{/if}
+            {const under = $derived(underWord(word))}
+            {#if under.literal}<span class="under arabic" lang="ar">{under.literal}</span>{/if}
+            {#if under.mark}<span class="under mark" lang="ar">{OBJECT_MARK}</span>{/if}
+            {#if under.arabic}<span class={['under arabic', { second: under.literal }]} lang="ar">{under.arabic}</span>{/if}
+            {#if under.english}<span class="under" lang="en" dir="ltr">{word.gloss}</span>{/if}
           {/if}
           {#if !view.newWords}<!-- Only the verse. -->
           {:else if study.isNew(word.lemma_id)}<span class="dot new" title="New word"></span>
@@ -116,6 +148,10 @@
     color: var(--muted);
     font-size: 0.78rem;
   }
+  .more { position: relative; display: grid; }
+  .more > button { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .more .pencil { position: absolute; top: -0.35rem; right: -0.55rem; display: grid; place-items: center; width: 1.6rem; min-height: 1.6rem; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--accent); box-shadow: 0 1px 4px rgb(20 35 70 / 0.18); }
+  .more .pencil:hover, .more .pencil[aria-expanded='true'] { border-color: var(--accent); background: var(--accent-soft); }
   .options button:hover { background: var(--sunken); }
   .options button[aria-pressed='true'] { background: var(--accent-soft); color: var(--accent); }
 
@@ -142,6 +178,8 @@
   .hebrew { font-size: 2.35rem; line-height: 1.5; }
   .under { max-width: 9rem; font-size: 0.85rem; line-height: 1.35; color: var(--muted); }
   .arabic { font-size: 1.05rem; line-height: 1.6; color: var(--text); }
+  .second { font-size: 0.92rem; color: var(--muted); }
+  .mark { max-width: 5rem; text-wrap: balance; font-size: 0.8rem; line-height: 1.5; }
 
   /* Appears when the word is pointed at or focused. Touch screens can't point, so it stays. */
   .hear {
@@ -170,6 +208,8 @@
 
   @media (max-width: 44rem) {
     .options { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.25rem; }
+    /* No room for a pencil: three dots say that there is more behind it. */
+    .more > button::after { content: '⋮'; position: absolute; top: 0.1rem; right: 0.3rem; font-size: 0.9rem; line-height: 1.4; }
     .options button { width: auto; min-height: 3.1rem; padding: 0.3rem 0; font-size: 0.74rem; }
     .words { justify-content: center; gap: 0.35rem 0.15rem; }
     .open { min-width: 3rem; padding: 0.3rem 0.45rem 0.85rem; }

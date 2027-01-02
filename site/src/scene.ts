@@ -423,7 +423,7 @@ export class Scene {
     rise('hen', 3.5, -1.9, 1.0, 0.72, sway);
 
     // The name of the app stands over the book at the end.
-    this.place('zikra', between(t, 5.4, 5.68), 0.3, 1.5 + bob, 1, 2.3, sway, [0.3, -1.6]);
+    this.place('sirag', between(t, 5.4, 5.68), 0.3, 1.5 + bob, 1, 2.3, sway, [0.3, -1.6]);
   }
 
   private moveCards(t: number, seconds: number) {

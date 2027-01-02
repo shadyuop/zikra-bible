@@ -32,13 +32,17 @@ function stopWord() {
 
 /** Plays a word, or stops it if it is the one playing. */
 export async function toggle(recording: Recording) {
-  const again = isPlaying(recording);
+  if (isPlaying(recording)) stopWord();
+  else await study.run(() => say(recording));
+}
+
+/** Plays a word from its start. */
+export async function say(recording: Recording) {
   stopWord();
   reading.pause();
-  if (again) return;
   const mine = request;
   current = recording;
-  await study.run(async () => {
+  try {
     speakers ??= new AudioContext();
     await speakers.resume();
     const buffer = await speakers.decodeAudioData(await load(recording.file));
@@ -50,8 +54,9 @@ export async function toggle(recording: Recording) {
     const ended = new Promise((resolve) => source!.addEventListener('ended', resolve));
     source.start(0, start, end === undefined ? undefined : end - start);
     await ended;
-  });
-  if (mine === request) current = null;
+  } finally {
+    if (mine === request) current = null;
+  }
 }
 
 /* ---------- The whole verse ---------- */

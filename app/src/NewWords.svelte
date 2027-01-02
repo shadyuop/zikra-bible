@@ -2,8 +2,9 @@
   import Listen from './Listen.svelte';
   import { phone } from './phone';
   import Picture from './Picture.svelte';
+  import LearnedMeaning from './LearnedMeaning.svelte';
   import RelatedArabic from './RelatedArabic.svelte';
-  import { showEnglish, showArabic } from './view.svelte';
+  import { learnsInArabic, toLearn } from './view.svelte';
   import { study, testaments, total } from './study.svelte';
   import { language, type Status, type Verse } from './api';
 
@@ -43,17 +44,16 @@
         </div>
       </div>
       <div class="stack about">
-        {#if showArabic() && inVerse.arabic}<p class="here-arabic"><span class="muted small">Van Dyck here</span><span lang="ar" class="arabic">{inVerse.arabic}</span></p>{/if}
-        {#if showEnglish(inVerse.arabic)}<p class="meaning">{lemma.glosses.join('; ')}</p>{/if}
+        <div class="meaning"><LearnedMeaning word={inVerse} glosses={lemma.glosses} /></div>
         <div class="row here">
           <span class="muted">In this verse: <span lang={language(lemma.id)} class="form">{inVerse.text}</span> {inVerse.translit}</span>
           <Listen recording={inVerse.audio} label="Hear it" />
         </div>
-        {#if showEnglish(inVerse.arabic) && inVerse.sense !== null && lemma.senses[inVerse.sense]}
+        {#if toLearn(inVerse).english && inVerse.sense !== null && lemma.senses[inVerse.sense]}
           <p>Meaning here: <strong>{lemma.senses[inVerse.sense]!.meaning}</strong></p>
           <p class="muted">It can also mean: {lemma.senses.filter((_, i) => i !== inVerse.sense).slice(0, 4).map((s) => s.meaning).join('; ')}</p>
         {/if}
-        {#if showArabic()}<RelatedArabic {lemma} />{/if}
+        {#if learnsInArabic()}<RelatedArabic {lemma} />{/if}
         <p class="muted small">{uses(lemma.counts[study.chapter!.book] ?? 0)} in {study.book(study.chapter!.book).name}, {uses(total(lemma))} in the {testaments[study.testament]}</p>
       </div>
     </div>
@@ -69,9 +69,7 @@
   .choices button { min-height: 3.2rem; padding-inline: 0.5rem; font-weight: 600; }
   .choices button:not(.primary) { border: 2px solid var(--accent); color: var(--accent); }
   .form { font-size: 1.4rem; }
-  .meaning { font-size: 1.4rem; font-weight: 600; }
-  .arabic { font-size: 1.6rem; line-height: 1.5; }
-  .here-arabic { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.6rem; }
+  .meaning { display: grid; gap: 0.2rem; justify-items: inherit; font-size: 1.25rem; }
   @media (max-width: 44rem) {
     h2 { font-size: 1rem; }
     section { gap: 0.2rem; padding-block: 0.6rem 1rem; }
@@ -80,6 +78,6 @@
     .choices button { padding-inline: 0.2rem; font-size: 0.95rem; white-space: nowrap; }
     .hebrew { font-size: 2.9rem; line-height: 1.35; }
     .about { justify-items: center; text-align: center; }
-    .here, .here-arabic { justify-content: center; }
+    .here { justify-content: center; }
   }
 </style>

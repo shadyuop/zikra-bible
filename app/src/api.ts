@@ -6,11 +6,18 @@ export type Assistant = 'claude' | 'chatgpt' | 'gemini';
 
 export type Testament = 'old' | 'new';
 
-/** The Arabic under a word: what it says, or the Van Dyck's word where that hasn't been written yet. */
-export const arabicUnder = (word: Word) => word.literal ?? vanDyck(word);
+type InArabic = Pick<Word, 'arabic' | 'literal'>;
+
+/** The Arabic under a word: what it says, or the Van Dyck's word where that hasn't been written yet. Empty for a bare mark of the object. */
+export const arabicUnder = (word: InArabic) => (word.literal === '-' ? '' : (word.literal ?? vanDyck(word)));
+
+export const OBJECT_MARK = 'علامة المفعول به';
+
+/** Whether a word is אֵת, the mark of the object, alone or after "and". With a pronoun its Arabic, such as إِيَّاهُ, says so already. */
+export const marksObject = (word: Word) => word.literal === '-' || (word.lemma_id === 'H0853' && word.literal === 'وَ');
 
 /** The Van Dyck's word, without the punctuation after it. */
-export const vanDyck = (word: Word) => word.arabic?.replace(/[\s،؛؟.:!«»]+$/, '');
+export const vanDyck = (word: InArabic) => word.arabic?.replace(/[\s،؛؟.:!«»]+$/, '');
 
 /** The language of a dictionary word, from its id such as "G3056". */
 export const language = (lemma_id: string) => (lemma_id.startsWith('G') ? 'grc' : 'he');
@@ -87,6 +94,8 @@ export interface Example {
   verse: string;
   text: string;
   arabic: string | null;
+  /** As in `Word`. */
+  literal?: string;
   audio: Recording | null;
 }
 
@@ -212,7 +221,7 @@ export function askClaude(verse: string, text: string): Promise<Answer> {
 export async function saveProgress(): Promise<boolean> {
   const day = new Date();
   const two = (n: number) => String(n).padStart(2, '0');
-  const name = `zikra-bible-${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}.json`;
+  const name = `sirag-bible-${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}.json`;
   if (inApp) return invoke('save_progress', { name });
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([await call('export', {})], { type: 'application/json' }));

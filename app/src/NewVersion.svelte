@@ -6,7 +6,7 @@
 {#if update.version && !update.later}
   <section class="new" aria-label="New version">
     <div>
-      <strong>Zikra Bible {spoken(update.version)} is ready.</strong>
+      <strong>Sirag Bible {spoken(update.version)} is ready.</strong>
       {#if isDesktopApp}
         <span>The app closes and opens again, so first save what you are writing. Your progress stays.</span>
       {:else}

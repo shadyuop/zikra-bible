@@ -57,9 +57,19 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
+          # Alpha 4 had another name. The new version must take its place, as when the app updates itself.
+          Invoke-WebRequest https://github.com/shadyuop/sirag-bible/releases/download/v0.1.0-alpha.4/Zikra.Bible_0.1.0-alpha.4_x64-setup.exe -OutFile old.exe
+          Start-Process ./old.exe -ArgumentList '/S' -Wait
+          $old = "$env:LOCALAPPDATA/Zikra Bible"
+          if (-not (Test-Path $old)) { throw 'Alpha 4 was not installed' }
           $setup = Get-ChildItem target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe | Select-Object -First 1
-          Start-Process $setup.FullName -ArgumentList '/S' -Wait
-          $exe = Get-ChildItem "$env:LOCALAPPDATA/Zikra Bible" -Filter *.exe | Where-Object Name -ne 'uninstall.exe' | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/S', '/UPDATE' -Wait
+          $links = Get-ChildItem "$env:APPDATA/Microsoft/Windows/Start Menu/Programs", ([Environment]::GetFolderPath('Desktop')) -Filter '*Bible.lnk' -Recurse | ForEach-Object Name
+          echo "Shortcuts: $links"
+          if (Test-Path $old) { throw "The old app is still there: $(Get-ChildItem $old)" }
+          if (Test-Path 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/Zikra Bible') { throw 'Windows still lists the old app' }
+          if ("$links" -ne 'Sirag Bible.lnk Sirag Bible.lnk') { throw 'The shortcuts are wrong' }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA/Sirag Bible" -Filter *.exe | Where-Object Name -ne 'uninstall.exe' | Select-Object -First 1
           $app = Start-Process $exe.FullName -PassThru -WindowStyle Maximized
           Start-Sleep 25
           if ($app.HasExited) { throw "The app closed by itself with code $($app.ExitCode)" }
@@ -101,16 +111,16 @@ jobs:
         with:
           name: apk
           path: apk
-      # "v0.1.0-alpha.2" is titled "Zikra Bible 0.1.0 alpha 2". Alphas and betas are marked as not finished.
+      # "v0.1.0-alpha.2" is titled "Sirag Bible 0.1.0 alpha 2". Alphas and betas are marked as not finished.
       - run: |
           # Artifacts keep their folders when one system sends files from two.
           mkdir files
           find installers -type f -exec mv {} files/ \;
-          mv apk/Zikra-Bible-arm64.apk "files/Zikra Bible_${GITHUB_REF_NAME#v}_android.apk"
+          mv apk/Sirag-Bible-arm64.apk "files/Sirag Bible_${GITHUB_REF_NAME#v}_android.apk"
           ls -l files
           title=$(sed -E 's/^v//; s/-([a-z]+)\./ \1 /' <<< "$GITHUB_REF_NAME")
           case "$GITHUB_REF_NAME" in *-*) early=--prerelease ;; *) early= ;; esac
-          gh release create "$GITHUB_REF_NAME" files/* --draft $early --title "Zikra Bible $title" --generate-notes
+          gh release create "$GITHUB_REF_NAME" files/* --draft $early --title "Sirag Bible $title" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

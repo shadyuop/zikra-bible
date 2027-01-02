@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Zikra Bible",
+  "productName": "Sirag Bible",
   "identifier": "io.github.shadyuop.zikrabible",
   "build": {
     "beforeDevCommand": "bun run dev",
@@ -9,12 +9,12 @@
     "frontendDist": "../dist"
   },
   "app": {
-    "windows": [{ "title": "Zikra Bible", "width": 1280, "height": 880, "minWidth": 380, "minHeight": 520 }],
+    "windows": [{ "title": "Sirag Bible", "width": 1280, "height": 880, "minWidth": 380, "minHeight": 520 }],
     "security": { "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; media-src blob:; img-src 'self' media: http://media.localhost; connect-src 'self' ipc: http://ipc.localhost media: http://media.localhost" }
   },
   "plugins": {
     "updater": {
-      "endpoints": ["https://shadyuop.github.io/zikra-bible/update.json"],
+      "endpoints": ["https://shadyuop.github.io/sirag-bible/update.json"],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDMwOUY0RjBCOEJCMjdBQjQKUldTMGVyS0xDMCtmTUVvc3BoQVQrdkNEcFBxek8xVjFDUmdGQ25uUHcza1k5Zk9rSmY0UWw0cjgK"
     }
   },
@@ -23,6 +23,7 @@
     "targets": ["app"],
     "category": "Education",
     "macOS": { "signingIdentity": "-" },
+    "windows": { "nsis": { "installerHooks": "windows/hooks.nsh" } },
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
   }
 }

@@ -1,14 +1,11 @@
 <script lang="ts">
   import { language, type Verse } from './api';
-  import { languages, translations } from './view.svelte';
+  import { inTranslations, translations } from './view.svelte';
 
   /** The verse in each translation the learner chose. */
   let { verse }: { verse: Verse } = $props();
 
-  const own = $derived<Record<string, string>>({ arabic: verse.arabic, english: verse.english, coptic: verse.coptic });
-  const shown = $derived(
-    languages.flatMap(({ lang, versions }) => versions.filter(([id]) => translations[id]).map(([id, name]) => ({ id, lang, name, text: own[id] ?? verse.others[id] }))),
-  );
+  const shown = $derived(inTranslations(verse, translations));
 </script>
 
 <div class="translations">

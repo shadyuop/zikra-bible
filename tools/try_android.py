@@ -88,7 +88,7 @@ def main():
     picture("5-export")
     tap("(?i)^save")
     wait("Your progress is saved")
-    files = adb("shell", "find /sdcard/ -name 'zikra-bible-*.json' -size +0").decode().split()
+    files = adb("shell", "find /sdcard/ -name 'sirag-bible-*.json' -size +0").decode().split()
     print("exported:", files)
     if not files:
         sys.exit("The exported file is missing or empty.")

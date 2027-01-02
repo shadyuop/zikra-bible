@@ -103,9 +103,9 @@ impl Progress {
     /// Reads a file made by `Store::export`, and refuses one that is damaged or not ours.
     pub fn parse(text: &str) -> Result<Self> {
         let value: serde_json::Value = serde_json::from_str(text.trim_start_matches('\u{feff}'))
-            .map_err(|_| "This isn’t a Zikra Bible progress file, or it is damaged.")?;
+            .map_err(|_| "This isn’t a Sirag Bible progress file, or it is damaged.")?;
         match value["zikra_bible"].as_u64() {
-            None => return Err("This isn’t a Zikra Bible progress file.".into()),
+            None => return Err("This isn’t a Sirag Bible progress file.".into()),
             Some(n) if n > FORMAT.into() => {
                 return Err("This file was made by a newer version of the app. Update the app, then import it.".into());
             }

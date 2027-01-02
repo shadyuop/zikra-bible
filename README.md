@@ -1,19 +1,19 @@
-# Zikra Bible (ذكرى)
+# Sirag Bible (سِراج)
 
-Learn the Bible in its original languages. *Zikra* is Arabic for "remembrance", from the same root as Hebrew זָכַר, "to remember".
+Learn the Bible in its original languages. *Sirag* is Arabic for "lamp": "Your word is a lamp to my feet, and a light for my path" (Psalm 119:105). Until alpha 4 it was called Zikra Bible. The app's identifier and its progress files keep that name inside, so that updates install over it and older files can be imported.
 
-An app for computers and Android phones, for learning Biblical Hebrew and New Testament Greek by translating the Bible, with help from Arabic. With **New words** on, it teaches a verse's new words before you translate it; off, it goes straight from verse to verse. On a touch screen, swipe to turn to another verse: to the right in Hebrew, to the left in Greek. It covers the Old Testament in Hebrew and Aramaic, and the New Testament in Greek (Scrivener's Received Text, which the Van Dyck is close to).
+An app for computers and Android phones, for learning Biblical Hebrew and New Testament Greek by translating the Bible, with help from Arabic. With **New words** on, it teaches a verse's new words before you translate it; off, it goes straight from verse to verse. On a touch screen, swipe to turn to another verse: to the right in Hebrew, to the left in Greek. Choosing a word says it. The gear opens **Settings**: what stands under each word, what is written over the picture, the translations, and what the cards show. It covers the Old Testament in Hebrew and Aramaic, and the New Testament in Greek (Scrivener's Received Text, which the Van Dyck is close to).
 
-**See it: https://shadyuop.github.io/zikra-bible/**
+**See it: https://shadyuop.github.io/sirag-bible/**
 
 Created by Shady Sa3id Samuel (شادي سعيد رياض صموئيل).
 
 ## Download the alpha
 
-Get it from [Releases](https://github.com/shadyuop/zikra-bible/releases). The Hebrew Old Testament came in alpha 1, and the Greek New Testament in alpha 2. The app is not signed yet, so your computer warns you the first time.
+Get it from [Releases](https://github.com/shadyuop/sirag-bible/releases). The Hebrew Old Testament came in alpha 1, and the Greek New Testament in alpha 2. The app is not signed yet, so your computer warns you the first time.
 
 - **Windows 10 or 11**: run the `.exe` file. If Windows says it protected your PC, choose **More info**, then **Run anyway**. If Smart App Control is on, Windows blocks the app completely.
-- **Mac**: open the `.dmg` file and drag Zikra Bible to Applications. The first time you open it, macOS blocks it: go to **System Settings → Privacy & Security** and choose **Open Anyway**.
+- **Mac**: open the `.dmg` file and drag Sirag Bible to Applications. The first time you open it, macOS blocks it: go to **System Settings → Privacy & Security** and choose **Open Anyway**.
 - **Android**: open the `.apk` file on your phone and allow installing from that app. Play Protect may warn you, because the app isn't from Google Play. To move from alpha 2, first save your progress with **Memory → Export**, then remove alpha 2, install the new version and import the file. Later versions install over the one before.
 
 From alpha 3, the app checks the project's website for a newer release when it opens, and offers it when there is one. On a computer it replaces itself and opens again; on Android it downloads the new file. Only this check is automatic: nothing is installed until you choose **Update**.
@@ -51,7 +51,7 @@ export PATH="$HOME/.cargo/bin:$HOME/.bun/bin:$PATH"
 
   1. Commit your changes.
   2. Run `python3 tools/release.py 0.1.0-alpha.3`. It sets the number everywhere, tests, and pushes a tag. GitHub builds the Mac, Windows and Android files in about 20 minutes and makes a draft that only you can see.
-  3. Read the draft under [Releases](https://github.com/shadyuop/zikra-bible/releases) and choose **Publish release**. The website then offers its files, and the app offers it as an update.
+  3. Read the draft under [Releases](https://github.com/shadyuop/sirag-bible/releases) and choose **Publish release**. The website then offers its files, and the app offers it as an update.
 
   The numbers go `0.1.0-alpha.1`, `alpha.2`, … while big parts are missing, then `beta.1`, … while only mistakes are being fixed, then `0.1.0`. The app shows its number at the bottom of every screen. The installers are not signed, so both systems warn before the first start.
 

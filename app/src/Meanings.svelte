@@ -1,7 +1,7 @@
 <script lang="ts">
   import { showArabic } from './view.svelte';
   import { study } from './study.svelte';
-  import { language, type Lemma } from './api';
+  import { arabicUnder, language, type Lemma } from './api';
 
   /** `here` is the meaning in the verse being read. */
   let { lemma, here }: { lemma: Lemma; here: number | null } = $props();
@@ -23,7 +23,7 @@
           {#if i !== here}
             <p class="example">
               <span lang={language(lemma.id)}>{sense.example.text}</span>
-              {#if showArabic() && sense.example.arabic}<span lang="ar">{sense.example.arabic}</span>{/if}
+              {#if showArabic() && arabicUnder(sense.example)}<span lang="ar">{arabicUnder(sense.example)}</span>{/if}
               <button class="link small" onclick={() => study.visit(sense.example.verse)}>{study.title(sense.example.verse)}</button>
             </p>
           {/if}

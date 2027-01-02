@@ -372,6 +372,9 @@ pub struct Example {
     pub verse: String,
     pub text: String,
     pub arabic: Option<String>,
+    /// As in `Word`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub literal: Option<String>,
     pub audio: Option<Recording>,
 }
 

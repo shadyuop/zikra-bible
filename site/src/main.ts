@@ -36,7 +36,7 @@ let side = (_: 1 | -1) => {};
 function speak(language: 'en' | 'ar') {
   root.lang = language;
   root.dir = language === 'ar' ? 'rtl' : 'ltr';
-  document.title = language === 'ar' ? 'ذكرى: الكتاب المقدّس بلغاته الأولى' : 'Zikra Bible: read it in its first languages';
+  document.title = language === 'ar' ? 'سِراج: الكتاب المقدّس بلغاته الأولى' : 'Sirag Bible: read it in its first languages';
   side(language === 'ar' ? -1 : 1);
   void dress(language === 'ar').then(() => redraw());
 }

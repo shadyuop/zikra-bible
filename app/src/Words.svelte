@@ -1,7 +1,8 @@
 <script lang="ts">
   import Listen from './Listen.svelte';
+  import LearnedMeaning from './LearnedMeaning.svelte';
   import Picture from './Picture.svelte';
-  import { showEnglish, showArabic } from './view.svelte';
+  import { learnsInArabic } from './view.svelte';
   import { study, testaments, total } from './study.svelte';
   import { language, type Lemma, type Status } from './api';
 
@@ -24,7 +25,7 @@
   /** Without vowel marks, so that typed letters match. */
   const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   function matches(l: Lemma, wanted: string) {
-    return [l.lemma, ...l.glosses, l.related?.arabic ?? ''].some((text) => plain(text).includes(wanted));
+    return [l.lemma, ...l.glosses, l.related?.arabic ?? '', l.example.literal ?? '', l.example.arabic ?? ''].some((text) => plain(text).includes(wanted));
   }
   const words = $derived.by(() => {
     const wanted = plain(search.trim());
@@ -62,9 +63,8 @@
           {#if l.icon}<Picture picture={l.icon} size={56} />{/if}
           <div class="about">
             <p><span lang={language(l.id)} class="big">{l.lemma}</span></p>
-            {#if showArabic() && l.example.arabic}<p lang="ar" class="arabic in-list">{l.example.arabic}</p>{/if}
-            {#if showEnglish(l.example.arabic)}<p>{l.glosses.join('; ')}</p>{/if}
-            {#if showArabic() && l.related && l.related.kind !== 'lookalike'}<p class="muted"><span lang="ar" class="arabic">{l.related.arabic}</span> {l.related.meaning}</p>{/if}
+            <div class="meaning"><LearnedMeaning word={l.example} glosses={l.glosses} /></div>
+            {#if learnsInArabic() && l.related && l.related.kind !== 'lookalike'}<p class="muted"><span lang="ar" class="arabic">{l.related.arabic}</span> {l.related.meaning}</p>{/if}
             <p class="muted small">{uses(l).toLocaleString('en')}× in {everywhere ? `the ${testaments[study.testament]}` : book.name}. Heard in {study.title(l.example.verse)}.</p>
           </div>
           <Listen compact recording={l.example.audio} label="Hear {l.example.text}" />
@@ -87,5 +87,5 @@
   .about { flex: 1; min-width: 0; }
   .big { font-size: 1.7rem; line-height: 1.4; }
   .arabic { font-size: 1.15rem; }
-  .in-list { text-align: left; }
+  .meaning { display: grid; justify-items: start; font-size: 0.95rem; }
 </style>

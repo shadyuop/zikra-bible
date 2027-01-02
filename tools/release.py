@@ -54,7 +54,7 @@ def main():
         run("git", "commit", "-am", f"Version {version}")
     run("git", "tag", f"v{version}")
     run(*PUSH, "origin", "main", f"v{version}")
-    print(f"Sent. In about 20 minutes the draft is at https://github.com/shadyuop/zikra-bible/releases\n"
+    print(f"Sent. In about 20 minutes the draft is at https://github.com/shadyuop/sirag-bible/releases\n"
           f"Read its notes, then publish it there, or with: gh release edit v{version} --draft=false")
 
 

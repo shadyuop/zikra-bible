@@ -352,6 +352,11 @@ def meaning_label(use):
     return label.replace("allegience", "allegiance") or m[1].strip("[]").split("]")[0].strip("[").replace("_", " ")
 
 
+def example(ref, word):
+    """One use of a word, for the word lists and reviews."""
+    return {"verse": ref} | {f: word[f] for f in ("text", "arabic", "literal", "audio") if f in word}
+
+
 def add_meanings(lemmas, uses, verses):
     """Gives each word with several meanings their list, and each use the one it has."""
     for k, found in uses.items():
@@ -372,7 +377,7 @@ def add_meanings(lemmas, uses, verses):
                 return (len(arabic) > 2, len(word["parts"]) > 2, not word["audio"], abs(len(verses[ref]) - 9))
 
             ref, word = min(places, key=clumsy)
-            lemmas[k]["senses"].append({"meaning": label, "count": len(places), "example": {"verse": ref} | {f: word[f] for f in ("text", "arabic", "audio")}})
+            lemmas[k]["senses"].append({"meaning": label, "count": len(places), "example": example(ref, word)})
 
 
 def kind(code, aramaic=False):
@@ -461,6 +466,16 @@ def old_testament(media, en):
                 senses[k][sense] += 1
     for hebrew_ref, words in by_hebrew.items():
         media.add(hebrew_ref, words)
+    literal = {}  # data/arabic_words/RULES.md describes it. Only some books have it.
+    for path in glob.glob("data/arabic_words/*.txt"):
+        for line in open(path, encoding="utf-8"):
+            ref, entries = line.rstrip("\n").split("\t")
+            literal[ref] = entries.split("|")
+    assert literal.keys() <= verses.keys()
+    for ref, entries in literal.items():
+        assert len(entries) == len(verses[ref]), ref
+        for word, entry in zip(verses[ref], entries):
+            word["literal"] = entry
     add_meanings(lemmas, uses, verses)
     describe(lemmas, OLD, counts, kinds, senses, dictionary, definitions)
     related = json.load(open("data/related_arabic.json", encoding="utf-8"))
@@ -479,19 +494,9 @@ def old_testament(media, en):
         for ref, size in parts.items():
             sources[ref].append((hebrew_ref, size))
     chapters = {}
-    literal = {}  # data/arabic_words/RULES.md describes it. Only some books have it.
-    for path in glob.glob("data/arabic_words/*.txt"):
-        for line in open(path, encoding="utf-8"):
-            ref, entries = line.rstrip("\n").split("\t")
-            literal[ref] = entries.split("|")
-    assert literal.keys() <= verses.keys()
     for ref, words in verses.items():
         for n, word in enumerate(words, 1):
             word["n"] = n
-        if ref in literal:
-            assert len(literal[ref]) == len(words), ref
-            for word, entry in zip(words, literal[ref]):
-                word["literal"] = entry
         book, chapter, number = ref.split(".")
         # Verse 1 of a psalm can hold a title too: the picture and the verse itself come last.
         scene = sources[ref][-1][0] if book == "Psa" else max(sources[ref], key=lambda s: s[1])[0]
@@ -741,7 +746,7 @@ def main():
                     e = lemmas[w["lemma_id"]]
                     e["icon"] = e.get("icon") or w["icon"]
                     if "example" not in e or (w["audio"] and not e["example"]["audio"]):
-                        e["example"] = {"verse": v["id"]} | {k: w[k] for k in ("text", "arabic", "audio")}
+                        e["example"] = example(v["id"], w)
         index.append(book)
     head = zlib.compress(dump({"books": index, "lemmas": {k: lemmas[k] for k in sorted(lemmas)}}), 9)
     pathlib.Path("data/bible.pack").write_bytes(struct.pack("<I", len(head)) + head + b"".join(packed))

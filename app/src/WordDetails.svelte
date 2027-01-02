@@ -5,13 +5,14 @@
   import RelatedArabic from './RelatedArabic.svelte';
   import { parse, topics } from './grammar';
   import { parseGreek } from './greek';
-  import { showEnglish, showArabic } from './view.svelte';
+  import { showEnglish, showArabic, underWord } from './view.svelte';
   import { study } from './study.svelte';
-  import { arabicUnder, language, vanDyck, type Status, type Word } from './api';
+  import { arabicUnder, language, marksObject, OBJECT_MARK, vanDyck, type Status, type Word } from './api';
 
   let { word, openTopic }: { word: Word; openTopic: (id: string) => void } = $props();
 
   const lemma = $derived(study.lemma(word.lemma_id));
+  const english = $derived(underWord(word).english || showEnglish(arabicUnder(word) || marksObject(word)));
   const status = $derived(study.status(word.lemma_id));
   const greek = $derived(language(word.lemma_id) === 'grc');
   const parsed = $derived(greek ? parseGreek(word.morph) : parse(word.morph));
@@ -33,8 +34,9 @@
   </div>
   <div>
     {#if !greek && word.morph.startsWith('A')}<p class="aramaic"><button class="link" onclick={() => openTopic('aramaic')}>Aramaic word</button></p>{/if}
-    {#if showEnglish(arabicUnder(word))}<p class="meaning">{word.gloss}</p>{/if}
+    {#if english}<p class="meaning">{word.gloss}</p>{/if}
     {#if showArabic() && arabicUnder(word)}<p lang="ar" class="arabic">{arabicUnder(word)}</p>{/if}
+    {#if showArabic() && marksObject(word)}<p lang="ar" class="mark">{OBJECT_MARK}</p>{/if}
     {#if showArabic() && vanDyck(word) && vanDyck(word) !== arabicUnder(word)}<p class="muted small">Van Dyck: <span lang="ar">{vanDyck(word)}</span></p>{/if}
   </div>
   <div class="row"><Listen recording={word.audio} label="Hear the word" /></div>
@@ -50,8 +52,8 @@
     </div>
   {/if}
 
-  <p>Dictionary form: <span lang={language(lemma.id)} class="form">{lemma.lemma}</span> {#if showEnglish(arabicUnder(word))}{lemma.glosses.join('; ')}{/if}</p>
-  {#if showEnglish(arabicUnder(word))}{#key word}<Meanings {lemma} here={word.sense} />{/key}{/if}
+  <p>Dictionary form: <span lang={language(lemma.id)} class="form">{lemma.lemma}</span> {#if english}{lemma.glosses.join('; ')}{/if}</p>
+  {#if english}{#key word}<Meanings {lemma} here={word.sense} />{/key}{/if}
   {#if showArabic()}<RelatedArabic {lemma} />{/if}
   {#if lemma.hebrew.length}
     <div>
@@ -95,6 +97,7 @@
   .hebrew { font-size: 2.7rem; line-height: 1.35; text-align: left; }
   .meaning { font-size: 1.25rem; font-weight: 600; }
   .arabic { font-size: 1.4rem; text-align: left; }
+  .mark { font-size: 1.1rem; text-align: left; }
   .form { font-size: 1.35rem; }
   .parts { display: grid; gap: 0.3rem; margin: 0; padding: 0.7rem 0.9rem; border-radius: 10px; background: var(--sunken); list-style: none; }
   .parts li { display: grid; grid-template-columns: 5.5rem 1fr; align-items: center; gap: 0.75rem; }

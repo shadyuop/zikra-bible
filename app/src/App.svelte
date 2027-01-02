@@ -6,7 +6,7 @@
   import Cards from './Cards.svelte';
   import Words from './Words.svelte';
   import NewWordsSwitch from './NewWordsSwitch.svelte';
-  import Languages from './Languages.svelte';
+  import Settings from './Settings.svelte';
   import Icon, { type IconName } from './Icon.svelte';
   import PlacePicker from './PlacePicker.svelte';
   import NewVersion from './NewVersion.svelte';
@@ -14,7 +14,7 @@
   import { study } from './study.svelte';
   import { update } from './update.svelte';
 
-  type Screen = 'read' | 'cards' | 'words' | 'grammar' | 'memory';
+  type Screen = 'read' | 'cards' | 'words' | 'grammar' | 'memory' | 'settings';
   let screen = $state<Screen>('read');
   let topic = $state('');
 
@@ -52,9 +52,11 @@
 <svelte:document onvisibilitychange={() => { if (!document.hidden) outbox.sendQuietly(); }} />
 
 <header>
-  <h1 class="hidden">Zikra Bible</h1>
+  <h1 class="hidden">Sirag Bible</h1>
   {#if study.progress && study.content}<PlacePicker away={screen !== 'read'} chosen={() => (screen = 'read')} />{/if}
-  {#if study.content}<Languages />{/if}
+  {#if study.content}
+    <button class="icon settings" aria-label="Settings" title="Settings" aria-current={screen === 'settings' ? 'page' : undefined} onclick={() => { screen = screen === 'settings' ? 'read' : 'settings'; scrollTo(0, 0); }}><Icon name="settings" size={22} /></button>
+  {/if}
   {#if study.content && screen === 'read'}<NewWordsSwitch />{/if}
   <nav aria-label="Screens">
     {#each tabs as [id, label, icon] (id)}
@@ -79,6 +81,8 @@
       <Words />
     {:else if screen === 'memory'}
       <Memory />
+    {:else if screen === 'settings'}
+      <Settings />
     {:else}
       <Grammar {topic} />
     {/if}
@@ -103,6 +107,8 @@
     background: var(--surface);
   }
   .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .settings { margin-inline-start: auto; border-color: transparent; background: none; color: var(--muted); }
+  .settings[aria-current] { background: var(--accent-soft); color: var(--accent); }
   nav { display: flex; flex-wrap: wrap; gap: 0.25rem; }
   nav button { display: inline-flex; align-items: center; gap: 0.45rem; padding-inline: 0.8rem; border-color: transparent; background: none; color: var(--muted); }
   nav button[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
@@ -110,7 +116,8 @@
   main { max-width: 78rem; margin: 0 auto; padding: 1.25rem 1.5rem 2rem; }
   .error { margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 10px; background: var(--warn-bg); }
   @media (max-width: 44rem) {
-    /* The right side is kept for the translations button. */
+    /* The right side is kept for the settings. */
+    .settings { position: absolute; right: 0.5rem; top: calc(0.4rem + env(safe-area-inset-top)); }
     header { justify-content: center; gap: 0 0.25rem; padding: calc(0.4rem + env(safe-area-inset-top)) 3.25rem 0.4rem 0.5rem; }
     main { padding: 1rem 1rem calc(var(--tabs) + 1.5rem); }
     nav {

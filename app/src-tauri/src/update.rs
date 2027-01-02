@@ -7,7 +7,7 @@ use tauri::AppHandle;
 
 /// An Android file may only come from this project's releases.
 #[cfg(mobile)]
-const FILES: &str = "https://github.com/shadyuop/zikra-bible/releases/download/";
+const FILES: &str = "https://github.com/shadyuop/sirag-bible/releases/download/";
 
 /// The part of the list read here. The updater plugin reads the rest.
 #[derive(Deserialize)]
@@ -56,6 +56,32 @@ pub async fn install_update(app: AppHandle) -> Result<(), String> {
     install
         .await
         .map_err(|e| format!("The new version couldn’t be installed: {e}"))
+}
+
+/// Until alpha 4 the app was called Zikra Bible, and an update keeps the name of its file. This changes it once.
+#[cfg(target_os = "macos")]
+pub fn take_new_name() {
+    let Some(old) = std::env::current_exe().ok().and_then(|program| {
+        let bundle = program.ancestors().nth(3)?;
+        bundle
+            .ends_with("Zikra Bible.app")
+            .then(|| bundle.to_path_buf())
+    }) else {
+        return;
+    };
+    let new = old.with_file_name("Sirag Bible.app");
+    if new.exists() || std::fs::rename(&old, &new).is_err() {
+        return;
+    }
+    // This copy still runs from the old place, so the app opens again from the new one.
+    let opened = std::process::Command::new("/usr/bin/open")
+        .arg("-n")
+        .arg(&new)
+        .status();
+    if opened.is_ok_and(|s| s.success()) {
+        std::process::exit(0);
+    }
+    let _ = std::fs::rename(&new, &old);
 }
 
 /// On a Mac, `restart` opens the app behind the other windows, so this opens it in front.

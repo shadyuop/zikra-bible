@@ -2,6 +2,8 @@
   import Icon from './Icon.svelte';
   import Sheet from './Sheet.svelte';
   import { phone } from './phone';
+  import EditMenu from './EditMenu.svelte';
+  import VersionList from './VersionList.svelte';
   import NewWords from './NewWords.svelte';
   import Translate from './Translate.svelte';
   import VerseGlass from './VerseGlass.svelte';
@@ -11,7 +13,7 @@
   import { expect, howRead, reading, speeds } from './player.svelte';
   import { study } from './study.svelte';
   import { swipe } from './swipe';
-  import { view } from './view.svelte';
+  import { inTranslations, onPicture, toggleOnPicture, view } from './view.svelte';
 
   let { openTopic }: { openTopic: (id: string) => void } = $props();
 
@@ -31,6 +33,8 @@
   const word = $derived(selected?.verse === verse.id ? verse.words.find((w) => w.n === selected!.n) : undefined);
   let missingScene = $state('');
   const scene = $derived(missingScene === verse.id ? null : verse.scene);
+
+  const translated = $derived(inTranslations(verse, onPicture).filter((t) => t.text));
 
   const heard = $derived(howRead(verse));
   $effect(() => expect(verse));
@@ -102,7 +106,14 @@
         {#if scene}
           <img src={mediaUrl(scene.file)} alt={scene.alt} width="1200" height="900" onerror={() => (missingScene = verse.id)} />
         {/if}
-        {#if previewing}<VerseGlass {verse} {learning} />{:else}<p>{study.title(verse.id)}</p>{/if}
+        {#if previewing}<VerseGlass {verse} {learning} />
+        {:else if onPicture.original || translated.length}<VerseGlass {verse} original={onPicture.original ?? false} {translated} />
+        {:else}<p>{study.title(verse.id)}</p>{/if}
+        {#if !previewing}
+          <EditMenu over label="Edit what is written on the picture" title="Write on the picture" about="Turn them all off to see only the picture.">
+            <VersionList on={onPicture} toggle={toggleOnPicture} first={{ id: 'original', name: 'Hebrew or Greek', about: 'The original' }} />
+          </EditMenu>
+        {/if}
       </div>
       <div class="player">
       <div class="controls">
@@ -167,12 +178,11 @@
   .split .main > .verse, .split .main > :global(.translation) { grid-column: auto; order: 0; }
   .split.rtl .main > :global(.translation) { order: -1; }
   .split .verse { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0.9rem; padding: 1rem; }
-  .scene { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
-  .picture { position: relative; aspect-ratio: 4 / 3; background: linear-gradient(#23345c, #5b6f9a); }
-  .picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  /* With the verse written over it, the picture grows to hold a long verse. */
-  .previewing .picture { display: grid; align-items: end; min-height: 17rem; aspect-ratio: auto; }
-  .previewing .picture img { position: absolute; inset: 0; }
+  .scene { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  /* It grows to hold a long verse written over it. */
+  .picture { position: relative; display: grid; align-items: end; aspect-ratio: 4 / 3; border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0; background: linear-gradient(#23345c, #5b6f9a); }
+  .picture img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+  .previewing .picture { min-height: 17rem; aspect-ratio: auto; }
   .picture > p {
     position: absolute;
     inset: auto 0 0;
@@ -213,7 +223,7 @@
     /* The end of the page stays clear of the player. */
     :global(main:has(.layout)) { margin-bottom: var(--player); }
     .scene { margin: -1rem -1rem 0; border: 0; border-radius: 0; background: none; }
-    .picture { aspect-ratio: 16 / 10; }
+    .picture { min-height: max(17rem, 62.5vw); aspect-ratio: auto; border-radius: 0; }
     .picture > p { display: none; }
     .voice { padding: 0.6rem 1rem 0; }
     .verse { grid-template-columns: minmax(0, 1fr); gap: 0.9rem; min-height: 0; padding: 0.9rem; }
