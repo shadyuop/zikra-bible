@@ -22,7 +22,8 @@ def picture(name):
 def find(text, last=False):
     """The middle of the first or last button or text on screen that reads `text`, or None."""
     subprocess.run(["adb", "shell", "uiautomator", "dump", "/sdcard/ui.xml"], stdout=subprocess.DEVNULL, timeout=90)
-    xml = adb("shell", "cat", "/sdcard/ui.xml").decode(errors="replace")
+    # While an app opens there may be no screen to read yet, and so no file. `wait` looks again.
+    xml = adb("shell", "cat /sdcard/ui.xml || true").decode(errors="replace")
     (SCREENS / "last.xml").write_text(xml, encoding="utf-8")
     nodes = re.findall(r"<node [^>]*>", xml)
     for node in reversed(nodes) if last else nodes:
